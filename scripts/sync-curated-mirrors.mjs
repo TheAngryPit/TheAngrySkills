@@ -18,6 +18,7 @@ import os from "node:os";
 import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
+import { contentFailures, pinEscapingLinks, referenceMappings, referenceRewriter } from "./mirror-references.mjs";
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const MANIFEST_PATH = path.join(REPO_ROOT, "config", "mirror-sources.json");
@@ -27,6 +28,8 @@ const MAX_DESCRIPTION_CHARS = 980;
 const checkOnly = process.argv.includes("--check");
 const familyArg = process.argv.indexOf("--family");
 const requestedFamily = familyArg === -1 ? null : process.argv[familyArg + 1];
+const upstreamRootArg = process.argv.indexOf("--upstream-root");
+const upstreamRoot = upstreamRootArg === -1 ? null : path.resolve(process.argv[upstreamRootArg + 1] ?? "");
 
 function run(command, args, options = {}) {
   const output = execFileSync(command, args, {
@@ -146,40 +149,14 @@ function walkFiles(root) {
   return files;
 }
 
-function escapePattern(value) {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
-
-function rewriteReferences(text, mappings, options = {}) {
-  let result = text;
-  const ordered = [...mappings].sort((a, b) => b.sourceName.length - a.sourceName.length);
-  for (const { sourceName, destinationName } of ordered) {
-    const escaped = escapePattern(sourceName);
-    result = result
-      .replace(new RegExp(`((?:\\.agents|\\.codex)/skills/)${escaped}(?=/|\\b)`, "g"), `$1${destinationName}`)
-      .replace(new RegExp(`(skills/)${escaped}(?=/|\\b)`, "g"), `$1${destinationName}`)
-      .replace(new RegExp(`(\\.\\./)${escaped}(?=/|\\b)`, "g"), `$1${destinationName}`)
-      .replace(new RegExp(`(\\*/)${escaped}(?=/|\\b)`, "g"), `$1${destinationName}`);
-    if (options.rewriteNamedReferences) {
-      result = result.replace(new RegExp("`" + escaped + "`", "g"), "`" + destinationName + "`");
-      if (sourceName.includes("-")) {
-        result = result.replace(
-          new RegExp(`(?<![A-Za-z0-9_-])${escaped}(?![A-Za-z0-9_-])`, "g"),
-          destinationName,
-        );
-      }
-    }
-  }
-  return result;
-}
-
-function rewriteTree(root, owner, mappings, options = {}) {
+function rewriteTree(root, owner, rewrite, links) {
   for (const file of walkFiles(root)) {
     if (!TEXT_FILE.test(file)) continue;
     const original = readFileSync(file, "utf8");
     if (original.includes("\u0000")) continue;
-    let rewritten = rewriteReferences(original, mappings, options);
-    if (path.relative(root, file) === "SKILL.md") {
+    const relative = path.relative(root, file).split(path.sep).join("/");
+    let rewritten = rewrite(pinEscapingLinks(original, { ...links, fileRepoPath: `${links.skillRepoPath}/${relative}` }));
+    if (relative === "SKILL.md") {
       rewritten = rewritten.replace(
         /^(---\r?\n[\s\S]*?^name:\s*)([^\r\n]+)(\r?\n)/m,
         `$1${owner.destinationName}$3`,
@@ -238,10 +215,10 @@ function materialize(source, checkout, sourceCommit) {
   const sourceSkills = path.join(checkout, source.source_root);
   if (!existsSync(sourceSkills)) throw new Error(`${source.id}: missing source root ${source.source_root}`);
   const entries = inventory(sourceSkills, source);
-  const mappings = entries.flatMap((item) => [
-    { sourceName: item.directory, destinationName: item.destinationName },
-    { sourceName: item.upstreamName, destinationName: item.destinationName },
-  ]);
+  const rewrite = referenceRewriter(referenceMappings(entries), {
+    rewriteNamedReferences: source.rewrite_named_references === true,
+  });
+  const siblingRepoPaths = entries.map((item) => `${source.source_root}/${item.directory}`);
   const destinationRoot = path.join(REPO_ROOT, source.destination_root);
   const stagingRoot = mkdtempSync(path.join(path.dirname(destinationRoot), `.${source.id}-`));
   const license = rootLicense(checkout);
@@ -251,8 +228,12 @@ function materialize(source, checkout, sourceCommit) {
       const destination = path.join(stagingRoot, item.destinationName);
       cpSync(item.root, destination, { recursive: true, dereference: false });
       applyReviewedPatches(destination, source, item);
-      rewriteTree(destination, item, mappings, {
-        rewriteNamedReferences: source.rewrite_named_references === true,
+      rewriteTree(destination, item, rewrite, {
+        checkout,
+        skillRepoPath: `${source.source_root}/${item.directory}`,
+        siblingRepoPaths,
+        repository: source.repository,
+        commit: sourceCommit,
       });
       if (license && !rootLicense(destination)) cpSync(license, path.join(destination, path.basename(license)));
       writeFileSync(path.join(destination, "MIRROR.md"), mirrorNote(source, item, sourceCommit));
@@ -304,6 +285,8 @@ function validateFamily(source) {
     }
   }
 
+  failures.push(...mirroredContentFailures(source, destinationRoot, directories));
+
   for (const patch of source.reviewed_patches ?? []) {
     const [directory, ...parts] = patch.path.split("/");
     const file = path.join(destinationRoot, `${source.prefix}${directory}`, ...parts);
@@ -322,16 +305,66 @@ function validateFamily(source) {
   console.log(`mirror_valid family=${source.id} skills=${directories.length}`);
 }
 
+function mirroredContentFailures(source, destinationRoot, directories) {
+  const publishedNames = new Set(directories);
+  const upstreamDirectories = new Set();
+  for (const directory of directories) {
+    const mirrorFile = path.join(destinationRoot, directory, "MIRROR.md");
+    const sourcePath = existsSync(mirrorFile) ? readFileSync(mirrorFile, "utf8").match(/^Source path: (.+)$/m)?.[1] : null;
+    if (sourcePath) upstreamDirectories.add(path.posix.basename(sourcePath.trim()));
+  }
+  const failures = [];
+  for (const directory of directories) {
+    const skillDirectory = path.join(destinationRoot, directory);
+    for (const file of walkFiles(skillDirectory)) {
+      const name = path.basename(file);
+      if (!TEXT_FILE.test(file) || name === "MIRROR.md" || /^LICENSE/.test(name)) continue;
+      const text = readFileSync(file, "utf8");
+      if (text.includes("\u0000")) continue;
+      failures.push(...contentFailures(text, {
+        label: `${source.id}/${path.relative(destinationRoot, file)}`,
+        source,
+        publishedNames,
+        upstreamDirectories,
+        fileDirectory: path.dirname(file),
+        skillDirectory,
+        markdown: /\.mdx?$/i.test(name),
+      }));
+    }
+  }
+  return failures;
+}
+
 function checkoutSource(source, temporaryRoot) {
+  if (upstreamRoot) {
+    const checkout = path.join(upstreamRoot, source.id);
+    if (!existsSync(path.join(checkout, ".git"))) throw new Error(`${source.id}: no git checkout at ${checkout}`);
+    if (run("git", ["status", "--porcelain", "--untracked-files=all"], { cwd: checkout })) {
+      throw new Error(`${source.id}: checkout at ${checkout} has uncommitted changes`);
+    }
+    return checkout;
+  }
   const checkout = path.join(temporaryRoot, source.id);
   run("git", ["clone", "--depth", "1", "--branch", source.branch, source.repository, checkout], { stdio: "inherit" });
   return checkout;
 }
 
 function main() {
+  if (upstreamRootArg !== -1 && !process.argv[upstreamRootArg + 1]) throw new Error("--upstream-root requires a directory");
   const sources = selectSources(loadManifest());
   if (checkOnly) {
-    for (const source of sources) validateFamily(source);
+    const errors = [];
+    for (const source of sources) {
+      try {
+        validateFamily(source);
+      } catch (error) {
+        errors.push(error.message);
+      }
+    }
+    if (errors.length) {
+      console.error(errors.join("\n"));
+      process.exitCode = 1;
+    }
     return;
   }
 

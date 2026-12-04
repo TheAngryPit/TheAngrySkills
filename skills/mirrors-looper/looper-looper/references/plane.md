@@ -1,6 +1,6 @@
 # Plane task-source + Feishu HITL reference for agents
 
-Use this when the user's issues live in a [Plane](https://plane.so) project instead of GitHub, but the code and pull requests stay on GitHub. Looper reads work-items from Plane (the task source) and opens/reviews PRs on the GitHub `repo` (the code forge). For end-user prose, see [`docs/plane-provider.md`](../../../docs/plane-provider.md).
+Use this when the user's issues live in a [Plane](https://plane.so) project instead of GitHub, but the code and pull requests stay on GitHub. Looper reads work-items from Plane (the task source) and opens/reviews PRs on the GitHub `repo` (the code forge). For end-user prose, see [`docs/plane-provider.md`](https://github.com/nexu-io/looper/blob/3435f256153a4d41506856809ef0b4f98b321019/docs/plane-provider.md).
 
 ## When to use
 

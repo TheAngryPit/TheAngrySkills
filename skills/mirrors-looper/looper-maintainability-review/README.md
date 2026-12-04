@@ -15,7 +15,7 @@ Baseline: the Feishu proposal above, exported via `feishu-cli wiki export IEfTwk
 | M5 | Re-review stays on the repair frontier rather than unrelated historical refactoring | §3.3, §6.1 | Method; existing later-pass and native-resume repair-frontier tests |
 | M6 | Wiring tests are not quality proof; evaluation is isolated and rollout separately authorized | §6–7 | Evaluation procedure below; no real PR publication or rollout |
 
-Decisions needed (block only evaluation/enablement): deployment owner confirms pilot projects and project-versus-user installation; maintainers confirm sample labels/adjudicators and proposed quality targets. The distributable lives in `skills/looper-looper-looper-maintainability-review/`, following the repository's existing optional-skill layout; this does not choose or install a runtime location. No executable 20-sample corpus or human labels are claimed by this change.
+Decisions needed (block only evaluation/enablement): deployment owner confirms pilot projects and project-versus-user installation; maintainers confirm sample labels/adjudicators and proposed quality targets. The distributable lives in `skills/looper-maintainability-review/`, following the repository's existing optional-skill layout; this does not choose or install a runtime location. No executable 20-sample corpus or human labels are claimed by this change.
 
 Trade-off: a short reviewer instruction would avoid a separate method, but cannot conveniently carry this reusable investigation procedure and examples. The additional skill costs reading/search tokens and rule/example maintenance, with potential duplication and false positives. No additional agent, output schema, persisted evidence record, or gate is introduced; existing agent structured output remains authoritative for conclusions. If pilot value is insufficient, shrink or remove the selection rather than adding an inference layer.
 
@@ -33,7 +33,7 @@ No live model comparison, human-labeled corpus, Spark change, project configurat
 
 ## Install and select
 
-Copy this directory, including `references/`, into the chosen business repository as `.agents/skills/looper-looper-looper-looper-looper-maintainability-review/`. Alternatively, a deployment owner may install it in the daemon user's `~/.agents/skills/looper-looper-looper-looper-looper-maintainability-review/`. Merely shipping it in Looper's `skills/` does not install or enable it. Keep the location and pilot projects explicit; do not enable it globally by default.
+Copy this directory, including `references/`, into the chosen business repository as `.agents/skills/looper-maintainability-review/`. Alternatively, a deployment owner may install it in the daemon user's `~/.agents/skills/looper-maintainability-review/`. Merely shipping it in Looper's `skills/` does not install or enable it. Keep the location and pilot projects explicit; do not enable it globally by default.
 
 In the **selected project's** configuration, merge this into `roles` (do not overwrite other role settings):
 
@@ -49,7 +49,7 @@ In the **selected project's** configuration, merge this into `roles` (do not ove
 }
 ```
 
-Keep any other required/optional methods: arrays replace inherited lists as a whole. `extend` preserves builtin `looper-review`. Missing files, invalid frontmatter, or a mismatched skill name fail the review rather than silently skipping a required method. Use a Looper version supporting `roles.reviewer.skills`; see [configuration](../../docs/configuration.md#reviewer-skills).
+Keep any other required/optional methods: arrays replace inherited lists as a whole. `extend` preserves builtin `looper-review`. Missing files, invalid frontmatter, or a mismatched skill name fail the review rather than silently skipping a required method. Use a Looper version supporting `roles.reviewer.skills`; see [configuration](https://github.com/nexu-io/looper/blob/3435f256153a4d41506856809ef0b4f98b321019/docs/configuration.md#reviewer-skills).
 
 Rollback: remove only this skill's selection from the project's required list. Retain `extend` and the base method. No new binary, database migration, or production remote write is needed to install or remove this method on a compatible version.
 

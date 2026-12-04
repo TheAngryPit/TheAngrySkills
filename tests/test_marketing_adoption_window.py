@@ -39,7 +39,7 @@ def test_current_month_has_no_completed_days_on_its_first_day():
 
 
 def test_curated_check_rejects_a_lost_reviewed_correction(tmp_path):
-    for name in ['scripts/sync-curated-mirrors.mjs', 'config/mirror-sources.json', '.claude-plugin/marketplace.json']:
+    for name in ['scripts/sync-curated-mirrors.mjs', 'scripts/mirror-references.mjs', 'config/mirror-sources.json', '.claude-plugin/marketplace.json']:
         target = tmp_path / name
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(ROOT / name, target)

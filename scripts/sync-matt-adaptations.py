@@ -17,6 +17,18 @@ ROOT = Path(__file__).resolve().parents[1]
 CONFIG = ROOT / 'scripts/matt-adaptations.json'
 REPOSITORY = 'https://github.com/mattpocock/skills.git'
 ASTRA_GUIDANCE = 'https://developers.openai.com/blog/rethinking-skills-and-prompts-for-gpt-6-astra'
+RETIRED_REVIEW_NOTICE = (
+    'The daily Review adapted skill upstreams workflow alerts through a GitHub issue\n'
+    'when source files, supporting files or license change. It does not overwrite this\n'
+    'skill or accept a new baseline.'
+)
+REVIEW_NOTICE = (
+    'The daily Review Matt and Cursor pstack upstreams workflow opens or updates a\n'
+    'draft review pull request with a detector report when source files, supporting\n'
+    'files or license change; the Manual fallback for adapted Matt upstreams workflow\n'
+    'raises the same alert as a GitHub issue on demand. Neither overwrites this skill\n'
+    'or accepts a new baseline.'
+)
 
 
 def sha(data):
@@ -107,9 +119,7 @@ def render_provenance(item, patch_data):
         '',
         '## Upstream review',
         '',
-        'The daily Review adapted skill upstreams workflow alerts through a GitHub issue',
-        'when source files, supporting files or license change. It does not overwrite this',
-        'skill or accept a new baseline. UPSTREAM.json records reviewed hashes and commit.',
+        REVIEW_NOTICE + ' UPSTREAM.json records reviewed hashes and commit.',
         'During an approved review, scripts/sync-matt-adaptations.py builds in a temporary',
         'directory, reapplies this overlay and validates it. A patch conflict preserves the',
         'published version. Review every new upstream change before merging.',
@@ -176,7 +186,7 @@ def validate(destination):
         for meta in ('UPSTREAM.json', 'PROVENANCE.md', 'ADAPTATIONS.patch'):
             original.pop(meta)
         if record['name'] == 'ask-pit':
-            original['SKILL.md'] = original['SKILL.md'].replace(b'name: ask-pit\n', b'name: ask-matt\n', 1).replace(b'/writing-for-astra', b'/writing-for-agents')
+            original['SKILL.md'] = load_ask().restore_upstream_skill(original['SKILL.md'])
             key = 'agents/openai.yaml'
             if key in original:
                 original[key] = original[key].replace(b'  display_name: "AskPit"', b'  display_name: "Ask Matt"')
@@ -190,7 +200,8 @@ def stage_package(checkout, item, destination, work, proposal_root=None):
     # Preserve operator-owned maintenance records, never copy them from upstream.
     if destination.exists():
         patch_data = (destination / 'ADAPTATIONS.patch').read_bytes()
-        provenance = (destination / 'PROVENANCE.md').read_bytes()
+        provenance = (destination / 'PROVENANCE.md').read_bytes().replace(
+            RETIRED_REVIEW_NOTICE.encode(), REVIEW_NOTICE.encode(), 1)
     else:
         patch_data, provenance = bootstrap_assets(item, proposal_root)
     expected_overlay = item.get('overlay') or ('empty' if not patch_data.strip() else 'patch')

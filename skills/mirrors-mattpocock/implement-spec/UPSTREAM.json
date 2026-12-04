@@ -13,7 +13,7 @@
   "generated_sha256": {
     "ADAPTATIONS.patch": "ac3e592e836507f7c8465372d824b96bd0c1feb9ae653a7cc306c8f2271237ac",
     "LICENSE": "0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5",
-    "PROVENANCE.md": "74742678a0d7dde3964a1af5c7d504fa0eab6c76ee3ab9425dacf93625134d69",
+    "PROVENANCE.md": "40c8fedb808c0e4b7c62f2ec70e06998226b6cf681bfe3c24361498c116d17e7",
     "SKILL.md": "002e36d5fa4f181bbd00411af695248a1448360f4c05bb11efc65620ea845363",
     "agents/openai.yaml": "fd41efb42c60c96320d6531be7e4bf15cbf5518cd652d57dff27ccffa46988e9"
   }

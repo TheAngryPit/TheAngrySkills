@@ -27,6 +27,21 @@ def test_manifest_contains_the_approved_surface_only():
     assert next(item for item in ITEMS if item['name']=='implement-spec')['source_path']=='skills/engineering/implement-spec'
 
 
+def test_refreshable_provenance_names_only_workflows_that_exist():
+    import re
+    workflows={line.removeprefix('name: ').strip()
+               for path in (ROOT/'.github/workflows').glob('*.yml')
+               for line in path.read_text().splitlines() if line.startswith('name: ')}
+    for item in ITEMS:
+        if item.get('refresh_policy')=='pinned_legacy':
+            continue
+        text=(ROOT/item['destination']/'PROVENANCE.md').read_text()
+        review=' '.join(text.split('## Upstream review',1)[1].split())
+        named=re.findall(r'\b(?:daily|the) ([A-Z][^.;]*?) workflow',review)
+        assert named, item['name']
+        assert set(named)<=workflows, (item['name'], set(named)-workflows)
+
+
 def test_chief_of_staff_stays_explicit_only():
     item=next(i for i in ITEMS if i['name']=='chief-of-staff')
     package=ROOT/item['destination']

@@ -22,9 +22,11 @@ Current upstream review: `a496f5513d4a4cf889bc48e189e579f4b0bdf6aa` on 2026-10-3
 
 ## Upstream review
 
-The daily Review adapted skill upstreams workflow alerts through a GitHub issue
-when source files, supporting files or license change. It does not overwrite this
-skill or accept a new baseline. UPSTREAM.json records reviewed hashes and commit.
+The daily Review Matt and Cursor pstack upstreams workflow opens or updates a
+draft review pull request with a detector report when source files, supporting
+files or license change; the Manual fallback for adapted Matt upstreams workflow
+raises the same alert as a GitHub issue on demand. Neither overwrites this skill
+or accepts a new baseline. UPSTREAM.json records reviewed hashes and commit.
 During an approved review, scripts/sync-matt-adaptations.py builds in a temporary
 directory, reapplies this patch and validates it. A patch conflict preserves the
 published version. Review every new upstream change before merging.

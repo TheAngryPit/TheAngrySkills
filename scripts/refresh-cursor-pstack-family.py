@@ -94,7 +94,7 @@ def refresh(upstream: Path, base: Path = BASE, root: Path = ROOT, *, refresh_nat
     manifest_path = base / "manifest.json"
     manifest = json.loads(manifest_path.read_text())
     entries = [entry for entry in manifest["skills"] if entry.get("family") == "pstack"]
-    source_refresh_note = "Reviewed source refresh; prior runtime and fixture evidence predates this refresh. "
+    source_refresh_note = "Reviewed source refresh; prior runtime and fixture evidence predates this refresh."
     for entry in entries:
         path = entry["path"]
         if path not in current:
@@ -110,12 +110,14 @@ def refresh(upstream: Path, base: Path = BASE, root: Path = ROOT, *, refresh_nat
             if not source.is_file():
                 raise ValueError(f"pstack manifest support file is missing upstream: {source.relative_to(upstream)}")
             entry["files"][relative] = digest(source)
+        previous_commit = entry.get("source_commit")
         entry["source_commit"] = source_commit
-        if path not in {
+        availability = entry.get("availability", "").strip()
+        if previous_commit != source_commit and path not in {
             "pstack/skills/create-formal-verification-skill/SKILL.md",
             "pstack/skills/maintain-formal-verification-skill/SKILL.md",
-        } and source_refresh_note.strip() not in entry.get("availability", ""):
-            entry["availability"] = (entry.get("availability", "") + " " + source_refresh_note.strip()).strip()
+        } and source_refresh_note not in availability:
+            entry["availability"] = "; ".join(part for part in (availability.rstrip(";. "), source_refresh_note) if part)
         license_path = entry.get("license_path")
         if license_path:
             license_source = upstream / license_path

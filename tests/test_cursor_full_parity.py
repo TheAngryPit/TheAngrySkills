@@ -243,6 +243,37 @@ def test_refresh_preserves_availability_classification_and_is_idempotent(tmp_pat
     assert manifest.read_text() == first
 
 
+def test_refresh_notes_only_entries_whose_source_commit_moved(tmp_path, monkeypatch):
+    monkeypatch.syspath_prepend(str(ROOT / 'scripts'))
+    refresh = load('refresh-cursor-pstack-family')
+    upstream = tmp_path / 'upstream'
+    for name in ('pinned', 'moved'):
+        source = upstream / f'pstack/skills/{name}/SKILL.md'
+        source.parent.mkdir(parents=True)
+        source.write_text(f'---\nname: {name}\ndescription: fixture\n---\n')
+    subprocess.run(['git', 'init', '-q', str(upstream)], check=True)
+    subprocess.run(['git', '-C', str(upstream), 'add', '.'], check=True)
+    subprocess.run(['git', '-C', str(upstream), '-c', 'user.name=Fixture',
+                    '-c', 'user.email=fixture@example.test', 'commit', '-qm', 'fixture'], check=True)
+    head = subprocess.check_output(['git', '-C', str(upstream), 'rev-parse', 'HEAD'], text=True).strip()
+    output = tmp_path / 'output'
+    output.mkdir()
+    (output / 'full-tree.json').write_text(json.dumps({'commit': '0' * 40, 'files': {}}))
+    (output / 'agent-coverage.json').write_text(json.dumps({'agents': {}}))
+    manifest = output / 'manifest.json'
+    manifest.write_text(json.dumps({'skills': [
+        {'family': 'pstack', 'path': 'pstack/skills/pinned/SKILL.md', 'source_commit': head,
+         'availability': 'source_validated_runtime_unproven; historical receipts predate this workflow'},
+        {'family': 'pstack', 'path': 'pstack/skills/moved/SKILL.md', 'source_commit': '9' * 40,
+         'availability': 'guide-only; no runtime proof.'},
+    ]}))
+    refresh.refresh(upstream, base=output, root=tmp_path)
+    pinned, moved = json.loads(manifest.read_text())['skills']
+    assert pinned['availability'] == 'source_validated_runtime_unproven; historical receipts predate this workflow'
+    assert moved['availability'] == (
+        'guide-only; no runtime proof; Reviewed source refresh; prior runtime and fixture evidence predates this refresh.')
+
+
 @pytest.mark.parametrize('baseline_case', ['valid', 'missing_commit', 'content', 'missing_file', 'mode'])
 def test_family_refresh_checks_preserved_baseline_git_tree(tmp_path, baseline_case):
     check = load('check-cursor-full-tree')

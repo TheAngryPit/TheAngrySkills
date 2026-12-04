@@ -19,6 +19,7 @@ import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
 import { contentFailures, pinEscapingLinks, referenceMappings, referenceRewriter } from "./mirror-references.mjs";
+import { NOTICE_FILE, licenseFailures, licenseNotice } from "./mirror-license.mjs";
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const MANIFEST_PATH = path.join(REPO_ROOT, "config", "mirror-sources.json");
@@ -222,6 +223,7 @@ function materialize(source, checkout, sourceCommit) {
   const destinationRoot = path.join(REPO_ROOT, source.destination_root);
   const stagingRoot = mkdtempSync(path.join(path.dirname(destinationRoot), `.${source.id}-`));
   const license = rootLicense(checkout);
+  const notice = license ? null : licenseNotice(source, checkout, sourceCommit);
 
   try {
     for (const item of entries) {
@@ -236,6 +238,7 @@ function materialize(source, checkout, sourceCommit) {
         commit: sourceCommit,
       });
       if (license && !rootLicense(destination)) cpSync(license, path.join(destination, path.basename(license)));
+      if (notice && !rootLicense(destination)) writeFileSync(path.join(destination, NOTICE_FILE), notice);
       writeFileSync(path.join(destination, "MIRROR.md"), mirrorNote(source, item, sourceCommit));
     }
     rmSync(destinationRoot, { recursive: true, force: true });
@@ -281,7 +284,9 @@ function validateFamily(source) {
     else {
       const note = readFileSync(mirrorFile, "utf8");
       if (!note.includes(`Published skill: ${directory}`)) failures.push(`${source.id}/${directory}: bad provenance`);
-      if (!note.match(/^Commit: [0-9a-f]{40}$/m)) failures.push(`${source.id}/${directory}: invalid commit pin`);
+      const commit = note.match(/^Commit: ([0-9a-f]{40})$/m)?.[1];
+      if (!commit) failures.push(`${source.id}/${directory}: invalid commit pin`);
+      else failures.push(...licenseFailures(`${source.id}/${directory}`, root, commit));
     }
   }
 

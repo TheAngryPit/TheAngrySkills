@@ -56,20 +56,8 @@ jobs:
           python -m pytest -q tests
           scripts/theangry-skills.mjs check --root skills --profile shared
 
-      - name: Report skill safety signals
-        run: |
-          scripts/theangry-skills.mjs security scan-root skills --json > /tmp/theangryskills-security-scan.json || true
-          node <<'NODE'
-          const fs = require("node:fs");
-          const report = JSON.parse(fs.readFileSync("/tmp/theangryskills-security-scan.json", "utf8"));
-          const summary = report.summary || {};
-          const blocking = Number(summary.blocking_skill_count || 0);
-          const review = Number(summary.review_skill_count || 0);
-          fs.appendFileSync(
-            process.env.GITHUB_STEP_SUMMARY,
-            `## Mirror safety signals\n\n- Verdict: ${report.verdict}\n- Blocking signals: ${blocking}\n- Review signals: ${review}\n\nThese signals are informational. Accepted mirrors remain one-to-one with upstream apart from deterministic prefixes and path rewrites.\n`
-          );
-          NODE
+      - name: Gate skill safety signals
+        run: python scripts/security-gate.py skills
 
       - name: Open or update mirror refresh PR
         env:
@@ -83,11 +71,11 @@ jobs:
           branch="automation/curated-mirrors"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git fetch origin "refs/heads/$branch:refs/remotes/origin/$branch" || true
+          inspected="$(python scripts/automation-branch-guard.py "$branch")"
           git switch -C "$branch"
           git add .claude-plugin/marketplace.json skills/mirrors-*
           git commit -m "Refresh curated skill mirrors"
-          git push --force-with-lease origin "HEAD:$branch"
+          git push --force-with-lease="refs/heads/$branch:$inspected" origin "HEAD:$branch"
 
           pr_number="$(gh pr list --state open --head "$branch" --json number --jq '.[0].number // empty')"
           if [ -n "$pr_number" ]; then

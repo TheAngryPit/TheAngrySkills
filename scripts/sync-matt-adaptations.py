@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Rebuild approved Matt adaptations for review; no automatic upstream acceptance."""
 import argparse
+import contextlib
 from datetime import date
 import hashlib
 import importlib.util
@@ -183,9 +184,9 @@ def validate(destination):
             raise ValueError('Unapproved difference from upstream')
 
 
-def refresh(checkout, item, destination=None, proposal_root=None):
+def stage_package(checkout, item, destination, work, proposal_root=None):
+    """Build and validate one package inside work without touching destination."""
     checkout = Path(checkout)
-    destination = Path(destination or ROOT / item['destination'])
     # Preserve operator-owned maintenance records, never copy them from upstream.
     if destination.exists():
         patch_data = (destination / 'ADAPTATIONS.patch').read_bytes()
@@ -207,34 +208,63 @@ def refresh(checkout, item, destination=None, proposal_root=None):
     if destination.exists():
         previous = json.loads((destination / 'UPSTREAM.json').read_text())
         provenance = record_current_source_review(provenance, previous.get('commit'), commit)
-    with tempfile.TemporaryDirectory(prefix='.matt-', dir=destination.parent) as temp:
-        work = Path(temp); stage = work / item['name']
-        stage.mkdir()
-        if item['name'] == 'ask-pit':
-            load_ask().refresh(checkout, stage)
-        else:
-            for name, data in original.items():
-                p=stage/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(data)
-        (stage/'ADAPTATIONS.patch').write_bytes(patch_data)
-        (stage/'PROVENANCE.md').write_bytes(provenance)
-        patch(work,item['name'])
-        content=file_map(stage);content.pop('UPSTREAM.json',None)
-        record=dict(name=item['name'], repository=REPOSITORY, source_path=item['source_path'], commit=commit,
-                    adaptation_patch='ADAPTATIONS.patch', overlay=expected_overlay,
-                    upstream_sha256={k:sha(v) for k,v in original.items()}, generated_sha256={k:sha(v) for k,v in content.items()})
-        (stage/'UPSTREAM.json').write_text(json.dumps(record,indent=2)+'\n')
-        validate(stage)
-        backup=work/'previous'
-        had_destination = destination.exists()
-        if had_destination:
-            destination.rename(backup)
+    stage = work / item['name']
+    stage.mkdir()
+    if item['name'] == 'ask-pit':
+        load_ask().refresh(checkout, stage)
+    else:
+        for name, data in original.items():
+            p=stage/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(data)
+    (stage/'ADAPTATIONS.patch').write_bytes(patch_data)
+    (stage/'PROVENANCE.md').write_bytes(provenance)
+    patch(work,item['name'])
+    content=file_map(stage);content.pop('UPSTREAM.json',None)
+    record=dict(name=item['name'], repository=REPOSITORY, source_path=item['source_path'], commit=commit,
+                adaptation_patch='ADAPTATIONS.patch', overlay=expected_overlay,
+                upstream_sha256={k:sha(v) for k,v in original.items()}, generated_sha256={k:sha(v) for k,v in content.items()})
+    (stage/'UPSTREAM.json').write_text(json.dumps(record,indent=2)+'\n')
+    validate(stage)
+    return stage
+
+
+def refresh_packages(checkout, items, destinations=None, proposal_root=None):
+    """Stage every package first; swap them in only when all of them validated."""
+    targets = [(item, Path(destination or ROOT / item['destination']))
+               for item, destination in zip(items, destinations or [None] * len(items))]
+    with contextlib.ExitStack() as stack:
+        staged = []
+        for item, destination in targets:
+            work = Path(stack.enter_context(tempfile.TemporaryDirectory(prefix='.matt-', dir=destination.parent)))
+            staged.append((destination, work, stage_package(checkout, item, destination, work, proposal_root)))
+        swapped = []
         try:
-            stage.rename(destination)
+            for destination, work, built in staged:
+                if destination.exists():
+                    destination.rename(work / 'previous')
+                swapped.append((destination, work))
+                built.rename(destination)
         except BaseException:
-            if had_destination and backup.exists():
-                backup.rename(destination)
+            for destination, work in reversed(swapped):
+                if destination.exists():
+                    destination.rename(work / 'rejected')
+                if (work / 'previous').exists():
+                    (work / 'previous').rename(destination)
             raise
-    print('validated adaptation: '+item['name'])
+    for item, _ in targets:
+        print('validated adaptation: '+item['name'])
+
+
+def refresh(checkout, item, destination=None, proposal_root=None):
+    refresh_packages(checkout, [item], [destination], proposal_root)
+
+
+def recorded_pins(items):
+    pins = {}
+    for item in items:
+        record = ROOT / item['destination'] / 'UPSTREAM.json'
+        if record.exists():
+            pins.setdefault(json.loads(record.read_text())['commit'], []).append(item['name'])
+    return pins
 
 
 def main(single=None):
@@ -251,14 +281,21 @@ def main(single=None):
     if args.check:
         for item in items: validate(ROOT/item['destination'])
     elif args.upstream:
-        for item in items:
-            if item.get('refresh_policy') == 'pinned_legacy':
-                if selected:
-                    p.error(f"{item['name']} is pinned legacy; use --check to validate its retained package")
-                validate(ROOT / item['destination'])
-                print('retained pinned legacy: ' + item['name'])
-                continue
-            refresh(args.upstream, item, proposal_root=args.proposals_root)
+        legacy = [item for item in items if item.get('refresh_policy') == 'pinned_legacy']
+        if selected and legacy:
+            p.error(f"{legacy[0]['name']} is pinned legacy; use --check to validate its retained package")
+        refreshable = [item for item in items if item not in legacy]
+        pins = recorded_pins(refreshable)
+        if not selected and len(pins) > 1:
+            counts = ', '.join(f'{commit[:12]} ({len(names)})' for commit, names in
+                               sorted(pins.items(), key=lambda pin: -len(pin[1])))
+            p.error(f'recorded upstream pins differ: {counts}. A whole-set refresh would move every '
+                    'package to one commit, stepping some back. Refresh one package at a time with '
+                    '--skill NAME after reviewing its upstream change.')
+        for item in legacy:
+            validate(ROOT / item['destination'])
+            print('retained pinned legacy: ' + item['name'])
+        refresh_packages(args.upstream, refreshable, proposal_root=args.proposals_root)
     else:
         p.error('Use --upstream with a reviewed checkout, or --check; updates require review')
 

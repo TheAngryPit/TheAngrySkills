@@ -140,6 +140,11 @@ jobs:
             fi
             if [ "$branch_exists" = true ]; then
               git fetch origin "refs/heads/$branch:refs/remotes/origin/$branch"
+              readiness="$(python "$RUNNER_TEMP/trusted-upstream-pr-lifecycle.py" readiness-state --branch "$branch")"
+              if [ "$(python -c 'import json,sys; print(json.loads(sys.argv[1])["state"])' "$readiness")" = frozen ]; then
+                echo "::notice::$branch already holds a finalization readiness record; leaving it untouched so finalization can resume. $readiness"
+                continue
+              fi
             fi
             if [ "$action" = create ] && [ "$branch_exists" = true ]; then
               gh api --paginate --slurp \

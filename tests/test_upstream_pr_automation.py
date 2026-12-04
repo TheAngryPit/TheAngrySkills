@@ -1728,6 +1728,94 @@ else:
     assert git(remote, 'show-ref') == refs_before
 
 
+def test_report_refresh_never_lands_on_a_branch_awaiting_finalization(tmp_path):
+    remote = tmp_path / 'remote.git'
+    repo = tmp_path / 'checkout'
+    subprocess.run(['git', 'init', '--bare', str(remote)], check=True, capture_output=True)
+    subprocess.run(['git', 'init', '-b', 'main', str(repo)], check=True, capture_output=True)
+    write(repo / 'scripts/upstream-pr-lifecycle.py', (ROOT / 'scripts/upstream-pr-lifecycle.py').read_text())
+    write(repo / f"reports/upstream-updates/readiness/matt-adapted-{'1' * 40}.json", '{}\n')
+    commit(repo, 'accepted main with an earlier finalization')
+    git(repo, 'remote', 'add', 'origin', str(remote))
+    git(repo, 'push', 'origin', 'main')
+    cycle_source = 'c' * 40
+    branch = f'automation/upstream-cursor-pstack-{cycle_source}'
+    git(repo, 'switch', '-qc', branch)
+    write(repo / 'sources/cursor-plugins/manifest.json', '{"adapted": true}\n')
+    commit(repo, 'maintainer adaptation')
+    write(repo / f'reports/upstream-updates/readiness/cursor-pstack-{cycle_source}.json', '{"state": "adapted_ready"}\n')
+    readiness_head = commit(repo, 'Record cursor/pstack adaptation readiness')
+    git(repo, 'push', 'origin', f'HEAD:{branch}')
+    git(repo, 'switch', '-q', 'main')
+    git(repo, 'fetch', '-q', 'origin')
+
+    runner = tmp_path / 'runner'
+    reports = [
+        detector.blank_result('cursor', 'pstack', 'https://example.invalid/cursor', '0' * 40, 'd' * 40),
+        detector.blank_result('matt', 'adapted', 'https://example.invalid/matt', '0' * 40, '0' * 40),
+    ]
+    reports[0]['changed'] = True
+    for report in reports:
+        write(runner / 'upstream-reports' / f"{report['family']}-{report['batch']}.md", detector.render_report(report))
+    write(runner / 'upstream-detection.json', json.dumps({'schema_version': 1, 'changed': True, 'reports': reports}))
+    open_pr = {
+        'number': 177,
+        'body': lifecycle.family_batch_marker('cursor', 'pstack'),
+        'base': {'ref': 'main'},
+        'head': {'ref': branch, 'repo': {'full_name': 'owner/repo'}},
+    }
+    calls = tmp_path / 'gh-calls'
+    fake_gh = tmp_path / 'bin/gh'
+    write(fake_gh, f'#!{sys.executable}\n' + '''import json, os, sys
+args = sys.argv[1:]
+with open(os.environ['FIXTURE_GH_CALLS'], 'a') as log:
+    log.write(json.dumps(args) + '\\n')
+if args[0] == 'api' and '--method' not in args:
+    print(json.dumps([[json.loads(os.environ['FIXTURE_OPEN_PR'])]]))
+''')
+    fake_gh.chmod(0o755)
+    (fake_gh.parent / 'python').symlink_to(sys.executable)
+    workflow = (ROOT / '.github/workflows/review-matt-cursor-upstreams.yml').read_text()
+    step = workflow.split('- name: Create or update one review PR per family and batch', 1)[1]
+    script = textwrap.dedent(step.split('run: |\n', 1)[1])
+    env = {
+        **os.environ,
+        'PATH': str(fake_gh.parent) + os.pathsep + os.environ['PATH'],
+        'RUNNER_TEMP': str(runner),
+        'GITHUB_REPOSITORY': 'owner/repo',
+        'FIXTURE_GH_CALLS': str(calls),
+        'FIXTURE_OPEN_PR': json.dumps(open_pr),
+    }
+
+    result = subprocess.run(['bash', '-e', '-o', 'pipefail', '-c', script], cwd=repo, env=env, capture_output=True, text=True)
+
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert git(remote, 'rev-parse', branch) == readiness_head
+    assert 'already holds a finalization readiness record' in result.stdout
+    mutations = [json.loads(line) for line in calls.read_text().splitlines() if '--method' in line or '"pr"' in line]
+    assert mutations == []
+
+
+def test_readiness_state_ignores_records_inherited_from_main(tmp_path, monkeypatch):
+    repo = tmp_path / 'repo'
+    subprocess.run(['git', 'init', '-q', '-b', 'main', str(repo)], check=True)
+    write(repo / f"reports/upstream-updates/readiness/matt-adapted-{'1' * 40}.json", '{}\n')
+    base = commit(repo, 'main with a finished cycle')
+    git(repo, 'update-ref', 'refs/remotes/origin/main', base)
+    branch = 'automation/upstream-matt-adapted-' + '2' * 40
+    write(repo / 'reports/upstream-updates/matt-adapted.md', 'report\n')
+    git(repo, 'update-ref', f'refs/remotes/origin/{branch}', commit(repo, 'detector report'))
+    monkeypatch.chdir(repo)
+    assert lifecycle.proposal_readiness_state(branch)['state'] == 'open'
+    record = f"reports/upstream-updates/readiness/matt-adapted-{'2' * 40}.json"
+    write(repo / record, '{}\n')
+    git(repo, 'update-ref', f'refs/remotes/origin/{branch}', commit(repo, 'readiness'))
+    frozen = lifecycle.proposal_readiness_state(branch)
+    with pytest.raises(ValueError):
+        lifecycle.proposal_readiness_state('automation/elsewhere')
+    assert frozen == {'state': 'frozen', 'branch': branch, 'readiness_files': [record]}
+
+
 def test_oversized_detector_inventory_keeps_complete_handoff_within_github_body_limit():
     report = detector.blank_result('cursor', 'pstack', 'https://example.invalid/cursor', '0' * 40, 'a' * 40)
     markdown = detector.render_report(report)

@@ -43,7 +43,6 @@ done < <({
   {
     n = split($2, parts, "/"); dir = parts[1]; best = ""
     for (i = 2; i < n; i++) { dir = dir "/" parts[i]; if (dir in skill) best = dir }
-    if (best == "" && n >= 4) best = parts[1] "/" parts[2] "/" parts[3]
     if (best != "") print best
   }' | sort -u)
 [ "$found" = 1 ] || echo "No skill changes."

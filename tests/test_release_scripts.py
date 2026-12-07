@@ -475,3 +475,21 @@ def test_release_notes_follow_the_skill_manifest_not_the_folder(repo):
     assert result.returncode == 0, result.stderr
     assert "- removed: `skills/core/going`" in result.stdout
     assert "- added: `skills/core/coming`" in result.stdout
+
+
+def test_release_notes_ignore_an_edit_to_a_pack_folder_that_is_not_a_skill(repo):
+    write(repo, "skills/engineering/pack/one/SKILL.md")
+    write(repo, "skills/engineering/pack/README.md", "a\n")
+    git(repo, "add", "-A")
+    git(repo, "commit", "-q", "-m", "one")
+    git(repo, "tag", "v0.1.0")
+    write(repo, "skills/engineering/pack/README.md", "b\n")
+    git(repo, "add", "-A")
+    git(repo, "commit", "-q", "-m", "two")
+    git(repo, "tag", "v0.2.0")
+
+    result = run_script(NOTES, repo, "v0.2.0")
+
+    assert result.returncode == 0, result.stderr
+    assert "removed" not in result.stdout
+    assert "No skill changes." in result.stdout

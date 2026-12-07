@@ -292,10 +292,13 @@ function validateFamily(source) {
 
   failures.push(...mirroredContentFailures(source, destinationRoot, directories));
 
-  for (const patch of source.reviewed_patches ?? []) {
+  const publishedDirectories = new Map(directories.map((directory) => [upstreamDirectory(destinationRoot, directory), directory]));
+  const finalPatches = new Map((source.reviewed_patches ?? []).map((patch) => [patch.path, patch]));
+  for (const patch of finalPatches.values()) {
     const [directory, ...parts] = patch.path.split("/");
-    const file = path.join(destinationRoot, `${source.prefix}${directory}`, ...parts);
-    if (!existsSync(file) || createHash("sha256").update(readFileSync(file)).digest("hex") !== patch.patched_sha256) {
+    const published = publishedDirectories.get(directory);
+    const file = published && path.join(destinationRoot, published, ...parts);
+    if (!file || !existsSync(file) || createHash("sha256").update(readFileSync(file)).digest("hex") !== patch.patched_sha256) {
       failures.push(`${source.id}: reviewed patch missing or modified: ${patch.path}`);
     }
   }
@@ -310,14 +313,15 @@ function validateFamily(source) {
   console.log(`mirror_valid family=${source.id} skills=${directories.length}`);
 }
 
+function upstreamDirectory(destinationRoot, directory) {
+  const mirrorFile = path.join(destinationRoot, directory, "MIRROR.md");
+  const sourcePath = existsSync(mirrorFile) ? readFileSync(mirrorFile, "utf8").match(/^Source path: (.+)$/m)?.[1] : null;
+  return sourcePath ? path.posix.basename(sourcePath.trim()) : null;
+}
+
 function mirroredContentFailures(source, destinationRoot, directories) {
   const publishedNames = new Set(directories);
-  const upstreamDirectories = new Set();
-  for (const directory of directories) {
-    const mirrorFile = path.join(destinationRoot, directory, "MIRROR.md");
-    const sourcePath = existsSync(mirrorFile) ? readFileSync(mirrorFile, "utf8").match(/^Source path: (.+)$/m)?.[1] : null;
-    if (sourcePath) upstreamDirectories.add(path.posix.basename(sourcePath.trim()));
-  }
+  const upstreamDirectories = new Set(directories.map((directory) => upstreamDirectory(destinationRoot, directory)).filter(Boolean));
   const failures = [];
   for (const directory of directories) {
     const skillDirectory = path.join(destinationRoot, directory);

@@ -49,7 +49,7 @@ In the **selected project's** configuration, merge this into `roles` (do not ove
 }
 ```
 
-Keep any other required/optional methods: arrays replace inherited lists as a whole. `extend` preserves builtin `looper-review`. Missing files, invalid frontmatter, or a mismatched skill name fail the review rather than silently skipping a required method. Use a Looper version supporting `roles.reviewer.skills`; see [configuration](https://github.com/nexu-io/looper/blob/3435f256153a4d41506856809ef0b4f98b321019/docs/configuration.md#reviewer-skills).
+Keep any other required/optional methods: arrays replace inherited lists as a whole. `extend` preserves builtin `looper-review`. Missing files, invalid frontmatter, or a mismatched skill name fail the review rather than silently skipping a required method. Use a Looper version supporting `roles.reviewer.skills`; see [configuration](https://github.com/nexu-io/looper/blob/5fd169e241c6826f0286e697a87cd6a388ba5ab3/docs/configuration.md#reviewer-skills).
 
 Rollback: remove only this skill's selection from the project's required list. Retain `extend` and the base method. No new binary, database migration, or production remote write is needed to install or remove this method on a compatible version.
 

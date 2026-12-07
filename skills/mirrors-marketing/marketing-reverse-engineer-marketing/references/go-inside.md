@@ -28,7 +28,7 @@ Each of these is an outward-facing action. The agent confirms with the user befo
 
 ## Setup
 
-- **Browser:** a real browser the agent can drive and screenshot: Claude in Chrome, agent-browser, or [Browserbase](https://github.com/coreyhaines31/marketingskills/blob/68882ca594fc09dccb6385118df4b06ded66a26e/tools/integrations/browserbase.md). Use a clean profile, so retargeting and personalization start from zero.
+- **Browser:** a real browser the agent can drive and screenshot: Claude in Chrome, agent-browser, or [Browserbase](https://github.com/coreyhaines31/marketingskills/blob/b985a4d730746020a35e0cc5b40b41ce09b296d4/tools/integrations/browserbase.md). Use a clean profile, so retargeting and personalization start from zero.
 - **Inbox:** a dedicated address on the user's domain (e.g. `research@usercompany.com`) or a labeled alias, used only for this teardown. Every email that arrives is evidence.
 - **Folder:** `teardowns/<target>/inside/`, with `screens/`, `emails.csv`, and `notes.md`.
 

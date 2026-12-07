@@ -67,6 +67,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          remote="$(git ls-remote origin "refs/tags/$GITHUB_REF_NAME^{}" "refs/tags/$GITHUB_REF_NAME" | awk '{ sha[$2] = $1 } END { print sha["refs/tags/" tag "^{}"] ? sha["refs/tags/" tag "^{}"] : sha["refs/tags/" tag] }' tag="$GITHUB_REF_NAME")"
+          if [ "$remote" != "$GITHUB_SHA" ]; then
+            echo "tag $GITHUB_REF_NAME now points to ${remote:-nothing}, not the verified $GITHUB_SHA; refusing to publish" >&2
+            exit 1
+          fi
           prerelease=()
           case "${GITHUB_REF_NAME%%+*}" in *-*) prerelease=(--prerelease) ;; esac
           gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" "${prerelease[@]}" \

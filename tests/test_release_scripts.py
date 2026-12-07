@@ -455,3 +455,23 @@ def test_clawscan_still_writes_the_summary_when_one_scanner_result_is_malformed(
     assert "skills/core/bad\tunparseable" in summary
     assert "skills/core/good\tcompleted" in summary
     assert "`skills/core/bad` | unparseable" in (out / "summary.md").read_text()
+
+
+def test_release_notes_follow_the_skill_manifest_not_the_folder(repo):
+    write(repo, "skills/core/going/SKILL.md")
+    write(repo, "skills/core/going/notes.md")
+    write(repo, "skills/core/coming/notes.md")
+    git(repo, "add", "-A")
+    git(repo, "commit", "-q", "-m", "one")
+    git(repo, "tag", "v0.1.0")
+    git(repo, "rm", "-q", "skills/core/going/SKILL.md")
+    write(repo, "skills/core/coming/SKILL.md")
+    git(repo, "add", "-A")
+    git(repo, "commit", "-q", "-m", "two")
+    git(repo, "tag", "v0.2.0")
+
+    result = run_script(NOTES, repo, "v0.2.0")
+
+    assert result.returncode == 0, result.stderr
+    assert "- removed: `skills/core/going`" in result.stdout
+    assert "- added: `skills/core/coming`" in result.stdout

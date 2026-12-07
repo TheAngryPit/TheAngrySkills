@@ -28,9 +28,9 @@ found=0
 while IFS= read -r dir; do
   [ -n "$dir" ] || continue
   found=1
-  if ! git cat-file -e "${tag}:${dir}" 2>/dev/null; then
+  if ! git cat-file -e "${tag}:${dir}/SKILL.md" 2>/dev/null; then
     echo "- removed: \`${dir}\`"
-  elif ! git cat-file -e "${prev}:${dir}" 2>/dev/null; then
+  elif ! git cat-file -e "${prev}:${dir}/SKILL.md" 2>/dev/null; then
     echo "- added: \`${dir}\`"
   else
     echo "- changed: \`${dir}\`"

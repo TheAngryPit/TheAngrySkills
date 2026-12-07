@@ -1,7 +1,8 @@
 name: Install smoke
 
-# Proves the published install path: `npx skills add` of this repo at a ref, into an empty home,
-# lands one skill byte for byte. Never a PR check. Runs weekly, on demand, and before each release.
+# Proves the published install path: `npx skills add` of this repo at the commit a ref resolves to,
+# into an empty home, lands one skill byte for byte. Never a PR check. Runs weekly, on demand, and
+# before each release, which passes the tagged commit's SHA.
 on:
   workflow_dispatch:
     inputs:
@@ -50,32 +51,5 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Mock home
-        run: |
-          set -euo pipefail
-          [[ "$REF" =~ ^[A-Za-z0-9._/-]+$ ]] || { echo "unexpected ref: ${REF}" >&2; exit 1; }
-          mock_home="$RUNNER_TEMP/mock-home"
-          mkdir -p "$mock_home" "$RUNNER_TEMP/cwd"
-          echo "HOME=$mock_home" >> "$GITHUB_ENV"
-          echo "CODEX_HOME=$mock_home/.codex" >> "$GITHUB_ENV"
-
-      - name: List the skill from the repo at the ref
-        working-directory: ${{ runner.temp }}/cwd
-        run: |
-          set -euo pipefail
-          npx --yes "$SKILLS_CLI" add "https://github.com/${GITHUB_REPOSITORY}/tree/${REF}" --list | tee list.txt
-          grep -F -q "$SKILL" list.txt
-
-      - name: Install the skill for Codex, globally
-        working-directory: ${{ runner.temp }}/cwd
-        run: |
-          npx --yes "$SKILLS_CLI" add "https://github.com/${GITHUB_REPOSITORY}/tree/${REF}" \
-            --skill "$SKILL" --agent codex --global --yes
-
-      - name: Assert the installed skill is the one in the repo
-        run: |
-          set -euo pipefail
-          installed="$HOME/.agents/skills/$SKILL"
-          test -f "$installed/SKILL.md"
-          diff -r "$installed" "$GITHUB_WORKSPACE/$SKILL_DIR"
-          echo "installed $SKILL from ${REF} matches ${SKILL_DIR}"
+      - name: List, install and compare the skill, from a mocked home, at the checked-out commit
+        run: scripts/install-smoke.sh "$REF"

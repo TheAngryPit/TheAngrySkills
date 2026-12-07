@@ -1,7 +1,8 @@
 name: Release
 
-# A v* tag is the release. The tag must sit on main, the install must work from the tag, the repo
-# checks must pass on a clean tree, and the notes list the skills changed since the previous tag.
+# A v* tag is the release. The tag must sit on main, the install must work from the tagged commit
+# (passed as a SHA: a branch with the tag's name would win a name lookup), the repo checks must pass
+# on a clean tree, and the notes list the skills changed since the previous tag.
 on:
   push:
     tags:
@@ -20,7 +21,7 @@ jobs:
       contents: read
     uses: ./.github/workflows/install-smoke.yml
     with:
-      ref: ${{ github.ref_name }}
+      ref: ${{ github.sha }}
 
   release:
     name: Publish GitHub release

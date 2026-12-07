@@ -2,6 +2,10 @@
 # Advisory ClawScan of skill directories, one run per skill, keyless scanners only (no API keys, no judge).
 # Each skill is copied without its tests/ folders and scanned alone: a whole-folder run aborts on a skill
 # that ships two plugin manifests.
+# Keyless is enforced here, not trusted to the caller's shell: ClawScan 0.4.0 has no --no-llm flag (it
+# exits "Unknown argument") and runs skillspector in LLM mode whenever a provider key is in its environment,
+# and cisco turns on its own analyzers from other variables, so each scan gets a near-empty environment.
+# OUT_DIR must not exist or must be empty; it is never replaced. Input is validated before it is touched.
 # usage: clawscan-skills.sh OUT_DIR [SKILL_DIR...]    (no SKILL_DIR: every skill under skills/)
 set -euo pipefail
 
@@ -14,9 +18,6 @@ cd "$root"
 
 out="${1:?usage: clawscan-skills.sh OUT_DIR [SKILL_DIR...]}"
 shift
-rm -rf "$out"
-mkdir -p "$out"
-out="$(cd "$out" && pwd)"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 
@@ -43,6 +44,13 @@ fi
 total="$(wc -l < "$work/skills.txt" | tr -d ' ')"
 [ "$total" -gt 0 ] || { echo "no skills found" >&2; exit 2; }
 
+if [ -e "$out" ] && { [ ! -d "$out" ] || [ -n "$(ls -A "$out")" ]; }; then
+  echo "output path exists and is not an empty directory, refusing to replace it: ${out}" >&2
+  exit 2
+fi
+mkdir -p "$out"
+out="$(cd "$out" && pwd)"
+
 tools="$work/tools"
 npm install --prefix "$tools" --no-audit --no-fund "@openclaw/clawscan@${CLAWSCAN_VERSION}" >/dev/null
 export CLAWSCAN_BIN="$tools/node_modules/.bin/clawscan"
@@ -56,7 +64,11 @@ scan_one() {
   target="$work/targets/$slug/$(basename "$dir")"
   mkdir -p "$target" "$out/$slug"
   tar -C "$dir" --exclude=tests --exclude=__tests__ -cf - . | tar -C "$target" -xf -
-  "$CLAWSCAN_BIN" "$target" --scanner skillspector --scanner cisco \
+  local keyless=(env -i PATH="$PATH" HOME="$HOME") name
+  for name in TMPDIR LANG LC_ALL DOCKER_HOST DOCKER_CONFIG DOCKER_CONTEXT XDG_RUNTIME_DIR SSL_CERT_FILE SSL_CERT_DIR; do
+    [ -z "${!name:-}" ] || keyless+=("$name=${!name}")
+  done
+  "${keyless[@]}" "$CLAWSCAN_BIN" "$target" --scanner skillspector --scanner cisco \
     --sandbox docker --sandbox-image "$CLAWSCAN_IMAGE" \
     --output "$out/$slug/artifact.json" > "$out/$slug/stdout.txt" 2>&1 || true
   # a scanner calling its own run incomplete (partial coverage) is a finding, not a crash

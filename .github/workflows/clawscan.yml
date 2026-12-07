@@ -1,0 +1,63 @@
+name: ClawScan advisory
+
+# Advisory only: weekly and on demand, never a PR check, and a failure here blocks nothing.
+# Keyless scanners only (skillspector in --no-llm mode, cisco). No API keys, no paid judge.
+on:
+  schedule:
+    - cron: "23 4 * * 1"
+  workflow_dispatch:
+    inputs:
+      skills:
+        description: Optional space-separated skill directories (for example skills/core/proof-orchestrator). Empty scans every skill.
+        required: false
+        default: ""
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: clawscan
+  cancel-in-progress: true
+
+jobs:
+  scan:
+    name: Scan each skill
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    env:
+      SKILL_DIRS: ${{ inputs.skills }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: "22"
+
+      - name: Run ClawScan on each skill
+        run: |
+          set -euo pipefail
+          read -r -a dirs <<< "${SKILL_DIRS:-}"
+          scripts/clawscan-skills.sh "$RUNNER_TEMP/clawscan-report" "${dirs[@]}"
+
+      - name: Publish summary
+        if: ${{ always() }}
+        run: |
+          if [ -f "$RUNNER_TEMP/clawscan-report/summary.md" ]; then
+            cat "$RUNNER_TEMP/clawscan-report/summary.md" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload JSON report
+        if: ${{ always() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: clawscan-report
+          path: ${{ runner.temp }}/clawscan-report
+          retention-days: 30
+          if-no-files-found: ignore

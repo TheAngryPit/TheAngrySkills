@@ -4,16 +4,16 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![npx skills](https://img.shields.io/badge/npx%20skills-TheAngrySkills-111111)](https://www.skills.sh/theangrypit/theangryskills)
 
-A curated skill layer for agent fleets: the owner's workflows, plus attributed adaptations and mirrors, installed by name with `npx skills`.
+A curated skill layer for agent fleets: owned workflows, adaptations, preserved skills, and mirrors, installed by name with `npx skills`.
 
 | | |
 | --- | --- |
 | What it is | Agent skills (`SKILL.md` folders) for execution discipline, proof, model routing, skill hygiene, engineering and design work |
-| Size | 295 skills: 28 owned, 2 adapted from Matt Pocock, 12 adapted OpenClaw core workflows, and 253 mirrored in 10 families |
+| Size | 295 skills: 19 owned, 2 Matt Pocock adaptations, 12 OpenClaw core adaptations, 9 preserved founder GTM skills, and 253 mirrors in 10 families |
 | Installs with | The Skills CLI (`npx skills add`); the examples target Codex with `-a codex` |
 | Mirrors | Kept under `skills/mirrors-*`, with upstream provenance |
 | Checks | `Skill stack CI` runs the tests, a catalog check and a security gate |
-| License | MIT for owned content; adaptations and mirrors keep their upstream licenses |
+| License | MIT for owned content; upstream material is not relicensed here |
 
 ## Install
 
@@ -42,7 +42,7 @@ Install discipline, per-skill notes and companion skills: [docs/install.md](docs
 | [`skills/engineering/`](skills/engineering/) | 8 | AI code audit, continuity handoff, docs skills, prose checks, OpenClaw build validation |
 | [`skills/engineering/openclaw-core/`](skills/engineering/openclaw-core/README.md) | 12 | Adapted OpenClaw core workflows, with upstream provenance |
 | [`skills/design/`](skills/design/) | 2 | Illustrator and Penpot operators |
-| [`skills/founder-gtm/`](skills/founder-gtm/) | 9 | Founder sales and outreach; every outbound action needs human approval |
+| [`skills/founder-gtm/`](skills/founder-gtm/) | 9 | Preserved founder sales and outreach workflows; every outbound action needs human approval |
 | `skills/mirrors-*/` | 253 | Outside skill packs, one folder per source ([docs/mirrors.md](docs/mirrors.md)) |
 
 Category rules: [docs/skill-categories.md](docs/skill-categories.md).
@@ -79,4 +79,4 @@ python scripts/security-gate.py skills
 
 ## License
 
-Owned content is released under the [MIT License](LICENSE). Adapted, mirrored and generated third-party content keeps its upstream copyright, license, notices and provenance; this repo's MIT license does not relicense it.
+Owned content is released under the [MIT License](LICENSE). Adapted, mirrored, preserved, and generated third-party material is not relicensed here. The preserved founder GTM pack does not include an upstream license.

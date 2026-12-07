@@ -5,13 +5,15 @@ set -euo pipefail
 tag="${1:?usage: release-notes.sh TAG}"
 repo="${GITHUB_REPOSITORY:-TheAngryPit/TheAngrySkills}"
 
-git rev-parse --verify --quiet "${tag}^{commit}" >/dev/null || { echo "unknown tag: ${tag}" >&2; exit 1; }
+sha="$(git rev-parse --verify --quiet "refs/tags/${tag}^{commit}")" || { echo "unknown tag: ${tag}" >&2; exit 1; }
 
 prev="$(git describe --tags --abbrev=0 --match 'v*' "${tag}^" 2>/dev/null || true)"
 
 echo "## Install"
 echo
-echo "\`npx skills add https://github.com/${repo}/tree/${tag} --skill <skill-name>\`"
+echo "Release ${tag} is commit \`${sha}\`."
+echo
+echo "\`npx skills add https://github.com/${repo}/tree/${sha} --skill <skill-name>\`"
 echo
 if [ -z "$prev" ]; then
   count="$(git ls-tree -r --name-only "$tag" | awk -F/ '$1=="skills" && $NF=="SKILL.md"' | wc -l | tr -d ' ')"

@@ -51,10 +51,19 @@ fi
 mkdir -p "$out"
 out="$(cd "$out" && pwd)"
 
+keyless() {
+  local pass=(PATH="$PATH" HOME="$HOME") name
+  for name in TMPDIR LANG LC_ALL DOCKER_HOST DOCKER_CONFIG DOCKER_CONTEXT XDG_RUNTIME_DIR SSL_CERT_FILE SSL_CERT_DIR; do
+    [ -z "${!name:-}" ] || pass+=("$name=${!name}")
+  done
+  env -i "${pass[@]}" "$@"
+}
+export -f keyless
+
 tools="$work/tools"
-npm install --prefix "$tools" --no-audit --no-fund "@openclaw/clawscan@${CLAWSCAN_VERSION}" >/dev/null
+keyless npm install --prefix "$tools" --no-audit --no-fund "@openclaw/clawscan@${CLAWSCAN_VERSION}" >/dev/null
 export CLAWSCAN_BIN="$tools/node_modules/.bin/clawscan"
-"$CLAWSCAN_BIN" --version
+keyless "$CLAWSCAN_BIN" --version
 
 export CLAWSCAN_IMAGE out work
 scan_one() {
@@ -64,11 +73,7 @@ scan_one() {
   target="$work/targets/$slug/$(basename "$dir")"
   mkdir -p "$target" "$out/$slug"
   tar -C "$dir" --exclude=tests --exclude=__tests__ -cf - . | tar -C "$target" -xf -
-  local keyless=(env -i PATH="$PATH" HOME="$HOME") name
-  for name in TMPDIR LANG LC_ALL DOCKER_HOST DOCKER_CONFIG DOCKER_CONTEXT XDG_RUNTIME_DIR SSL_CERT_FILE SSL_CERT_DIR; do
-    [ -z "${!name:-}" ] || keyless+=("$name=${!name}")
-  done
-  "${keyless[@]}" "$CLAWSCAN_BIN" "$target" --scanner skillspector --scanner cisco \
+  keyless "$CLAWSCAN_BIN" "$target" --scanner skillspector --scanner cisco \
     --sandbox docker --sandbox-image "$CLAWSCAN_IMAGE" \
     --output "$out/$slug/artifact.json" > "$out/$slug/stdout.txt" 2>&1 || true
   # a scanner calling its own run incomplete (partial coverage) is a finding, not a crash
@@ -104,7 +109,7 @@ failed=0
 incomplete="$(tail -n +2 "$out/summary.tsv" | awk -F'\t' '$2 != "completed"' | wc -l | tr -d ' ')"
 
 {
-  echo "### ClawScan (advisory; keyless scanners: skillspector --no-llm, cisco)"
+  echo "### ClawScan (advisory; keyless scanners: skillspector without provider keys, cisco)"
   echo
   echo "Scanned ${total} skills. ${incomplete} runs were incomplete (a scanner reported partial coverage or an error), ${failed} produced no result. Nothing gates on this."
   echo

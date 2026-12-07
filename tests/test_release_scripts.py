@@ -66,7 +66,8 @@ def test_release_notes_name_added_changed_and_removed_skills_since_the_previous_
     assert "- removed: `skills/core/dropped`" in result.stdout
     assert "README" not in result.stdout
     assert "unrelated" not in result.stdout
-    assert "https://github.com/owner/skills/tree/v0.2.0" in result.stdout
+    tagged = git(repo, "rev-parse", "v0.2.0^{commit}").strip()
+    assert f"https://github.com/owner/skills/tree/{tagged} " in result.stdout
 
 
 def test_release_notes_for_the_first_tag_count_skills_instead_of_listing_a_diff(repo):
@@ -240,6 +241,22 @@ def test_release_smoke_installs_the_tagged_commit_when_a_branch_has_the_tag_name
     assert f"installed proof-orchestrator from {tagged}" in result.stdout
 
 
+def test_release_notes_install_line_names_the_tagged_commit_when_a_branch_has_the_tag_name(repo):
+    commit_skill(repo, "first")
+    git(repo, "checkout", "-q", "-b", "v1.0.0")
+    commit_skill(repo, "branch named like the tag")
+    git(repo, "checkout", "-q", "main")
+    tagged = commit_skill(repo, "tagged release")
+    git(repo, "tag", "-a", "-m", "release", "v1.0.0")
+
+    result = run_script(NOTES, repo, "v1.0.0")
+
+    assert result.returncode == 0, result.stderr
+    urls = re.findall(r"https://github\.com/owner/skills/tree/(\S+)", result.stdout)
+    assert urls == [tagged]
+    assert "v1.0.0" in result.stdout
+
+
 @pytest.mark.parametrize("tag", ["v1.2.3", "v1.2.3-rc.1", "v1.2.3+build.7"])
 def test_every_tag_the_release_helper_accepts_installs_in_the_smoke(tmp_path, repo, tag):
     write(repo, "tracked.txt")
@@ -286,12 +303,13 @@ while [ $# -gt 0 ]; do
   if [ "$1" = "--prefix" ]; then prefix="$2"; shift; fi
   shift
 done
+env | sed "s/^/npm-env /" >&2
 mkdir -p "$prefix/node_modules/.bin"
-cp "$FAKE_CLAWSCAN" "$prefix/node_modules/.bin/clawscan"
+cp "$(dirname "$0")/clawscan-fake" "$prefix/node_modules/.bin/clawscan"
 """
 
 FAKE_CLAWSCAN = """#!/usr/bin/env bash
-if [ "${1:-}" = "--version" ]; then echo "clawscan fake"; exit 0; fi
+if [ "${1:-}" = "--version" ]; then env | sed "s/^/version-env /"; exit 0; fi
 for ((i = 1; i <= $#; i++)); do
   if [ "${!i}" = "--output" ]; then j=$((i + 1)); output="${!j}"; fi
 done
@@ -317,7 +335,7 @@ def run_clawscan(tmp_path: Path, repo: Path, out: Path, *skill_dirs: str) -> sub
     for name, text in (("npm", FAKE_NPM), ("clawscan-fake", FAKE_CLAWSCAN)):
         (bin_dir / name).write_text(text)
         (bin_dir / name).chmod(0o755)
-    env = {**os.environ, **PROVIDER_ENV, "PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}", "FAKE_CLAWSCAN": str(bin_dir / "clawscan-fake"), "CLAWSCAN_JOBS": "1"}
+    env = {**os.environ, **PROVIDER_ENV, "PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}", "CLAWSCAN_JOBS": "1"}
     return subprocess.run(["bash", str(CLAWSCAN), str(out), *skill_dirs], cwd=repo, capture_output=True, text=True, env=env, check=False)
 
 
@@ -364,3 +382,16 @@ def test_clawscan_runs_the_scanners_without_provider_keys_or_other_credentials(t
     assert not names & set(PROVIDER_ENV)
     assert "PATH" in names
     assert names <= SCANNER_ENV_ALLOWED
+
+
+def test_clawscan_bootstraps_and_checks_its_version_without_the_caller_environment(tmp_path, skill_repo):
+    out = tmp_path / "report"
+
+    result = run_clawscan(tmp_path, skill_repo, out, "skills/core/demo")
+
+    assert result.returncode == 0, result.stderr
+    for prefix, stream in (("npm-env ", result.stderr), ("version-env ", result.stdout)):
+        names = {line[len(prefix):].split("=", 1)[0] for line in stream.splitlines() if line.startswith(prefix)}
+        assert "PATH" in names, prefix
+        assert not names & set(PROVIDER_ENV), prefix
+        assert names <= SCANNER_ENV_ALLOWED, prefix

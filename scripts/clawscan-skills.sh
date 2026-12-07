@@ -115,8 +115,8 @@ incomplete="$(tail -n +2 "$out/summary.tsv" | awk -F'\t' '$2 != "completed"' | w
   echo
   echo "| skill | run | cisco max | cisco findings | skillspector | skillspector issues | coverage % |"
   echo "|---|---|---|---|---|---|---|"
-  tail -n +2 "$out/summary.tsv" | awk -F'\t' '$2 != "completed" || $3 ~ /^(CRITICAL|HIGH|MEDIUM)$/ || ($5 != "SAFE" && $5 != "-") {
-    printf "| `%s` | %s | %s | %s | %s | %s | %s |\n", $1, $2, $3, $4, $5, $6, $7 }' | head -n 80
+  tail -n +2 "$out/summary.tsv" | awk -F'\t' '($2 != "completed" || $3 ~ /^(CRITICAL|HIGH|MEDIUM)$/ || ($5 != "SAFE" && $5 != "-")) && ++shown <= 80 {
+    printf "| `%s` | %s | %s | %s | %s | %s | %s |\n", $1, $2, $3, $4, $5, $6, $7 }'
 } > "$out/summary.md"
 
 cat "$out/summary.md"

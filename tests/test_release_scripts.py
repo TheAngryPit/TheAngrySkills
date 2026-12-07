@@ -329,13 +329,13 @@ PROVIDER_ENV = {
 SCANNER_ENV_ALLOWED = {"PATH", "HOME", "TMPDIR", "LANG", "LC_ALL", "DOCKER_HOST", "DOCKER_CONFIG", "DOCKER_CONTEXT", "XDG_RUNTIME_DIR", "SSL_CERT_FILE", "SSL_CERT_DIR", "PWD", "SHLVL", "_"}
 
 
-def run_clawscan(tmp_path: Path, repo: Path, out: Path, *skill_dirs: str) -> subprocess.CompletedProcess:
+def run_clawscan(tmp_path: Path, repo: Path, out: Path, *skill_dirs: str, scanner: str = FAKE_CLAWSCAN) -> subprocess.CompletedProcess:
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir(exist_ok=True)
-    for name, text in (("npm", FAKE_NPM), ("clawscan-fake", FAKE_CLAWSCAN)):
+    for name, text in (("npm", FAKE_NPM), ("clawscan-fake", scanner)):
         (bin_dir / name).write_text(text)
         (bin_dir / name).chmod(0o755)
-    env = {**os.environ, **PROVIDER_ENV, "PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}", "CLAWSCAN_JOBS": "1"}
+    env = {**os.environ, **PROVIDER_ENV, "PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}", "CLAWSCAN_JOBS": "8"}
     return subprocess.run(["bash", str(CLAWSCAN), str(out), *skill_dirs], cwd=repo, capture_output=True, text=True, env=env, check=False)
 
 
@@ -395,3 +395,19 @@ def test_clawscan_bootstraps_and_checks_its_version_without_the_caller_environme
         assert "PATH" in names, prefix
         assert not names & set(PROVIDER_ENV), prefix
         assert names <= SCANNER_ENV_ALLOWED, prefix
+
+
+def test_clawscan_caps_a_long_summary_at_80_rows_and_still_exits_cleanly(tmp_path, repo):
+    long = "s" * 200
+    for i in range(600):
+        write(repo, f"skills/core/{long}{i:03d}/SKILL.md")
+    git(repo, "add", "-A")
+    git(repo, "commit", "-q", "-m", "many")
+    out = tmp_path / "report"
+
+    result = run_clawscan(tmp_path, repo, out, scanner=FAKE_CLAWSCAN.replace("NONE", "HIGH"))
+
+    assert result.returncode == 0, result.stderr[-2000:]
+    rows = [line for line in (out / "summary.md").read_text().splitlines() if line.startswith("| `")]
+    assert len(rows) == 80
+    assert "Scanned 600 skills" in result.stdout

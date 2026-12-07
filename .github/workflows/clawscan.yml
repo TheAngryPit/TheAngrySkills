@@ -1,7 +1,6 @@
 name: ClawScan advisory
 
 # Advisory only: weekly and on demand, never a PR check, and a failure here blocks nothing.
-# Keyless scanners only (skillspector in --no-llm mode, cisco). No API keys, no paid judge.
 on:
   schedule:
     - cron: "23 4 * * 1"

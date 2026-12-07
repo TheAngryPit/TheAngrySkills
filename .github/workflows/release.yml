@@ -1,8 +1,6 @@
 name: Release
 
-# A v* tag is the release. The tag must sit on main, the install must work from the tagged commit
-# (passed as a SHA: a branch with the tag's name would win a name lookup), the repo checks must pass
-# on a clean tree, and the notes list the skills changed since the previous tag.
+# The install runs from the tagged commit's SHA: a branch with the tag's name would win a name lookup.
 on:
   push:
     tags:

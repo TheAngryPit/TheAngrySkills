@@ -1,7 +1,5 @@
 name: CodeQL
 
-# Not a PR check: the PR gate is Skill stack CI. This scans main after each merge and weekly, so a
-# new CodeQL query reaches code that has not changed. Results land in the Security tab.
 on:
   push:
     branches:

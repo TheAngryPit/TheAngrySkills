@@ -5,7 +5,6 @@
 # Keyless is enforced here, not trusted to the caller's shell: ClawScan 0.4.0 has no --no-llm flag (it
 # exits "Unknown argument") and runs skillspector in LLM mode whenever a provider key is in its environment,
 # and cisco turns on its own analyzers from other variables, so each scan gets a near-empty environment.
-# OUT_DIR must not exist or must be empty; it is never replaced. Input is validated before it is touched.
 # usage: clawscan-skills.sh OUT_DIR [SKILL_DIR...]    (no SKILL_DIR: every skill under skills/)
 set -euo pipefail
 
@@ -27,7 +26,6 @@ if [ "$#" -gt 0 ]; then
   done
   printf '%s\n' "$@" > "$work/skills.txt"
 else
-  # every directory holding a SKILL.md, except those nested inside another skill
   git ls-files -- ':(glob)skills/**/SKILL.md' | sed 's#/SKILL.md$##' | sort | awk '
     { all[NR] = $0 }
     END {
@@ -97,7 +95,8 @@ xargs -P "$JOBS" -I{} bash -c 'scan_one "$1"' _ {} < "$work/skills.txt"
         (.scanners.skillspector.raw.risk_assessment.recommendation // "-"),
         (.scanners.skillspector.raw.issues | length),
         (.scanners.skillspector.raw.analysis_completeness.coverage_percent // "-")
-      ] | map(tostring) | join("\t")' "$out/$slug/artifact.json"
+      ] | map(tostring) | join("\t")' "$out/$slug/artifact.json" 2>/dev/null \
+        || printf '%s\tunparseable\t-\t-\t-\t-\t-\n' "$dir"
     else
       printf '%s\tno-result\t-\t-\t-\t-\t-\n' "$dir"
     fi

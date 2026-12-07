@@ -1,8 +1,5 @@
 name: Install smoke
 
-# Proves the published install path: `npx skills add` of this repo at the commit a ref resolves to,
-# into an empty home, lands one skill byte for byte. Never a PR check. Runs weekly, on demand, and
-# before each release, which passes the tagged commit's SHA.
 on:
   workflow_dispatch:
     inputs:

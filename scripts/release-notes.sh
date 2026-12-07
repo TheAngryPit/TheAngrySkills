@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Prints release notes for a tag: how to install, and the skills that changed since the previous v* tag.
 set -euo pipefail
 
 tag="${1:?usage: release-notes.sh TAG}"
@@ -36,5 +35,15 @@ while IFS= read -r dir; do
   else
     echo "- changed: \`${dir}\`"
   fi
-done < <(git diff --no-renames --name-only "$prev" "$tag" | awk -F/ '$1=="skills" && NF>=4 {print $1"/"$2"/"$3}' | sort -u)
+done < <({
+  { git ls-tree -r --name-only "$prev"; git ls-tree -r --name-only "$tag"; } | awk '/^skills\/.*\/SKILL\.md$/ { sub(/\/SKILL\.md$/, ""); print "S\t" $0 }'
+  git diff --no-renames --name-only "$prev" "$tag" | awk '/^skills\// { print "P\t" $0 }'
+} | awk -F'\t' '
+  $1 == "S" { skill[$2] = 1; next }
+  {
+    n = split($2, parts, "/"); dir = parts[1]; best = ""
+    for (i = 2; i < n; i++) { dir = dir "/" parts[i]; if (dir in skill) best = dir }
+    if (best == "" && n >= 4) best = parts[1] "/" parts[2] "/" parts[3]
+    if (best != "") print best
+  }' | sort -u)
 [ "$found" = 1 ] || echo "No skill changes."

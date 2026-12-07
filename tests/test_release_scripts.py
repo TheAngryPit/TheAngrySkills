@@ -411,3 +411,47 @@ def test_clawscan_caps_a_long_summary_at_80_rows_and_still_exits_cleanly(tmp_pat
     rows = [line for line in (out / "summary.md").read_text().splitlines() if line.startswith("| `")]
     assert len(rows) == 80
     assert "Scanned 600 skills" in result.stdout
+
+
+def test_release_notes_list_each_skill_inside_a_pack_that_has_no_skill_md(repo):
+    write(repo, "skills/engineering/pack/kept/SKILL.md", "one\n")
+    write(repo, "skills/engineering/pack/old/SKILL.md")
+    git(repo, "add", "-A")
+    git(repo, "commit", "-q", "-m", "one")
+    git(repo, "tag", "v0.1.0")
+    git(repo, "rm", "-q", "-r", "skills/engineering/pack/old")
+    write(repo, "skills/engineering/pack/new/SKILL.md")
+    write(repo, "skills/engineering/pack/kept/SKILL.md", "two\n")
+    git(repo, "add", "-A")
+    git(repo, "commit", "-q", "-m", "two")
+    git(repo, "tag", "v0.2.0")
+
+    result = run_script(NOTES, repo, "v0.2.0")
+
+    assert result.returncode == 0, result.stderr
+    assert "- added: `skills/engineering/pack/new`" in result.stdout
+    assert "- removed: `skills/engineering/pack/old`" in result.stdout
+    assert "- changed: `skills/engineering/pack/kept`" in result.stdout
+    assert "`skills/engineering/pack`" not in result.stdout
+
+
+BROKEN_CLAWSCAN = FAKE_CLAWSCAN.replace(
+    'echo \'{"status"',
+    'case "$output" in *bad*) echo \'{"status":"completed","scanners":{"cisco":{"raw":"crashed"}}}\' > "$output"; exit 0;; esac\necho \'{"status"',
+)
+
+
+def test_clawscan_still_writes_the_summary_when_one_scanner_result_is_malformed(tmp_path, repo):
+    for name in ("bad", "good"):
+        write(repo, f"skills/core/{name}/SKILL.md")
+    git(repo, "add", "-A")
+    git(repo, "commit", "-q", "-m", "two")
+    out = tmp_path / "report"
+
+    result = run_clawscan(tmp_path, repo, out, scanner=BROKEN_CLAWSCAN)
+
+    assert result.returncode == 0, result.stderr[-2000:]
+    summary = (out / "summary.tsv").read_text()
+    assert "skills/core/bad\tunparseable" in summary
+    assert "skills/core/good\tcompleted" in summary
+    assert "`skills/core/bad` | unparseable" in (out / "summary.md").read_text()

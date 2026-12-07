@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# Release gate. Refuses a dirty tree, runs the repo checks, refuses again if the checks dirtied the tree.
-# With --tag vX.Y.Z it then creates an annotated tag at the checked HEAD. Pushing the tag is left to you.
 set -euo pipefail
 
 cd "$(git rev-parse --show-toplevel)"

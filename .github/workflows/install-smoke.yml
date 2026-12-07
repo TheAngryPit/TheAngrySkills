@@ -1,0 +1,52 @@
+name: Install smoke
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Branch, tag or SHA to install from
+        required: false
+        default: main
+        type: string
+  schedule:
+    - cron: "41 6 * * 3"
+  workflow_call:
+    inputs:
+      ref:
+        description: Branch, tag or SHA to install from
+        required: true
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: install-smoke-${{ inputs.ref || 'main' }}
+  cancel-in-progress: true
+
+jobs:
+  install:
+    name: Install one skill from a mocked home
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    env:
+      REF: ${{ inputs.ref || 'main' }}
+      SKILLS_CLI: skills@1.10.1
+      SKILL: proof-orchestrator
+      SKILL_DIR: skills/core/proof-orchestrator
+      DISABLE_TELEMETRY: "1"
+    steps:
+      - name: Check out the ref being installed
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ inputs.ref || 'main' }}
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: "22"
+
+      - name: List, install and compare the skill, from a mocked home, at the checked-out commit
+        run: scripts/install-smoke.sh "$REF"

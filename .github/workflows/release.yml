@@ -21,13 +21,15 @@ jobs:
     with:
       ref: ${{ github.sha }}
 
-  release:
-    name: Publish GitHub release
+  verify:
+    name: Verify the tagged commit
     needs: install-smoke
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
-      contents: write
+      contents: read
+    outputs:
+      notes: ${{ steps.notes.outputs.notes }}
     steps:
       - name: Check out the tag with full history
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -61,18 +63,33 @@ jobs:
         run: scripts/release-checks.sh
 
       - name: Write release notes
-        run: scripts/release-notes.sh "$GITHUB_REF_NAME" > "$RUNNER_TEMP/release-notes.md"
+        id: notes
+        run: |
+          set -euo pipefail
+          delimiter="notes_$(openssl rand -hex 16)"
+          { echo "notes<<$delimiter"; scripts/release-notes.sh "$GITHUB_REF_NAME"; echo "$delimiter"; } >> "$GITHUB_OUTPUT"
 
-      - name: Create the release
+  publish:
+    name: Publish GitHub release
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Create the release from the verified commit
         env:
           GH_TOKEN: ${{ github.token }}
+          NOTES: ${{ needs.verify.outputs.notes }}
         run: |
-          remote="$(git ls-remote origin "refs/tags/$GITHUB_REF_NAME^{}" "refs/tags/$GITHUB_REF_NAME" | awk '{ sha[$2] = $1 } END { print sha["refs/tags/" tag "^{}"] ? sha["refs/tags/" tag "^{}"] : sha["refs/tags/" tag] }' tag="$GITHUB_REF_NAME")"
+          set -euo pipefail
+          printf '%s\n' "$NOTES" > "$RUNNER_TEMP/release-notes.md"
+          remote="$(git ls-remote "https://github.com/$GITHUB_REPOSITORY" "refs/tags/$GITHUB_REF_NAME^{}" "refs/tags/$GITHUB_REF_NAME" | awk '{ sha[$2] = $1 } END { print sha["refs/tags/" tag "^{}"] ? sha["refs/tags/" tag "^{}"] : sha["refs/tags/" tag] }' tag="$GITHUB_REF_NAME")"
           if [ "$remote" != "$GITHUB_SHA" ]; then
             echo "tag $GITHUB_REF_NAME now points to ${remote:-nothing}, not the verified $GITHUB_SHA; refusing to publish" >&2
             exit 1
           fi
           prerelease=()
           case "${GITHUB_REF_NAME%%+*}" in *-*) prerelease=(--prerelease) ;; esac
-          gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" "${prerelease[@]}" \
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --title "$GITHUB_REF_NAME" "${prerelease[@]}" \
             --notes-file "$RUNNER_TEMP/release-notes.md"

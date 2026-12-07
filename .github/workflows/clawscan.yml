@@ -52,11 +52,14 @@ jobs:
             cat "$RUNNER_TEMP/clawscan-report/summary.md" >> "$GITHUB_STEP_SUMMARY"
           fi
 
-      - name: Upload JSON report
+      - name: Upload the summary
         if: ${{ always() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: clawscan-report
-          path: ${{ runner.temp }}/clawscan-report
+          name: clawscan-summary
+          path: |
+            ${{ runner.temp }}/clawscan-report/summary.md
+            ${{ runner.temp }}/clawscan-report/summary.tsv
+            ${{ runner.temp }}/clawscan-report/failed.txt
           retention-days: 30
           if-no-files-found: ignore

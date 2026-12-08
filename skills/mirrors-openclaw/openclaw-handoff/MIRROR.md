@@ -5,6 +5,6 @@ Published skill: openclaw-handoff
 Source: https://github.com/openclaw/agent-skills.git
 Source path: skills/handoff
 Branch: main
-Commit: ee6a4655530b87c2d5afdff73a50277509ec5430
+Commit: 605ab9e8013ab696bdc911698751fbd5c5fd07e7
 
 This skill is vendored from upstream with a `openclaw-` prefix to avoid global skill-name collisions. The mirrored frontmatter name and references to sibling skill paths are adapted to the published names; upstream scripts, assets, instructions, licensing, and workflow logic otherwise remain upstream material.

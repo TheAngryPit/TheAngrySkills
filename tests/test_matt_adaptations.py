@@ -27,6 +27,21 @@ def test_manifest_contains_the_approved_surface_only():
     assert next(item for item in ITEMS if item['name']=='implement-spec')['source_path']=='skills/engineering/implement-spec'
 
 
+def test_refreshable_provenance_names_only_workflows_that_exist():
+    import re
+    workflows={line.removeprefix('name: ').strip()
+               for path in (ROOT/'.github/workflows').glob('*.yml')
+               for line in path.read_text().splitlines() if line.startswith('name: ')}
+    for item in ITEMS:
+        if item.get('refresh_policy')=='pinned_legacy':
+            continue
+        text=(ROOT/item['destination']/'PROVENANCE.md').read_text()
+        review=' '.join(text.split('## Upstream review',1)[1].split())
+        named=re.findall(r'\b(?:daily|the) ([A-Z][^.;]*?) workflow',review)
+        assert named, item['name']
+        assert set(named)<=workflows, (item['name'], set(named)-workflows)
+
+
 def test_chief_of_staff_stays_explicit_only():
     item=next(i for i in ITEMS if i['name']=='chief-of-staff')
     package=ROOT/item['destination']
@@ -273,6 +288,48 @@ def test_batch_refresh_retains_legacy_and_reaches_later_packages(tmp_path, monke
         matt.main()
     assert error.value.code == 2
     assert matt.file_map(workspace / legacy['destination']) == before
+
+
+def two_package_workspace(tmp_path, monkeypatch):
+    item, checkout, src, dest = fixture_source(tmp_path)
+    workspace = tmp_path / 'workspace'
+    workspace.mkdir()
+    first = dict(item, destination='first-package')
+    second = dict(item, destination='second-package')
+    for package in (first, second):
+        shutil.copytree(dest, workspace / package['destination'])
+    config = workspace / 'manifest.json'
+    config.write_text(json.dumps([first, second]))
+    monkeypatch.setattr(matt, 'ROOT', workspace)
+    monkeypatch.setattr(matt, 'CONFIG', config)
+    monkeypatch.setattr('sys.argv', ['sync', '--upstream', str(checkout)])
+    return workspace, first, second
+
+
+def test_whole_set_refresh_changes_nothing_when_a_later_package_fails(tmp_path, monkeypatch):
+    workspace, first, second = two_package_workspace(tmp_path, monkeypatch)
+    (workspace / second['destination'] / 'ADAPTATIONS.patch').write_text(
+        'diff --git a/SKILL.md b/SKILL.md\n--- a/SKILL.md\n+++ b/SKILL.md\n@@ -1 +1 @@\n-no such line\n+replacement\n')
+    before = {name: matt.file_map(workspace / name) for name in (first['destination'], second['destination'])}
+    with pytest.raises(subprocess.CalledProcessError):
+        matt.main()
+    assert {name: matt.file_map(workspace / name) for name in before} == before
+    assert sorted(path.name for path in workspace.iterdir()) == ['first-package', 'manifest.json', 'second-package']
+
+
+def test_whole_set_refresh_refuses_mixed_pins_and_points_to_single_skill(tmp_path, monkeypatch, capsys):
+    workspace, first, second = two_package_workspace(tmp_path, monkeypatch)
+    record_file = workspace / second['destination'] / 'UPSTREAM.json'
+    record = json.loads(record_file.read_text())
+    record['commit'] = 'a' * 40
+    record_file.write_text(json.dumps(record, indent=2) + '\n')
+    before = {name: matt.file_map(workspace / name) for name in (first['destination'], second['destination'])}
+    with pytest.raises(SystemExit) as error:
+        matt.main()
+    assert error.value.code == 2
+    message = capsys.readouterr().err
+    assert 'recorded upstream pins differ' in message and '--skill NAME' in message
+    assert {name: matt.file_map(workspace / name) for name in before} == before
 
 
 def test_two_refreshes_preserve_history_and_one_current_revision(tmp_path):

@@ -14,7 +14,7 @@
   "generated_sha256": {
     "ADAPTATIONS.patch": "dea09df59fa6ad0eb32ab31b54bdc57ccd5e3647a02d721d789f479b20c370df",
     "LICENSE": "0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5",
-    "PROVENANCE.md": "20e56f6df818e4cd3136163cc9d1146f5011a4c36a09c5b615e641cade1cb589",
+    "PROVENANCE.md": "966ef586a7e32e9dc36bf902cf8c3307f5d9e8ba0ba228a9574a9f4ba836cd8a",
     "SKILL.md": "1b98bd2ef182589a593797b8b85ba8ff8d58109e3f1e42f0006509d1cb7829ae",
     "agents/openai.yaml": "3e430dbe4334a87597488c060cb3dc3786bb00c9182877d6f5ec41f62490e90b",
     "scripts/hitl-loop.template.sh": "35103539fc36873eea36074769ad454f9379d6fc8b2dc0e26ce987fd3bfe5503"

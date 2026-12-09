@@ -7,7 +7,7 @@ description: Structured code review through the shared OpenClaw agent-skills ins
 
 ## Contract
 
-- Use canonical [autoreview skill](https://github.com/openclaw/agent-skills/tree/main/skills/openclaw-autoreview).
+- Use canonical [autoreview skill](https://github.com/openclaw/agent-skills/tree/main/skills/autoreview).
 - Before reviewing: read complete installed `~/.agents/skills/openclaw-autoreview/SKILL.md`
   + required references. Another operator-selected location: use that installation.
 - Repository entrypoint contains no review implementation.

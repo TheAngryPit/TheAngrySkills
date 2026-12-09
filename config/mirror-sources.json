@@ -66,7 +66,30 @@
       "branch": "main",
       "source_root": "skills",
       "destination_root": "skills/mirrors-vercel-agent-skills",
-      "prefix": "vercel-agent-"
+      "prefix": "vercel-agent-",
+      "reviewed_patches": [
+        {
+          "path": "react-view-transitions/AGENTS.md",
+          "source_sha256": "4bfb2fb46451abace536d85077cc45d98147edf706a418dc15634c5b1ec64d41",
+          "patched_sha256": "ecbf2c16ade55453dec7b8d1b0c7e53d005779feb41ff88838c4098e209cfd0f",
+          "before": "[Composing Shared Elements with List Identity](../SKILL.md#composing-shared-elements-with-list-identity)",
+          "after": "[Composing Shared Elements with List Identity](SKILL.md#composing-shared-elements-with-list-identity)",
+          "reason": "Point the compiled guide's link copied from references/implementation.md at this skill's SKILL.md heading; from AGENTS.md at the skill root, ../SKILL.md names skills/SKILL.md, which does not exist upstream."
+        },
+        {
+          "path": "react-view-transitions/AGENTS.md",
+          "source_sha256": "ecbf2c16ade55453dec7b8d1b0c7e53d005779feb41ff88838c4098e209cfd0f",
+          "patched_sha256": "64b1f91511f777e1af624c654d9d454ee2f9a5f7ab5df82aca59351b691778ec",
+          "before": "[shared elements inside list items](../SKILL.md#composing-shared-elements-with-list-identity)",
+          "after": "[shared elements inside list items](SKILL.md#composing-shared-elements-with-list-identity)",
+          "reason": "Point the compiled guide's link copied from references/nextjs.md at this skill's SKILL.md heading; from AGENTS.md at the skill root, ../SKILL.md names skills/SKILL.md, which does not exist upstream."
+        }
+      ],
+      "license_notice": {
+        "license": "MIT",
+        "statement_file": "README.md",
+        "statement": "## License\n\nMIT"
+      }
     }
   ]
 }

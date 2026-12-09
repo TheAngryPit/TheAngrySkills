@@ -185,7 +185,7 @@ export PLANE_API_KEY="<plane-api-key>"                     # matches --plane-tok
 export LOOPER_FEISHU_WEBHOOK_URL="<feishu-bot-webhook-url>" # matches --feishu-webhook-env
 ```
 
-Full flag reference, config shape, and follow-ups: [`references/plane.md`](references/plane.md) and [`docs/plane-provider.md`](../../docs/plane-provider.md).
+Full flag reference, config shape, and follow-ups: [`references/plane.md`](references/plane.md) and [`docs/plane-provider.md`](https://github.com/nexu-io/looper/blob/5fd169e241c6826f0286e697a87cd6a388ba5ab3/docs/plane-provider.md).
 
 ### Step 5 — Verify the install
 
@@ -205,7 +205,7 @@ The bundled diagnostic helper is read-only and safe to run; invoke it via its ab
 bash <skill-bundle>/scripts/check.sh
 ```
 
-Replace `<skill-bundle>` with the actual install location of this skill (commonly under `~/.claude/skills/looper-looper-looper/` or wherever the skill installer placed it). If the path is unknown, skip the helper and rely on the `looper`/`gh` checks above.
+Replace `<skill-bundle>` with the actual install location of this skill (commonly under `~/.claude/skills/looper-looper/` or wherever the skill installer placed it). If the path is unknown, skip the helper and rely on the `looper`/`gh` checks above.
 
 A healthy install shows:
 

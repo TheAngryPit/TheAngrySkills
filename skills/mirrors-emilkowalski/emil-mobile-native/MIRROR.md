@@ -5,6 +5,6 @@ Published skill: emil-mobile-native
 Source: https://github.com/emilkowalski/skills.git
 Source path: skills/mobile-native
 Branch: main
-Commit: f2a50de0df80919bea4a498af1c7d2b38bce5ebf
+Commit: 1251a9da920a3bb161f5210fa812c0d5e3405712
 
 This skill is vendored from upstream with a `emil-` prefix to avoid global skill-name collisions. The mirrored frontmatter names and concrete references to renamed sibling paths and skill names are adapted to the published names; upstream scripts, assets, instructions, licensing, and workflow logic otherwise remain upstream material.

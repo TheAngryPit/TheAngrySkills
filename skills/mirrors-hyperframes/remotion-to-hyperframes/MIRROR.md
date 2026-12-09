@@ -5,6 +5,6 @@ Published skill: remotion-to-hyperframes
 Source: https://github.com/heygen-com/hyperframes.git
 Source path: skills/remotion-to-hyperframes
 Branch: main
-Commit: ca7744fd14c3d2ac246f9ddfa6e3e2c6af0df9ef
+Commit: 66c4118583958f660fcbf54098413536b321afd7
 
 This skill is vendored from heygen-com/hyperframes. Naturally namespaced `hyperframes*` names are preserved; generic names receive a `hyperframes-` prefix to avoid global skill-name collisions. Only frontmatter names and concrete references to renamed skill directories are adapted so sibling scripts and documentation remain resolvable after installation. Product and CLI commands, internal identifiers, scripts, tests, assets, and workflow behavior remain upstream material. Automatic source updates arrive through this mirror workflow. See `LICENSE` for the preserved Apache-2.0 terms.

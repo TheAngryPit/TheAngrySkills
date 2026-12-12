@@ -15,11 +15,86 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  plan:
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      units: ${{ steps.list.outputs.units }}
+      matrix: ${{ steps.list.outputs.matrix }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version: "22"
+
+      - id: list
+        run: |
+          python scripts/mirror-matrix.py plan >> "$GITHUB_OUTPUT"
+
+  probe:
+    name: mirror / ${{ matrix.unit }}
+    needs: plan
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        unit: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version: "22"
+
+      - name: Install mirror validator dependencies
+        run: npm ci --prefix scripts/hyperframes-validator --ignore-scripts --no-audit --no-fund
+
+      - name: Generate and verify one family
+        env:
+          UNIT: ${{ matrix.unit }}
+          PLAN: ${{ needs.plan.outputs.units }}
+        run: |
+          if [ "$UNIT" = hyperframes ]; then
+            node scripts/sync-hyperframes-mirror.mjs
+            node scripts/sync-hyperframes-mirror.mjs --check
+          else
+            node scripts/sync-curated-mirrors.mjs --family "$UNIT"
+            node scripts/sync-curated-mirrors.mjs --check --family "$UNIT"
+          fi
+          python scripts/mirror-matrix.py verify
+
   sync:
+    needs: [plan, probe]
+    if: ${{ always() && !cancelled() }}
     name: Refresh curated mirror families
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
+      - name: Require all matrix jobs before integration
+        env:
+          DISCOVERY: ${{ needs.plan.result }}
+          PROBES: ${{ needs.probe.result }}
+        run: |
+          test "$DISCOVERY" = success
+          test "$PROBES" = success
+
       - name: Check out repository
         uses: actions/checkout@v7
         with:
@@ -45,6 +120,11 @@ jobs:
         run: |
           node scripts/sync-curated-mirrors.mjs
           node scripts/sync-hyperframes-mirror.mjs
+
+      - name: Require the same upstream revisions
+        env:
+          PLAN: ${{ needs.plan.outputs.units }}
+        run: python scripts/mirror-matrix.py verify
 
       - name: Validate generated mirror and catalog
         run: |

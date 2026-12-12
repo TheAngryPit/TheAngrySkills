@@ -27,8 +27,8 @@
       "reviewed_patches": [
         {
           "path": "reverse-engineer-marketing/scripts/teardown.mjs",
-          "source_sha256": "16b89a7efbafc7f75c3025d43e4c9396bf9e4165ea665f4a6a9755e7dcab382d",
-          "patched_sha256": "40ca8b8b5a74ffa55ad18cfd3a26d2adcc022745d49ca69dbc534c3c676e7996",
+          "source_sha256": "3c2e5f7f553d188a0eb94c96a377eb8d63d6d9e5510138d40aac1b3418a49841",
+          "patched_sha256": "0de6f461741060af76545003eacc71f1753449f5f0a8214f0f4174bd475c71a6",
           "before": "now.getUTCMonth() - months, 1",
           "after": "now.getUTCMonth() - (months - 1), 1",
           "reason": "Start the requested calendar-month window at the current month minus months - 1; avoid an extra npm adoption bucket."
@@ -69,20 +69,20 @@
       "prefix": "vercel-agent-",
       "reviewed_patches": [
         {
-          "path": "react-view-transitions/AGENTS.md",
-          "source_sha256": "4bfb2fb46451abace536d85077cc45d98147edf706a418dc15634c5b1ec64d41",
-          "patched_sha256": "ecbf2c16ade55453dec7b8d1b0c7e53d005779feb41ff88838c4098e209cfd0f",
+          "path": "react-view-transitions/REFERENCE.md",
+          "source_sha256": "8b7fda2b09714504e8d692c1d21bb16940ffeab70a411544c83294a552401db9",
+          "patched_sha256": "458f975cc136b6a50b253f4ebf506de4c3aee6c1ee90fad620e3e3a56801dc0e",
           "before": "[Composing Shared Elements with List Identity](../SKILL.md#composing-shared-elements-with-list-identity)",
           "after": "[Composing Shared Elements with List Identity](SKILL.md#composing-shared-elements-with-list-identity)",
-          "reason": "Point the compiled guide's link copied from references/implementation.md at this skill's SKILL.md heading; from AGENTS.md at the skill root, ../SKILL.md names skills/SKILL.md, which does not exist upstream."
+          "reason": "Point the compiled guide's link copied from references/implementation.md at this skill's SKILL.md heading; from REFERENCE.md at the skill root, ../SKILL.md names skills/SKILL.md, which does not exist upstream."
         },
         {
-          "path": "react-view-transitions/AGENTS.md",
-          "source_sha256": "ecbf2c16ade55453dec7b8d1b0c7e53d005779feb41ff88838c4098e209cfd0f",
-          "patched_sha256": "64b1f91511f777e1af624c654d9d454ee2f9a5f7ab5df82aca59351b691778ec",
+          "path": "react-view-transitions/REFERENCE.md",
+          "source_sha256": "458f975cc136b6a50b253f4ebf506de4c3aee6c1ee90fad620e3e3a56801dc0e",
+          "patched_sha256": "ac16e71f74ffeba37cc9ecade7b1a6ccdcc7e0a1bff4004398bb06835eaca43c",
           "before": "[shared elements inside list items](../SKILL.md#composing-shared-elements-with-list-identity)",
           "after": "[shared elements inside list items](SKILL.md#composing-shared-elements-with-list-identity)",
-          "reason": "Point the compiled guide's link copied from references/nextjs.md at this skill's SKILL.md heading; from AGENTS.md at the skill root, ../SKILL.md names skills/SKILL.md, which does not exist upstream."
+          "reason": "Point the compiled guide's link copied from references/nextjs.md at this skill's SKILL.md heading; from REFERENCE.md at the skill root, ../SKILL.md names skills/SKILL.md, which does not exist upstream."
         }
       ],
       "license_notice": {

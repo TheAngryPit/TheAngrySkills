@@ -1,0 +1,52 @@
+{
+  "model-capability-router": {
+    "version": "1.3.0",
+    "name": "Model Capability Router",
+    "changelog": "Use Astra 6.3 medium for daily work, high for coordination and Sol 6.2 medium for supervised implementation. Check the actual OpenClaw route before recommending a switch."
+  },
+  "model-routing-preset-builder": {
+    "version": "1.1.0",
+    "name": "Model Routing Preset Builder",
+    "changelog": "Make policy drafting an explicit OpenClaw command. Read task choices from the router, preserve existing settings and separate Codex role presets."
+  },
+  "docs-skill-builder": {
+    "version": "1.0.8",
+    "name": "Docs Skill Builder",
+    "changelog": "Generate portable OpenClaw references with a source index and verified paths. Keep refresh commands in the source bundle and request Markdown for Microsoft Learn pages."
+  },
+  "continuity-handoff": {
+    "version": "1.0.4",
+    "name": "Continuity Handoff",
+    "changelog": "Resolve the bundled packet writer in the active workspace and verify the receiving session. Explain the Control UI main-session reset exception."
+  },
+  "custom-build-validation": {
+    "version": "1.0.4",
+    "name": "OpenClaw Custom Build Validation",
+    "changelog": "Check installed OpenClaw skills against ClawHub release evidence. Reserve Git comparisons for source checkouts and clarify local and remote requirements."
+  },
+  "aegis-communication-discipline": {
+    "version": "1.0.2",
+    "name": "Aegis Communication Discipline",
+    "changelog": "Use the explicit chat command for concise updates. Distinguish shared-channel delivery, checkpoints and handoff acceptance."
+  },
+  "aegis-html-ledger": {
+    "version": "1.0.3",
+    "name": "Aegis HTML Ledger",
+    "changelog": "Resolve the active workspace before saving a local checkpoint. Check what another OpenClaw session can actually read and keep cloud copies optional."
+  },
+  "aegis-structured-execution": {
+    "version": "1.0.3",
+    "name": "Aegis Structured Execution",
+    "changelog": "Track ownership, proof and recovery across OpenClaw sessions and hosts. Preserve the checkpoint when a companion skill or file writer is unavailable."
+  },
+  "writing-for-astra": {
+    "version": "1.0.3",
+    "name": "Writing for Astra",
+    "changelog": "Add OpenClaw guidance for explicit commands, model visibility, bundled paths, workspace precedence and real invocation checks."
+  },
+  "video-frame-review": {
+    "version": "1.0.4",
+    "name": "Video Frame Review",
+    "changelog": "Declare the three required binaries in OpenClaw. Resolve the bundled CLI and sampling test from the installed skill and check Pillow in the active runtime."
+  }
+}

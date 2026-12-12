@@ -10,24 +10,29 @@ or switching providers merely because another model is listed.
 
 This is the general OpenClaw router, independent of Codex's native subagent
 catalog. Resolve models through the actual OpenClaw provider and subscription
-route. Codex availability neither includes nor excludes Fable here. The
-[17 November pricing review](gpt62-20261117.md#price-comparison-and-effort)
-compares generations; effort choices remain workload policies until matched
-per-task measurements justify a change. Keep high for sustained coordination,
-not for every everyday request.
+route. Codex availability neither includes nor excludes Fable here. Use the
+[December comparison](routing-20261212.md) to check cost and context.
+Keep the Home model independent of child and specialist choices. A new
+station inherits the agent policy unless explicitly bound. Preserve active
+sessions, scheduled jobs and explicit overrides. A supervised child receives
+a concrete acceptance check. For uncertain tasks choose Astra explicitly.
+Keep Grok selectable where authorized. Only add an automatic fallback for
+an approved provider and data boundary. Prefer a verified earlier Astra
+on the same subscription where supported. Never silently demote Home to Sol.
 
 ## Task choices
 
 | Work | Starting choice | Effort / native control | Selection boundary |
 |---|---|---|---|
-| Everyday, well-defined GPT work | GPT-6.2 Sol | medium | Provisional starting point; use low for simple requests and high when sustained reasoning helps. |
-| Sustained coordination and integration | GPT-6.2 Sol | high | Preserve the main agent and useful context; no forced coordinator stage. |
-| Planning, review and difficult judgment | Claude Opus 5.5 or GPT-6.2 Astra | Opus high; Astra medium | Choose directly for the task and existing context. Use Opus xhigh or Astra xhigh only when the problem warrants deeper work. |
-| Hard open-ended technical work and expert consultation | Claude Fable 5.2 or GPT-6.2 Astra | Fable medium/high; Astra medium | Use Fable medium for analysis/consultation and high for demanding technical execution when exposed; xhigh/max only when justified. Live account/adapter availability still needs checking. |
+| Home, daily work and focused research | GPT-6.3 Astra | medium | Use high for sustained work or decisions. Verify audio and video support on the actual route before relying on them. |
+| Coordination, synthesis and integration | GPT-6.3 Astra | high | Check the result and reject speculative work. |
+| Supervised bounded implementation | GPT-6.2 Sol | medium | Keep the brief narrow and verify the actual change. |
+| Planning, review and difficult judgment | Claude Opus 5.5 or GPT-6.3 Astra | high | Choose directly for the task and existing context. Use Opus xhigh or Astra xhigh only when the problem warrants deeper work. |
+| Hard open-ended technical work and expert consultation | Claude Fable 5.2 or GPT-6.3 Astra | Fable medium/high; Astra medium | Use Fable medium for analysis/consultation and high for demanding technical execution when exposed; xhigh/max only when justified. Live account/adapter availability still needs checking. |
 | Routine implementation and debugging | Claude Sonnet 5.5 | xhigh | A quality-oriented starting point for bounded coding; high suits faster, well-specified changes. |
-| Complex coding and repository-wide integration | GPT-6.2 Sol or Claude Opus 5.5 | high | Preserve a suitable existing worker; max is exceptional and justified by the work. |
+| Complex coding and repository-wide integration | GPT-6.3 Astra or Claude Opus 5.5 | high | Preserve a suitable existing worker; max is exceptional and justified by the work. |
 | Small, well-specified execution | Claude Haiku 5.5 or GPT-6 Luna | high | Haiku is the added general execution candidate; Luna remains useful for suitable narrow work and available allowance. |
-| Substantial bounded execution | Claude Haiku 5.5 or GPT-6 Luna | xhigh | Choose Sonnet/Sol directly when ambiguity or integration risk needs stronger coding; do not require a failed cheap attempt. |
+| Substantial bounded execution | Claude Haiku 5.5 or GPT-6 Luna | xhigh | Choose Sonnet/Astra directly when ambiguity or integration risk needs stronger coding; do not require a failed cheap attempt. |
 | Visual detection and identification | GPT-6.1 Terra | low | Fast, economical visual location; use a stronger setting only when it helps the acceptance check. |
 | General screenshot/chart interpretation | GPT-6.1 Terra | medium | Use Argon when the task specifically needs more demanding visual interpretation. |
 | Difficult OCR, counting and multimodal analysis | Gemini 4 Argon | high | Terra high remains a useful extraction choice; select for workload, latency and allowance. |
@@ -37,7 +42,7 @@ not for every everyday request.
 | Fast interactive summaries and structured tool work | Gemini 3.8 Flash | low for simple work; medium for tool work | Prefer shallow, checkable tasks; fast token generation does not establish low complete-task cost. |
 | High-volume classification, extraction and routing | Gemini 3.5 Flash-Lite | minimal or low, when exposed | Inputs must be narrow and outputs independently checkable; not the default for autonomous administration. |
 | Coding within the Cursor/Composer harness | Composer 2.5 | adaptive/provider default | Use through an already-authorized native route that advertises it; do not invent a GPT-style effort value. |
-| X/web-grounded work and an additional coding/review perspective | Grok 4.7 | high; xhigh when justified | Live grounding requires actual search tools, not the model name. Low/medium remain useful for simpler work. |
+| X/web-grounded work and an additional coding/review perspective | Grok 4.7 | high; xhigh when justified | Verify search tools and sources. Consider Grok Build Fast for bounded coding only when advertised and authorized. |
 
 These are operator-selected policies informed by published benchmarks, not
 local side-by-side validation of every role. Higher effort can increase
@@ -54,7 +59,7 @@ is not evidence that a subscription covers the call.
 
 | Family | Model identity to resolve |
 |---|---|
-| GPT | gpt-6.2-astra, gpt-6-luna, gpt-6.2-sol, gpt-6.1-terra |
+| GPT | gpt-6.3-astra, gpt-6-luna, gpt-6.2-sol, gpt-6.1-terra |
 | Anthropic | Claude Fable 5.2, Claude Opus 5.5, Claude Sonnet 5.5, Claude Haiku 5.5 |
 | Cursor | Composer 2.5 |
 | Grok | Grok 4.7 |

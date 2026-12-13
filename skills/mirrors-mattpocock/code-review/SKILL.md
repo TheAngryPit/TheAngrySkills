@@ -18,7 +18,7 @@ The issue tracker should have been provided to you. If not, tell the user to run
 
 Whatever the user said is the fixed point (a commit SHA, branch name, tag, `main`, `HEAD~5`, etc.). If they didn't specify one, ask for it.
 
-For committed work, capture `git diff <fixed-point>...HEAD` and `git log <fixed-point>..HEAD --oneline`. For work in progress, also capture the staged and unstaged changes (`git diff --cached`, `git diff`) and inspect relevant untracked files from `git status --short`. Freeze the requested file set and diff for both reviewers so they review the same version. Exclude unrelated working changes.
+For committed work, capture `git diff <fixed-point>...HEAD` and `git log <fixed-point>..HEAD --oneline`. For work in progress, capture the combined diff with `git diff --merge-base <fixed-point>`. Check `git diff --cached` and `git diff` when the staged and unstaged boundaries matter. List untracked paths with `git ls-files --others --exclude-standard` and inspect those in scope. Freeze the requested file set and diff for both reviewers so they review the same version. Exclude unrelated working changes.
 
 Before going further, confirm the fixed point resolves (`git rev-parse <fixed-point>`) and the requested review surface is non-empty. A bad ref or empty diff should fail here, not inside two parallel sub-agents.
 

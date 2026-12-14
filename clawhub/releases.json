@@ -50,8 +50,8 @@
     "changelog": "Restore the referenced icon and attach the GitHub source for the GPT-6.3 Astra edition."
   },
   "video-frame-review": {
-    "version": "1.0.4",
+    "version": "1.1.0",
     "name": "Video Frame Review",
-    "changelog": "Declare the three required binaries in OpenClaw. Resolve the bundled CLI and sampling test from the installed skill and check Pillow in the active runtime."
+    "changelog": "Review picture and sound together when available. Scan local exports for brief flashes and holds, then compare matching timelines and inspect the evidence."
   }
 }

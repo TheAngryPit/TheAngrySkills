@@ -50,8 +50,8 @@
     "changelog": "Compare unlabeled outputs and check which account performed each action."
   },
   "video-frame-review": {
-    "version": "1.1.0",
+    "version": "1.1.1",
     "name": "Video Frame Review",
-    "changelog": "Review picture and sound together when available. Scan local exports for brief flashes and holds, then compare matching timelines and inspect the evidence."
+    "changelog": "Include the icon referenced by the agent metadata. Video analysis is unchanged."
   }
 }

@@ -7,3 +7,6 @@ def test_marketing_intake_limits_client_access_and_saved_data():
     assert "authorized for this client and task" in intake
     assert "whatever tools are connected" not in intake
     assert "raw billing records" in intake
+    method = (plan.parent / "references/methodology.md").read_text()
+    assert "authorized for this client and task" in method
+    assert "If MCPs/APIs are wired for this client, pull:" not in method

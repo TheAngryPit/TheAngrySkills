@@ -6,16 +6,17 @@ Operator authorized first inclusion on 2026-10-06. The bounded host-specific ada
 
 ## What changed and why
 
-No content adaptation is approved for this package. The upstream files are preserved verbatim behind an explicit empty overlay.
+Delegate independent work through the available host. Preserve coordinator verification, existing knowledge boundaries, and explicit publication authority. Review concrete failures instead of sampling a fixed share of conversations.
 
-The exact approved difference is [ADAPTATIONS.patch](ADAPTATIONS.patch). The empty file is intentional for a maintained copy.
-No additional behavior was invented during integration.
+See [ADAPTATIONS.patch](ADAPTATIONS.patch) for the exact changes.
 
 Historical upstream review: `49dd158d1076134a641b33efb035946536778336` on 2026-10-19. Per-file source hashes are recorded in UPSTREAM.json.
 
 Historical upstream review: `a496f5513d4a4cf889bc48e189e579f4b0bdf6aa` on 2026-10-31. Per-file source hashes are recorded in UPSTREAM.json.
 
-Current upstream review: `4ae2317ddb22b046e26455e4f9c9b3aaaf62212d` on 2026-11-01. Per-file source hashes are recorded in UPSTREAM.json.
+Historical upstream review: `4ae2317ddb22b046e26455e4f9c9b3aaaf62212d` on 2026-11-01. Per-file source hashes are recorded in UPSTREAM.json.
+
+Current upstream review: `dc4eb4d7e5e8c7a6720fb10d7823984ad11b49bf` on 2026-12-14. Per-file source hashes are recorded in UPSTREAM.json.
 
 ## Upstream review
 

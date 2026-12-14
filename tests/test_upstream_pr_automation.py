@@ -97,6 +97,28 @@ def test_matt_ignores_unrelated_commits_and_reports_support_and_new_skills(tmp_p
     assert report["candidate_content_promoted"] is False
 
 
+def test_writer_support_change_reaches_astra_review_only(tmp_path):
+    upstream = tmp_path / "matt"
+    subprocess.run(["git", "init", "-q", str(upstream)], check=True)
+    write(upstream / "LICENSE", "MIT")
+    root = matt_root(tmp_path, upstream)
+    revision = commit(upstream, "baseline")
+    for record in root.rglob("UPSTREAM.json"):
+        record.write_text(json.dumps({**json.loads(record.read_text()), "commit": revision}))
+    writer = root / "skills/engineering/writing-for-astra"
+    before = {p: p.read_bytes() for p in writer.iterdir()}
+    write(upstream / "skills/engineering/code-review/SKILL.md", "other change")
+    commit(upstream, "unrelated")
+    assert "writing-for-astra" not in lifecycle.codex_execution_request(detector.detect_matt(upstream, root))
+    write(upstream / "skills/productivity/writing-for-agents/SKILL-MECHANICS.md", "new mechanics")
+    commit(upstream, "writer support")
+    report = detector.detect_matt(upstream, root)
+    request = lifecycle.codex_execution_request(report)
+    assert "skills/engineering/writing-for-astra/PROVENANCE.md" in request
+    assert request in lifecycle.pr_body(report, detector.render_report(report), request)
+    assert before == {p: p.read_bytes() for p in writer.iterdir()}
+
+
 def test_matt_accepts_ancestral_per_package_pins_and_verifies_each_snapshot(tmp_path):
     upstream = tmp_path / "matt"
     upstream.mkdir()

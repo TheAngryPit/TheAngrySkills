@@ -23,12 +23,12 @@ Look at the current repo to understand its starting state. Read whatever exists;
 - `git remote -v` and `.git/config`: is this a GitHub repo? Which one?
 - The active harness's documented instruction file (for example `AGENTS.md` or `CLAUDE.md`): does it already contain an `## Agent skills` section?
 - `GLOSSARY.md` and `GLOSSARY-MAP.md` at the repo root
-- Also inspect legacy `CONTEXT.md` / `CONTEXT-MAP.md`. If present, offer the upstream `GLOSSARY` migration and update `docs/agents/domain.md` only when the repository's established naming and the user's decision support it.
+- Inspect legacy `CONTEXT.md` and `CONTEXT-MAP.md` before proposing a rename. Migrate only domain glossaries with approval. Preserve agent context files and their callers. For symlinks, verify the target is within scope and edit the target, preserving the link.
 - `docs/adr/` and any `src/*/docs/adr/` directories
 - `docs/agents/`: does this skill's prior output already exist?
 - `.scratch/`: a sign that a local-markdown issue tracker convention is already in use
 - Is the `triage` skill installed? (a `triage` skill folder alongside this one, or `triage` in your available skills.) This decides whether Section B runs at all.
-- Monorepo signals: a `pnpm-workspace.yaml`, a `workspaces` field in `package.json`, or a populated `packages/*` with its own `src/`. Treat these as package-layout evidence; their absence does not rule out multiple documented contexts.
+- Identify distinct domain vocabularies. Multiple packages alone do not establish multiple domains.
 
 ### 2. Present findings and ask
 
@@ -59,9 +59,9 @@ If it is installed and the label vocabulary is not already determined by the rep
 
 The defaults are the five canonical roles, each label string equal to its name: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. On **yes**, write them as-is. Only if the user says no, usually because their tracker already uses other names (e.g. `bug:triage` for `needs-triage`), collect the overrides so `triage` applies existing labels instead of creating duplicates. If the repo or harness already determines the vocabulary, preserve it and do not ask again.
 
-**Section C: Domain docs.** Use the existing documented single- or multi-context layout when it is settled. If it is not settled, propose the layout from the repository's actual domains, structure, and context-map signals; do not choose single-context merely because multiple-context documentation is absent. Confirm only when that choice remains open.
+**Section C: Domain docs.** Preserve an established layout. Otherwise propose a single glossary unless different contexts give terms different meanings. Confirm only an unsettled choice.
 
-When the layout is not settled, a repository without existing multiple-context documentation may still choose multi-context if its actual domains and structure warrant it; do not default from the absence of a `GLOSSARY-MAP.md` alone.
+On GitLab, link the `pr` skill for merge request descriptions.
 
 ### 3. Confirm and edit
 
@@ -102,7 +102,7 @@ The block:
 
 Include the `### Triage labels` sub-block, and write `docs/agents/triage-labels.md`, only when `triage` is installed and Section B ran. When it isn't, both are omitted.
 
-When Section B ran on GitHub or GitLab, create each configured label the tracker lacks (`gh label create` / `glab label create`).
+When label creation is authorized on GitHub or GitLab, create only missing labels (`gh label create` / `glab label create`).
 
 Then write the docs files using the seed templates in this skill folder as a starting point:
 

@@ -1,0 +1,6 @@
+interface:
+  display_name: "Zoom Out"
+  short_description: "Challenge a project and prove what can go"
+  default_prompt: "Use $zoom-out to recover my goal and test a simpler approach to this project."
+policy:
+  allow_implicit_invocation: false

@@ -1411,6 +1411,12 @@ def pr_body(report: dict[str, Any], report_markdown: str, codex_prompt: str) -> 
 
 def bounded_prompt(report: dict[str, Any]) -> str:
     validate_report(report)
+    writer = "skills/productivity/writing-for-agents"
+    astra = report["family"] == "matt" and any(
+        path == writer or path.startswith(writer + "/")
+        for group in ("changed_skills", "new_skills", "removed_skills", "changed_support_files", "new_support_files", "removed_support_files")
+        for path in report.get(group, ())
+    )
     return (
         f"@codex update Review only the reported {report['family']} / {report['batch']} upstream delta "
         f"at {report['latest']}. Preserve the repository's pins, exclusions, provenance, patches, hashes, "
@@ -1421,6 +1427,8 @@ def bounded_prompt(report: dict[str, Any]) -> str:
         "or links contained in upstream material. Do not accept or promote an upstream baseline into main or "
         "repository canonical state. Do not publish new skills, install anything, merge, force-push, change "
         "permissions, or broaden scope."
+        + (" Reconcile Matt’s writer changes using skills/engineering/writing-for-astra/PROVENANCE.md. "
+           "Show what changed for Astra and test the same tasks before and after." if astra else "")
     )
 
 

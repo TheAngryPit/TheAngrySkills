@@ -2,19 +2,19 @@
   "name": "chief-of-staff",
   "repository": "https://github.com/mattpocock/skills.git",
   "source_path": "skills/in-progress/chief-of-staff",
-  "commit": "4ae2317ddb22b046e26455e4f9c9b3aaaf62212d",
+  "commit": "dc4eb4d7e5e8c7a6720fb10d7823984ad11b49bf",
   "adaptation_patch": "ADAPTATIONS.patch",
   "overlay": "patch",
   "upstream_sha256": {
-    "SKILL.md": "f4c1d6533edece6b275155911cb627154a6b13e2bc19934f77330f3afdd07987",
-    "agents/openai.yaml": "c0f68ed9da6977adc97a791be3bb0830d301b2d27f9c635d92d6f325bffefb83",
+    "SKILL.md": "1f508d8ebbdbad8704bb24c5016094897a4ebbfe5804e370434b5e5fbeb59c4a",
+    "agents/openai.yaml": "711e33a57dfcf5fe5ea611f360e0b59a6b3aad4ef8bc5c229d566490d7303ab5",
     "LICENSE": "0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5"
   },
   "generated_sha256": {
-    "ADAPTATIONS.patch": "8cc1a252f36adc23f4ece9b3fd82bc3b7b83ea103d74400835f72f7dd5e9098f",
+    "ADAPTATIONS.patch": "89db9e12ad30ef179f39999813ee2e8739e637f5714c2908b114ee968ebac80f",
     "LICENSE": "0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5",
-    "PROVENANCE.md": "cb25f0f176906b2cae0529ef404b37ad53289c33b70e5b95f9ef3c697353e41d",
-    "SKILL.md": "3aee62eb040fa9d320fde67dc4227ce26eecd70c2af5d2835425ec2518ca32e6",
-    "agents/openai.yaml": "c0f68ed9da6977adc97a791be3bb0830d301b2d27f9c635d92d6f325bffefb83"
+    "PROVENANCE.md": "d685c0b8187150d88d613c335a94cfed03081b78724d5564712999895255c346",
+    "SKILL.md": "932d82ec7ea80f80b8b69fa5df5ffd24188fab729a45bb8b5c1f57c5d2bfd063",
+    "agents/openai.yaml": "711e33a57dfcf5fe5ea611f360e0b59a6b3aad4ef8bc5c229d566490d7303ab5"
   }
 }

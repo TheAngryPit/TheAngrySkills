@@ -5,6 +5,10 @@ description: Use when working with Adobe Illustrator files, .ai brand assets, ar
 
 # Adobe Illustrator operator
 
+Check the actual export at delivery size against the source artboard. Inspect
+clipping masks, missing glyphs, substituted fonts and transparent edges. A
+correct artboard can still export the wrong bounds. Preserve the editable original.
+
 Use this skill to operate Illustrator work safely, starting with the least fragile path that can prove the result.
 
 ## Operating rule

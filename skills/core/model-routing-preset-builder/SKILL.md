@@ -5,6 +5,12 @@ description: "Use when the operator explicitly wants to customise the GPT-only o
 
 # Native Routing Policy Builder
 
+Compare the effective settings first. If the requested roles already resolve
+to the intended routes, report that and leave the configuration alone.
+For an approved change, save the previous values and which keys were
+inherited. Recheck the diff afterwards. A second pass should propose no
+changes. Rollback must restore inheritance as well as explicit values.
+
 Read the installed `model-capability-router` as the single baseline. Select
 its GPT-only or OpenClaw subscription edition before changing model choices.
 The OpenClaw edition is defined in `references/openclaw-subscriptions.md`

@@ -18,6 +18,18 @@ PROFILE_NAMES = ("comment-sicko", "poteto-agent")
 
 
 class NativeAgentProfileTests(unittest.TestCase):
+    def test_compare_fails_for_missing_or_changed_profiles_without_writing(self):
+        for script in (SCRIPT, BUNDLED_SCRIPT):
+            with tempfile.TemporaryDirectory() as directory:
+                target = Path(directory) / "comment-sicko.toml"
+                target.write_text("custom")
+                result = subprocess.run([sys.executable, str(script), "--installed-dir", directory],
+                                        capture_output=True, text=True)
+                self.assertEqual(result.returncode, 1)
+                self.assertEqual(json.loads(result.stdout)["status"], "DRIFT")
+                self.assertEqual(target.read_text(), "custom")
+                self.assertFalse((Path(directory) / "poteto-agent.toml").exists())
+
     def test_selected_skill_package_contains_a_self_contained_profile_checker(self):
         self.assertTrue(BUNDLED_SCRIPT.is_file())
         checked = subprocess.run(

@@ -39,6 +39,29 @@ class DocsSkillBuilderSecurityTests(unittest.TestCase):
         return subprocess.run(['bash', str(self.output / 'scripts/generate-docs-skill.sh')],
                               env=env, capture_output=True, text=True)
 
+    def test_partial_snapshot_does_not_invent_coverage_or_an_installed_updater(self):
+        docs = self.source / 'docs'
+        docs.mkdir()
+        (docs / 'limits.md').write_text('Queue limit 17.')
+        self.scaffold(['docs'])
+        result = self.generate()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        skill = self.output / 'skills/fixture-docs'
+        text = (skill / 'SKILL.md').read_text()
+        self.assertNotIn('Complete technical documentation', text)
+        self.assertNotIn('references/README.md', text)
+        self.assertNotIn('./scripts/generate-docs-skill.sh', text)
+        self.assertNotIn('README.md', (skill / 'references/SOURCE-MANIFEST.tsv').read_text())
+        self.assertEqual((skill / 'references/docs/limits.md').read_text(), 'Queue limit 17.')
+
+        (docs / 'limits.md').rename(docs / 'quotas.md')
+        result = self.generate()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertFalse((skill / 'references/docs/limits.md').exists())
+        manifest = (skill / 'references/SOURCE-MANIFEST.tsv').read_text()
+        self.assertNotIn('limits.md', manifest)
+        self.assertIn('quotas.md', manifest)
+
     def test_regular_documents_and_reserved_index_preserve_original_bytes(self):
         original = b'Original upstream index.\n'
         (self.source / 'INDEX.md').write_bytes(original)

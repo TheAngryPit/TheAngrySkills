@@ -175,7 +175,7 @@ Save to `sales-pack.md`. Add a top-of-file note:
 > Update notes from /gtm-get-better will append at the bottom.
 ```
 
-Tell the founder which skill to run next (usually `gtm-find-prospects` or their first channel skill).
+Tell the founder which skill to run next (their first channel skill, or `gtm-find-prospects` if installed and they need a list).
 
 ## Output template
 

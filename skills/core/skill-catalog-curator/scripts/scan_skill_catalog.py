@@ -59,6 +59,8 @@ def directory_hash(skill_dir: Path) -> str:
         if path.name in IGNORED_FILES:
             continue
         rel = path.relative_to(skill_dir).as_posix()
+        if rel == ".openclaw/source-origin.json":
+            continue
         digest.update(rel.encode("utf-8"))
         digest.update(b"\0")
         digest.update(path.read_bytes())
@@ -213,14 +215,39 @@ def main() -> int:
     parser.add_argument("--json", action="store_true", help="Emit machine-readable JSON.")
     args = parser.parse_args()
 
-    roots = [expand_root(root) for root in (args.root or DEFAULT_ROOTS)]
+    roots = list(dict.fromkeys(expand_root(root) for root in (args.root or DEFAULT_ROOTS)))
     existing_roots = [root for root in roots if root.exists() and root.is_dir()]
-    skills = [skill for root in existing_roots for skill in discover(root)]
-    issues = analyze(skills)
+    skills = []
+    aliases = []
+    seen = set()
+    issues = []
+    for root in roots:
+        if root not in existing_roots:
+            if args.root:
+                issues.append(issue("error", "missing_root", "Requested root is unavailable", [str(root)]))
+            continue
+        if not (root / "SKILL.md").is_file():
+            for child in sorted(root.iterdir()):
+                if child.is_symlink() and not child.exists():
+                    issues.append(issue("warning", "broken_skill_link", "Unresolved link in skill root", [str(child)]))
+        entries = discover(root)
+        if not entries:
+            issues.append(issue("warning", "empty_skill_root", "No direct skills found. Check category directories.", [str(root)]))
+        for skill in entries:
+            path = Path(skill["path"])
+            target = path.resolve()
+            if path != target:
+                aliases.append({"path": str(path), "target": str(target)})
+                issues.append(issue("info", "skill_alias", "Linked skill", [str(path), str(target)]))
+            if target not in seen:
+                seen.add(target)
+                skills.append(skill if path == target else read_skill_dir(target, target.parent))
+    issues.extend(analyze(skills))
 
     payload = {
         "roots": [str(root) for root in existing_roots],
         "skills_scanned": len(skills),
+        "aliases": aliases,
         "issues": issues,
     }
     if args.json:

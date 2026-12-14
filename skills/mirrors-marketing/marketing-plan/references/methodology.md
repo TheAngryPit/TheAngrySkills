@@ -2,6 +2,13 @@
 
 The three-phase workflow that produces a comprehensive marketing plan. SKILL.md is the orchestration layer; this is the operational detail.
 
+## Contents
+- [Phase 1: INIT (research + intake)](#phase-1--init-research--intake)
+- [Phase 2: REVIEW (section-by-section drafting)](#phase-2--review-section-by-section-drafting)
+- [Phase 3: FINALIZE (compile + verify + publish)](#phase-3--finalize-compile--verify--publish)
+- [Resuming a plan](#resuming-a-plan)
+- [Failure modes to watch for](#failure-modes-to-watch-for)
+
 ## Phase 1 — INIT (research + intake)
 
 **Goal:** Walk into Phase 2 with enough context to draft every section without guessing.
@@ -85,11 +92,11 @@ If `materials/` has files, read all of them. Common drops:
 - Kickoff call transcript
 - Founder Slack / async notes
 
-Read everything. Capture key facts to `research.md` as you go.
+Use only materials authorized for this client and task. Record findings and aggregate figures in `research.md`, excluding customer identifiers and raw billing records.
 
-### Step 1.3 — Pull live data where wired
+### Step 1.3 — Check the account and reporting period
 
-If MCPs/APIs are wired for this client, pull:
+Use the sources approved during intake. If permission or account ownership is unclear, confirm it before reading data. Select only the metrics the plan needs from the examples below.
 
 - **Ahrefs** → domain rating, organic keywords, backlinks, top pages, ref domains (per `/seo-audit` skill)
 - **GA4 MCP** → traffic by channel, conversion events, retention curves

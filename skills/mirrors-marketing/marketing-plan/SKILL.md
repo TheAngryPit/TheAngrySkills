@@ -44,7 +44,7 @@ The full workflow lives in `references/methodology.md`. Quick summary:
 
 ### Phase 1 — INIT (research + intake)
 
-Read all available materials about the client. Pull SEO, analytics, and billing data through whatever tools are connected, such as an Ahrefs, GA4, or Stripe MCP server, or an export the client provides. Check which are available; don't assume any is connected. Conduct structured intake covering: client overview, ICP, current funnel state, funding state, team composition, marketing budget, channels currently active, what's already been done, what's in-flight, what's stuck, tooling stack. Save to `research.md`.
+Use only sources authorized for this client and task. Confirm the account and reporting period before reading SEO, analytics or billing data. If the scope is unclear, ask the user to confirm it or provide an export. Conduct structured intake covering: client overview, ICP, current funnel state, funding state, team composition, marketing budget, channels currently active, what's already been done, what's in-flight, what's stuck, tooling stack. Save the findings and aggregate figures in `research.md`. Leave out raw billing records and customer identifiers.
 
 Use the embedded 17-section current-state rubric (`references/current-state-rubric.md`) as your scoring lens for Section 3 — score each section 0–5 against available materials.
 

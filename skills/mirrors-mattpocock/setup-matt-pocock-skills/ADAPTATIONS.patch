@@ -14,32 +14,32 @@
  
  - `git remote -v` and `.git/config`: is this a GitHub repo? Which one?
 -- `AGENTS.md` and `CLAUDE.md` at the repo root: does either exist? Is there already an `## Agent skills` section in either?
--- `GLOSSARY.md` and `GLOSSARY-MAP.md` at the repo root, and the legacy `CONTEXT.md` / `CONTEXT-MAP.md`. If a legacy file exists, offer to `git mv` it to its `GLOSSARY` name and rewrite those names in `docs/agents/domain.md`.
+-- `GLOSSARY.md` and `GLOSSARY-MAP.md` at the repo root, and the legacy `CONTEXT.md` / `CONTEXT-MAP.md`. If a legacy file exists and is a glossary of domain terms (not, say, the agent context file `CLAUDE.md` links to), offer to `git mv` it to its `GLOSSARY` name and rewrite those names in `docs/agents/domain.md`.
 +- The active harness's documented instruction file (for example `AGENTS.md` or `CLAUDE.md`): does it already contain an `## Agent skills` section?
 +- `GLOSSARY.md` and `GLOSSARY-MAP.md` at the repo root
-+- Also inspect legacy `CONTEXT.md` / `CONTEXT-MAP.md`. If present, offer the upstream `GLOSSARY` migration and update `docs/agents/domain.md` only when the repository's established naming and the user's decision support it.
++- Inspect legacy `CONTEXT.md` and `CONTEXT-MAP.md` before proposing a rename. Migrate only domain glossaries with approval. Preserve agent context files and their callers. For symlinks, verify the target is within scope and edit the target, preserving the link.
  - `docs/adr/` and any `src/*/docs/adr/` directories
  - `docs/agents/`: does this skill's prior output already exist?
  - `.scratch/`: a sign that a local-markdown issue tracker convention is already in use
  - Is the `triage` skill installed? (a `triage` skill folder alongside this one, or `triage` in your available skills.) This decides whether Section B runs at all.
--- Monorepo signals: a `pnpm-workspace.yaml`, a `workspaces` field in `package.json`, or a populated `packages/*` with its own `src/`. These are present only in a genuinely large multi-package repo; their absence means single-context, which is almost every repo.
-+- Monorepo signals: a `pnpm-workspace.yaml`, a `workspaces` field in `package.json`, or a populated `packages/*` with its own `src/`. Treat these as package-layout evidence; their absence does not rule out multiple documented contexts.
+-- [Bounded contexts](https://martinfowler.com/bliki/BoundedContext.html), in the DDD sense. Almost every repo has just one.
++- Identify distinct domain vocabularies. Multiple packages alone do not establish multiple domains.
  
  ### 2. Present findings and ask
  
 -Summarise what's present and what's missing. Then take the sections in order. One section, one answer, then the next.
 +Summarise what's present and what's missing. Record choices already established by repository files or the active harness, then ask only for choices that remain open. Take the sections in order, one section and one answer at a time when an answer is needed.
  
--Lead each section with the recommended answer so the user can accept it in a word. Give a one-line explainer only when the choice genuinely branches; skip the section entirely when exploration already settled it (Section B when `triage` isn't installed, Section C when there's no monorepo).
+-Lead each section with the recommended answer so the user can accept it in a word. Give a one-line explainer only when the choice genuinely branches; skip the section entirely when exploration already settled it (Section B when `triage` isn't installed, Section C when there's only one bounded context).
 +Lead each open section with the recommended answer so the user can accept it in a word. Give a one-line explainer only when the choice genuinely branches; skip the section entirely when exploration already settled it (Section B when `triage` isn't installed, Section C when the layout is already documented).
  
  **Section A: Issue tracker.**
  
-@@ -46,40 +47,38 @@
+@@ -46,42 +47,38 @@
  - **Local markdown**: issues live as files under `.scratch/<feature>/` in this repo (good for solo projects or repos without a remote)
  - **Other** (Jira, Linear, etc.): ask the user to describe the workflow in one paragraph; the skill will record it as freeform prose
  
--Record the choice in `docs/agents/issue-tracker.md`. The GitHub and GitLab templates carry a "PRs as a request surface" flag, defaulted **off**. Leave it off and don't raise it: a user who wants external PRs in the triage queue can flip the flag in the file later.
+-Record the choice in `docs/agents/issue-tracker.md`. The GitHub and GitLab templates carry a "PRs as a request surface" flag, defaulted **off**. Leave it off: a user who wants external PRs in the triage queue can flip the flag in the file later.
 +Record the choice in `docs/agents/issue-tracker.md`. If that file already exists, preserve its repo-specific conventions and edit only what the confirmed choice requires. The GitHub and GitLab templates carry a "PRs as a request surface" flag, defaulted **off**. Leave it off and don't raise it: a user who wants external PRs in the triage queue can flip the flag in the file later.
  
  A GitHub or GitLab tracker needs a reachable repo. When the user picks one and no `git remote` points at that host, get the repo URL from them and wire it up (`git init` if needed, `git remote add origin <url>`) before going further. Done when `gh repo view` / `glab repo view` prints the project from inside this directory; if it can't, stop and tell the user what's missing.
@@ -55,10 +55,10 @@
 +The defaults are the five canonical roles, each label string equal to its name: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. On **yes**, write them as-is. Only if the user says no, usually because their tracker already uses other names (e.g. `bug:triage` for `needs-triage`), collect the overrides so `triage` applies existing labels instead of creating duplicates. If the repo or harness already determines the vocabulary, preserve it and do not ask again.
  
 -**Section C: Domain docs.** Default to **single-context** (one `GLOSSARY.md` + `docs/adr/` at the repo root). This fits almost every repo; write it without asking.
-+**Section C: Domain docs.** Use the existing documented single- or multi-context layout when it is settled. If it is not settled, propose the layout from the repository's actual domains, structure, and context-map signals; do not choose single-context merely because multiple-context documentation is absent. Confirm only when that choice remains open.
++**Section C: Domain docs.** Preserve an established layout. Otherwise propose a single glossary unless different contexts give terms different meanings. Confirm only an unsettled choice.
  
--Offer **multi-context** (a root `GLOSSARY-MAP.md` pointing to per-context `GLOSSARY.md` files) only when exploration found monorepo signals. Then confirm which layout they want.
-+When the layout is not settled, a repository without existing multiple-context documentation may still choose multi-context if its actual domains and structure warrant it; do not default from the absence of a `GLOSSARY-MAP.md` alone.
+-Offer **multi-context** (a root `GLOSSARY-MAP.md` pointing to per-context `GLOSSARY.md` files) only when exploration found several bounded contexts. Then confirm which layout they want.
++On GitLab, link the `pr` skill for merge request descriptions.
  
  ### 3. Confirm and edit
  
@@ -81,9 +81,30 @@
 -- If neither exists, ask the user which one to create; don't pick for them.
 -
 -Never create `AGENTS.md` when `CLAUDE.md` already exists (or vice versa); always edit the one that's already there.
+-
+-If the chosen file is a symlink, edit the file it points to.
 +- Edit the instruction file the active harness actually consumes, using its documented precedence. For Codex, create or edit `AGENTS.md` when that is the documented repo-instruction file, even if `CLAUDE.md` also exists; preserve the other file.
 +- If exactly one existing instruction file is compatible with the harness, use it without asking. If both exist and the harness documents no precedence, report the gap and ask only that real choice.
 +- If neither instruction file exists and the harness names its target, create that target; otherwise ask the user which one to create.
  
  If an `## Agent skills` block already exists in the chosen file, update its contents in-place rather than appending a duplicate. Don't overwrite user edits to the surrounding sections.
  
+@@ -103,11 +100,9 @@
+ [one-line summary of layout: "single-context" or "multi-context"]. See `docs/agents/domain.md`.
+ ```
+ 
+-On GitLab, end the `### Issue tracker` summary with: "Write merge request (MR) descriptions with the `pr` skill."
+-
+ Include the `### Triage labels` sub-block, and write `docs/agents/triage-labels.md`, only when `triage` is installed and Section B ran. When it isn't, both are omitted.
+ 
+-When Section B ran on GitHub or GitLab, create each configured label the tracker lacks (`gh label create` / `glab label create`).
++When label creation is authorized on GitHub or GitLab, create only missing labels (`gh label create` / `glab label create`).
+ 
+ Then write the docs files using the seed templates in this skill folder as a starting point:
+ 
+@@ -121,4 +116,4 @@
+ 
+ ### 5. Done
+ 
+-Tell the user the setup is complete. Mention they can edit `docs/agents/*.md` directly later; re-running this skill is only necessary if they want to switch issue trackers or restart from scratch.
++Tell the user the setup is complete and which engineering skills will now read from these files. Mention they can edit `docs/agents/*.md` directly later; re-running this skill is only necessary if they want to switch issue trackers or restart from scratch.

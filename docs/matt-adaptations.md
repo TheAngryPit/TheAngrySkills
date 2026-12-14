@@ -1,3 +1,7 @@
+## 14 December 2026
+
+The [manifest](../scripts/matt-adaptations.json) records which skills still need a patch. Writing Beats now uses the original description, which parses as valid YAML. Teach follows the new learning record format and keeps the requirement to check sources. Earlier counts below describe historical reviews.
+
 ## Refresh — 6 October 2026
 
 On 2026-11-01, `chief-of-staff` advanced separately to `4ae2317ddb22b046e26455e4f9c9b3aaaf62212d`: reuse an existing shared wiki and add scoped retro/spec procedures. The native delegation, goal ownership and authorization adaptations remain. Other packages retain their per-package revisions described below.
@@ -34,7 +38,7 @@ and 11 intentional empty overlays, plus AskPit's separate patch.
 
 # Matt Pocock skill integrations
 
-The public repository contains 33 curated packages from Matt Pocock's skills
+The public repository contains 32 curated packages from Matt Pocock's skills
 repository under
 `skills/mirrors-mattpocock/`, plus the separately packaged AskPit adaptation.
 The upstream source is [Matt Pocock's skills repository](https://github.com/mattpocock/skills),

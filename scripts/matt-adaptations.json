@@ -147,7 +147,7 @@
     "name": "writing-beats",
     "destination": "skills/mirrors-mattpocock/writing-beats",
     "source_path": "skills/in-progress/writing-beats",
-    "overlay": "patch"
+    "overlay": "empty"
   },
   {
     "name": "writing-fragments",

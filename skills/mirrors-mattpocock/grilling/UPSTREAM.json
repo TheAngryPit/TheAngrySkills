@@ -2,19 +2,19 @@
   "name": "grilling",
   "repository": "https://github.com/mattpocock/skills.git",
   "source_path": "skills/productivity/grilling",
-  "commit": "a496f5513d4a4cf889bc48e189e579f4b0bdf6aa",
+  "commit": "dc4eb4d7e5e8c7a6720fb10d7823984ad11b49bf",
   "adaptation_patch": "ADAPTATIONS.patch",
   "overlay": "patch",
   "upstream_sha256": {
-    "SKILL.md": "a146842ed93ca43d833550fa9adf02e58cb63c83fea9d4b4522995b82242d4e2",
+    "SKILL.md": "f0596f6b01bf15857a2f237f1243cb70e38663d6bf44f13955c83fb0263ca5bb",
     "agents/openai.yaml": "1411d7df7d99b7e621a1ff8283c8133cc2464be63d064e52d8ce169c6800ee9b",
     "LICENSE": "0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5"
   },
   "generated_sha256": {
-    "ADAPTATIONS.patch": "67dc654441cb7315ba2beffae31a7d0b9df66e8c6499986905d75d91bbff9c24",
+    "ADAPTATIONS.patch": "2955c168472e9e81328aceff6e61d2906b66ce6db3756e0bde482f5a1f71c6b6",
     "LICENSE": "0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5",
-    "PROVENANCE.md": "abb2f5755c51a5f231966300937914edf7099401ba0706cf95265fd6eaad35a5",
-    "SKILL.md": "3374f5e834c9fcd287edc25db1d53bb4a7c857de6ca3df37bb83e3f699a3ec0c",
+    "PROVENANCE.md": "2876b871d901951f9cd28a0885c4ada229e31874b970e1854a96eafc1a138912",
+    "SKILL.md": "8196db9efa516e596a3d2c71ac0ad34f8f541e169362a0f8503c5d1de2a7bfa0",
     "agents/openai.yaml": "1411d7df7d99b7e621a1ff8283c8133cc2464be63d064e52d8ce169c6800ee9b"
   }
 }

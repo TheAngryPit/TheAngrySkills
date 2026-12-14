@@ -53,6 +53,12 @@ the skill in a live session.
 
 ## Scanner
 
+Pass each installed skill directory as a root, including the active workspace.
+The scanner checks direct children. For grouped repositories pass each category
+directory. Links to the same target count once. Separate copies still count
+even if identical. The comparison excludes the OpenClaw installation receipt
+`.openclaw/source-origin.json`. Check the client’s live catalog to see which version won.
+
 Use `scripts/scan_skill_catalog.py` for deterministic checks.
 
 Common commands:

@@ -211,7 +211,7 @@ depend on the repository-level `scripts/` directory.
 
 The command refuses to replace a differing existing profile unless
 `--replace` is supplied explicitly. Run it again with only
-`--installed-dir ~/.codex/agents` for a byte-for-byte check. This validates
+`--installed-dir ~/.codex/agents` for a byte-for-byte check. A missing or changed profile returns `DRIFT` and exit code 1. Inspect the difference before replacing local work. This validates
 distribution and configuration, not that a newly started session has loaded or
 selected the profile; that must be checked by the host session.
 

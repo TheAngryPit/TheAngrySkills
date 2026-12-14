@@ -111,6 +111,11 @@ node scripts/recall-codex-history.mjs \
   --max-matches 3
 ```
 
+If `scope.truncated` is true, the returned windows cover only the first
+matches. Narrow the date or query before claiming the latest decision.
+`matching_messages` counts matching messages, including those outside the
+returned windows.
+
 Run the script from this skill directory while Codex remains open. It opens the
 SQLite header before opening it. WAL header mode requires both existing,
 readable `-wal` and `-shm` sidecars; the reader fails closed when either or both

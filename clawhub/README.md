@@ -32,7 +32,7 @@ Aegis skills also require an explicit command.
 | [Aegis Structured Execution](skills/aegis-structured-execution/SKILL.md) | 1.0.4 | Keep failed checks visible across interruptions and verify uncertain outcomes before repeating work. |
 | [Writing for Astra](skills/writing-for-astra/SKILL.md) | 1.0.6 | Compare unlabeled outputs and check which account performed each action. |
 | [Zoom Out](skills/zoom-out/SKILL.md) | 1.0.1 | Stop exploring when options repeat the same trade-off. |
-| [Video Frame Review](skills/video-frame-review/SKILL.md) | 1.1.0 | Review picture and sound together when available. Scan local exports for brief flashes and holds, then compare matching timelines and inspect the evidence. |
+| [Video Frame Review](skills/video-frame-review/SKILL.md) | 1.1.1 | Review picture and sound together when available. Scan local exports for brief flashes and holds, then compare matching timelines and inspect the evidence. |
 
 ## Check a release
 

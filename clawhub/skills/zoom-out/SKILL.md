@@ -23,11 +23,11 @@ Write the goal in the user's language in two or three sentences. Label inference
 
 Trace one real case from input to the result someone uses. Find where a fact gets copied, a rule gets reinterpreted, a handoff loses context or a test stops short. Check the original source, current native capabilities and independent evidence of failure. Research materially different solutions using primary sources. Keep private details out of searches.
 
-Consider ten genuinely different approaches for a broad reset. Include doing nothing, removing the need, using the original directly, and a design that changes who owns the work. Compare them on the same real case, cost, failure impact and reversibility. Rank the assumptions most likely to change the decision.
+For a broad reset, explore up to ten genuinely different approaches. Stop when another option would repeat the same trade-off, unless the user requested a specific count. Include doing nothing, removing the need, using the original directly, and a design that changes who owns the work. Compare them on the same real case, cost, failure impact and reversibility. Rank the assumptions most likely to change the decision.
 
 ## Give the first readout
 
-Lead with the user's goal. For a broad review give the five biggest questions, gaps (missing, assumed, underperforming, overlooked), five distinct options and a recommendation, a measured baseline and target, checks already run, then any decisions in one batch. Use unique numbers for choices. Separate measured results from estimates. Offer a default the user can accept in one line. Scale the format down for a narrow request.
+Lead with the user's goal. For a broad review give the five biggest questions, gaps (missing, assumed, underperforming, overlooked), the distinct options that survived testing and a recommendation, a measured baseline and target, checks already run, then any decisions in one batch. Use unique numbers for choices. Separate measured results from estimates. Offer a default the user can accept in one line. Scale the format down for a narrow request.
 
 ## Prove the simpler version
 

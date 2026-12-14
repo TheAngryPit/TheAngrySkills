@@ -77,6 +77,7 @@ def test_generated_docs_are_navigable_without_the_source_bundle(tmp_path):
     body = (skill / 'SKILL.md').read_text()
     assert str(tmp_path) not in (bundle / 'README.md').read_text()
     assert 'generate-docs-skill.sh' not in body
+    assert 'A missing page means this snapshot cannot answer' in body
     assert not any(tool in body for tool in ('Glob tool', 'Grep tool', 'Read tool'))
     for name in ['INDEX.md', 'SOURCE-MANIFEST.tsv', 'MIRROR-VERIFY.tsv']:
         assert '{baseDir}/references/' + name in body

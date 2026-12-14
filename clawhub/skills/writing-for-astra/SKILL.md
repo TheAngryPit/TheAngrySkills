@@ -25,6 +25,6 @@ Preserve exact formats, project conventions, access boundaries and ordering that
 
 ## Test each cut
 
-Remove one broad style, formatting or process instruction at a time. Compare the same ordinary, ambiguous and failing tasks with the production model, reasoning effort and tools held fixed. Inspect outputs and actions. Did the agent reach the right source, respect boundaries and finish the real job?
+Remove one broad style, formatting or process instruction at a time. Compare the same ordinary, ambiguous and failing tasks with the production model, reasoning effort and tools held fixed. Hide the version labels when comparing outputs. Inspect the actions too. A correct answer from the wrong account fails. Did the agent reach the right source, respect boundaries and finish the real job?
 
 Keep a rule when removing it causes a regression or loses a requirement another supported reader needs. If you only checked the text, say that. A shorter prompt alone proves no behavioral gain.

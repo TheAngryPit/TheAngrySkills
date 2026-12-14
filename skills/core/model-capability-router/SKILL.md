@@ -5,6 +5,11 @@ description: "Use when the operator asks for model or reasoning-effort routing u
 
 # Model Capability Routing
 
+Check the capability the task actually needs before ranking candidates.
+For example, if the task requires listening to an interview, inspect the
+session's audio tools. An image-capable model and a transcript cannot verify
+how the speaker sounded. Report any missing capability alongside the route.
+
 Use the host's native model, effort and agent selection. Respect the operator's
 selected main model and effort; this skill does not switch an active task.
 The edition profiles are policy recommendations. They do not establish the

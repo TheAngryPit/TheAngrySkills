@@ -5,6 +5,10 @@ description: Use when working with Penpot through MCP, including remote or local
 
 # Penpot MCP Operator
 
+Compare the rendered frame at its intended width with the requested change.
+Try a longer label or a narrow frame on a copy when relevant. Inspect wrapping
+and clipping, then confirm that unrelated components kept their overrides.
+
 Use this skill to operate Penpot through MCP without guessing the API.
 
 ## Operating Rule

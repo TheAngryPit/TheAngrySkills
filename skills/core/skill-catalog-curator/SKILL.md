@@ -5,6 +5,11 @@ description: Audit installed and source-controlled Codex skill catalogs for dupl
 
 # Skill Catalog Curator
 
+For each mismatch, identify the installed path that wins in the target agent.
+A newer global copy may be hidden by a workspace copy or a duplicate name.
+Report source revision, winning path and discovery evidence separately.
+If they agree, omit the inventory unless requested.
+
 Use this skill for read-only skill catalog hygiene. It reports problems; it does not remove, rename, install, update, or overwrite skills.
 
 ## Default Workflow

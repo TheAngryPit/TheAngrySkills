@@ -30,7 +30,8 @@ Aegis skills also require an explicit command.
 | [Aegis Communication Discipline](skills/aegis-communication-discipline/SKILL.md) | 1.0.2 | Use the explicit chat command for concise updates. Distinguish shared-channel delivery, checkpoints and handoff acceptance. |
 | [Aegis HTML Ledger](skills/aegis-html-ledger/SKILL.md) | 1.0.3 | Resolve the active workspace before saving a local checkpoint. Check what another OpenClaw session can actually read and keep cloud copies optional. |
 | [Aegis Structured Execution](skills/aegis-structured-execution/SKILL.md) | 1.0.3 | Track ownership, proof and recovery across OpenClaw sessions and hosts. Preserve the checkpoint when a companion skill or file writer is unavailable. |
-| [Writing for Astra](skills/writing-for-astra/SKILL.md) | 1.0.3 | Add OpenClaw guidance for explicit commands, model visibility, bundled paths, workspace precedence and real invocation checks. |
+| [Writing for Astra](skills/writing-for-astra/SKILL.md) | 1.0.4 | Check a prompt against the same tasks before and after each cut. |
+| [Zoom Out](skills/zoom-out/SKILL.md) | 1.0.0 | Reconsider a project and prove what can go. Invoke manually with `/skill zoom-out`. |
 | [Video Frame Review](skills/video-frame-review/SKILL.md) | 1.0.4 | Declare the three required binaries in OpenClaw. Resolve the bundled CLI and sampling test from the installed skill and check Pillow in the active runtime. |
 
 ## Check a release

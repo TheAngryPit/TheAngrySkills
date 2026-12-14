@@ -28,7 +28,7 @@ def test_releases_have_matching_names_and_categories():
 
 def test_manual_skills_remain_invocable_in_openclaw():
     for slug in ['aegis-html-ledger', 'aegis-structured-execution',
-                 'aegis-communication-discipline', 'model-routing-preset-builder']:
+                 'aegis-communication-discipline', 'model-routing-preset-builder', 'zoom-out']:
         _, header, body = (DIST / slug / 'SKILL.md').read_text().split('---\n', 2)
         assert 'disable-model-invocation: true' in header.splitlines()
         assert 'user-invocable: true' in header.splitlines()

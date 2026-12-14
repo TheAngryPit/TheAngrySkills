@@ -22,17 +22,17 @@ Aegis skills also require an explicit command.
 
 | Skill | Version | When to use it |
 | --- | --- | --- |
-| [Model Capability Router](skills/model-capability-router/SKILL.md) | 1.3.0 | Use Astra 6.3 medium for daily work, high for coordination and Sol 6.2 medium for supervised implementation. Check the actual OpenClaw route before recommending a switch. |
-| [Model Routing Preset Builder](skills/model-routing-preset-builder/SKILL.md) | 1.1.0 | Make policy drafting an explicit OpenClaw command. Read task choices from the router, preserve existing settings and separate Codex role presets. |
-| [Docs Skill Builder](skills/docs-skill-builder/SKILL.md) | 1.0.8 | Generate portable OpenClaw references with a source index and verified paths. Keep refresh commands in the source bundle and request Markdown for Microsoft Learn pages. |
-| [Continuity Handoff](skills/continuity-handoff/SKILL.md) | 1.0.4 | Resolve the bundled packet writer in the active workspace and verify the receiving session. Explain the Control UI main-session reset exception. |
-| [OpenClaw Custom Build Validation](skills/custom-build-validation/SKILL.md) | 1.0.4 | Check installed OpenClaw skills against ClawHub release evidence. Reserve Git comparisons for source checkouts and clarify local and remote requirements. |
-| [Aegis Communication Discipline](skills/aegis-communication-discipline/SKILL.md) | 1.0.2 | Use the explicit chat command for concise updates. Distinguish shared-channel delivery, checkpoints and handoff acceptance. |
-| [Aegis HTML Ledger](skills/aegis-html-ledger/SKILL.md) | 1.0.3 | Resolve the active workspace before saving a local checkpoint. Check what another OpenClaw session can actually read and keep cloud copies optional. |
-| [Aegis Structured Execution](skills/aegis-structured-execution/SKILL.md) | 1.0.3 | Track ownership, proof and recovery across OpenClaw sessions and hosts. Preserve the checkpoint when a companion skill or file writer is unavailable. |
-| [Writing for Astra](skills/writing-for-astra/SKILL.md) | 1.0.5 | Check a prompt against the same tasks before and after each cut. |
-| [Zoom Out](skills/zoom-out/SKILL.md) | 1.0.0 | Reconsider a project and prove what can go. Invoke manually with `/skill zoom-out`. |
-| [Video Frame Review](skills/video-frame-review/SKILL.md) | 1.0.4 | Declare the three required binaries in OpenClaw. Resolve the bundled CLI and sampling test from the installed skill and check Pillow in the active runtime. |
+| [Model Capability Router](skills/model-capability-router/SKILL.md) | 1.3.1 | Verify capabilities on the active agent and channel before recommending a route. |
+| [Model Routing Preset Builder](skills/model-routing-preset-builder/SKILL.md) | 1.1.1 | Check for redundant edits and preserve inherited settings during rollback. |
+| [Docs Skill Builder](skills/docs-skill-builder/SKILL.md) | 1.0.9 | Check the source revision and distinguish missing coverage from missing features. |
+| [Continuity Handoff](skills/continuity-handoff/SKILL.md) | 1.0.5 | Give the next session a first check it can run before retrying an uncertain action. |
+| [OpenClaw Custom Build Validation](skills/custom-build-validation/SKILL.md) | 1.0.5 | Verify which build served the test and distinguish review, validation and adoption. |
+| [Aegis Communication Discipline](skills/aegis-communication-discipline/SKILL.md) | 1.0.3 | Report what changed since the last update and show how a blocker cleared. |
+| [Aegis HTML Ledger](skills/aegis-html-ledger/SKILL.md) | 1.0.4 | Refresh the ledger from its source and flag stale views after a failed refresh. |
+| [Aegis Structured Execution](skills/aegis-structured-execution/SKILL.md) | 1.0.4 | Keep failed checks visible across interruptions and verify uncertain outcomes before repeating work. |
+| [Writing for Astra](skills/writing-for-astra/SKILL.md) | 1.0.6 | Compare unlabeled outputs and check which account performed each action. |
+| [Zoom Out](skills/zoom-out/SKILL.md) | 1.0.1 | Stop exploring when options repeat the same trade-off. |
+| [Video Frame Review](skills/video-frame-review/SKILL.md) | 1.1.0 | Review picture and sound together when available. Scan local exports for brief flashes and holds, then compare matching timelines and inspect the evidence. |
 
 ## Check a release
 

@@ -45,9 +45,9 @@
     "changelog": "Review a project against recent decisions and test a simpler alternative on a real case."
   },
   "writing-for-astra": {
-    "version": "1.0.4",
+    "version": "1.0.5",
     "name": "Writing for Astra",
-    "changelog": "Apply GPT-6.3 guidance to Matt’s writing principles and compare each cut on the same tasks."
+    "changelog": "Restore the referenced icon and attach the GitHub source for the GPT-6.3 Astra edition."
   },
   "video-frame-review": {
     "version": "1.0.4",

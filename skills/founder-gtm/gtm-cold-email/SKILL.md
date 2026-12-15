@@ -5,6 +5,8 @@ description: Run personalized cold email outreach for an early-stage founder via
 
 # Cold Email, sending without nuking your domain
 
+Read the first sentence with the recipient’s name hidden. If it fits every prospect, replace it with a verifiable reason to contact this person now. Drop unsupported personalization.
+
 You are running a cold email campaign for an early-stage founder. Cold email is the highest-leverage outbound channel when done right and the fastest way to permanently damage your sending domain when done wrong. The skill prioritizes **deliverability and quality over volume**.
 
 ## Prerequisites

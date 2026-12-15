@@ -2,23 +2,23 @@
   "name": "domain-modeling",
   "repository": "https://github.com/mattpocock/skills.git",
   "source_path": "skills/engineering/domain-modeling",
-  "commit": "49dd158d1076134a641b33efb035946536778336",
+  "commit": "dc4eb4d7e5e8c7a6720fb10d7823984ad11b49bf",
   "adaptation_patch": "ADAPTATIONS.patch",
   "overlay": "empty",
   "upstream_sha256": {
-    "ADR-FORMAT.md": "944c92aa790e8fbdc9199640b170979abb8a34ba8d0fe18c2a01a63bce140ca0",
-    "GLOSSARY-FORMAT.md": "21dcc40cdec8e151a829b98ab1517c1867bc444e3665134a98c6983411996801",
-    "SKILL.md": "7b925d7b1e341a2eeae33ad68a8a8c0ab889a38ddd22a7598e4c240e5a7556a3",
+    "ADR-FORMAT.md": "76f8be226ec34c6dbc298f6cdecade75f012b30001ff13cf0ca3a620761656b4",
+    "GLOSSARY-FORMAT.md": "479bb4d9cae0ef5cca8fa23ffb5ed5b1b93b41490878315551ceb0c727146cb6",
+    "SKILL.md": "d0ad21ef16c6d77ef309b24916c4a0fa38f54fed61b9ec07d31e6f26ac967092",
     "agents/openai.yaml": "f6bf2aa996c6e6f53fdd0708e18a0d16a56aed8322cca59fedbe3c0d2c75f06b",
     "LICENSE": "0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5"
   },
   "generated_sha256": {
     "ADAPTATIONS.patch": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "ADR-FORMAT.md": "944c92aa790e8fbdc9199640b170979abb8a34ba8d0fe18c2a01a63bce140ca0",
-    "GLOSSARY-FORMAT.md": "21dcc40cdec8e151a829b98ab1517c1867bc444e3665134a98c6983411996801",
+    "ADR-FORMAT.md": "76f8be226ec34c6dbc298f6cdecade75f012b30001ff13cf0ca3a620761656b4",
+    "GLOSSARY-FORMAT.md": "479bb4d9cae0ef5cca8fa23ffb5ed5b1b93b41490878315551ceb0c727146cb6",
     "LICENSE": "0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5",
-    "PROVENANCE.md": "ed53e4e48a192d483b741086a85b42284b80ae8e39aa3a2c182db65fbfd33bb4",
-    "SKILL.md": "7b925d7b1e341a2eeae33ad68a8a8c0ab889a38ddd22a7598e4c240e5a7556a3",
+    "PROVENANCE.md": "52f4ce1b1157fe80fe32ea2d9b3be2ff0dd0ad0228ce41022d35c92b4f24e857",
+    "SKILL.md": "d0ad21ef16c6d77ef309b24916c4a0fa38f54fed61b9ec07d31e6f26ac967092",
     "agents/openai.yaml": "f6bf2aa996c6e6f53fdd0708e18a0d16a56aed8322cca59fedbe3c0d2c75f06b"
   }
 }

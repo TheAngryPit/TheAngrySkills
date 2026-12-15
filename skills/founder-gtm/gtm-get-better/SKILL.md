@@ -5,6 +5,8 @@ description: Weekly compound learning loop for the founder-gtm plugin. Reads out
 
 # Get Better, compound learning loop
 
+Compare like cohorts. Report delivered messages, unique replies and qualified conversations with their denominators. A handful of replies can suggest a test without establishing a winner.
+
 The whole reason to run outbound from Cursor instead of a fixed SaaS tool is that the system can get sharper every cycle. This skill is what makes that real.
 
 ## Inputs

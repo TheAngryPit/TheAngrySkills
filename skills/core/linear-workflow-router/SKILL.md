@@ -5,6 +5,10 @@ description: Classify a repository or task into the correct Linear operating mod
 
 # Linear Workflow Router
 
+Resolve the destination before any write. If a local issue and a Linear ticket
+share a title, compare the project binding and existing links. When the request
+is only for status, read the authoritative record and leave both untouched.
+
 Use this skill before creating, reading, or relying on Linear issues, PR workflows, or Linear-shaped local slice/task artifacts.
 
 ## Core rule

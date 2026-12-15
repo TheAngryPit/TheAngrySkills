@@ -26,12 +26,68 @@
       "prefix": "marketing-",
       "reviewed_patches": [
         {
+          "path": "marketing-plan/references/methodology.md",
+          "source_sha256": "0192f1a4794aa830a61f58fefa312aa3bdae10adbe1f65ca4af57aef2ad46513",
+          "patched_sha256": "87d7cd4318af77e3ce544e014fe94c4e837ccb4c10e9bde28423f45f0236c7f0",
+          "before": "Read everything. Capture key facts to `research.md` as you go.\n\n### Step 1.3 — Pull live data where wired\n\nIf MCPs/APIs are wired for this client, pull:",
+          "after": "Use only materials authorized for this client and task. Record findings and aggregate figures in `research.md`, excluding customer identifiers and raw billing records.\n\n### Step 1.3 — Check the account and reporting period\n\nUse the sources approved during intake. If permission or account ownership is unclear, confirm it before reading data. Select only the metrics the plan needs from the examples below.",
+          "reason": "Preserve the intake scope when following the detailed research steps."
+        },
+        {
+          "path": "marketing-plan/SKILL.md",
+          "source_sha256": "36a9ecf77c664c3bcf55be48c83d453c69a99478b1c55925418606ded71cec7a",
+          "patched_sha256": "9d1f85a6348fcc66e40593634d291f43803ed20de28e1bcd1ba9a361b16119d6",
+          "before": "Read all available materials about the client. Pull SEO, analytics, and billing data through whatever tools are connected, such as an Ahrefs, GA4, or Stripe MCP server, or an export the client provides. Check which are available; don't assume any is connected. Conduct structured intake covering: client overview, ICP, current funnel state, funding state, team composition, marketing budget, channels currently active, what's already been done, what's in-flight, what's stuck, tooling stack. Save to `research.md`.",
+          "after": "Use only sources authorized for this client and task. Confirm the account and reporting period before reading SEO, analytics or billing data. If the scope is unclear, ask the user to confirm it or provide an export. Conduct structured intake covering: client overview, ICP, current funnel state, funding state, team composition, marketing budget, channels currently active, what's already been done, what's in-flight, what's stuck, tooling stack. Save the findings and aggregate figures in `research.md`. Leave out raw billing records and customer identifiers.",
+          "reason": "Scope intake to the authorized client and keep raw billing records out of the research file."
+        },
+        {
           "path": "reverse-engineer-marketing/scripts/teardown.mjs",
-          "source_sha256": "16b89a7efbafc7f75c3025d43e4c9396bf9e4165ea665f4a6a9755e7dcab382d",
-          "patched_sha256": "40ca8b8b5a74ffa55ad18cfd3a26d2adcc022745d49ca69dbc534c3c676e7996",
+          "source_sha256": "3c2e5f7f553d188a0eb94c96a377eb8d63d6d9e5510138d40aac1b3418a49841",
+          "patched_sha256": "0de6f461741060af76545003eacc71f1753449f5f0a8214f0f4174bd475c71a6",
           "before": "now.getUTCMonth() - months, 1",
           "after": "now.getUTCMonth() - (months - 1), 1",
           "reason": "Start the requested calendar-month window at the current month minus months - 1; avoid an extra npm adoption bucket."
+        },
+        {
+          "path": "ai-seo/scripts/check-ai-crawlers.mjs",
+          "source_sha256": "48b77966cb2e12176d9168c03b3d2bfb53fc900ddec06c2dc5b53da5dd888e6a",
+          "patched_sha256": "20b82557f2e4ef6f83ad26fabc71c27c5c378b719ff906808d0987413968e1b8",
+          "before": "aligned with skills/ai-seo/SKILL.md Step 4",
+          "after": "aligned with the AI SEO skill's Step 4",
+          "reason": "Keep the script comment accurate under both upstream and mirrored skill names."
+        },
+        {
+          "path": "ai-seo/scripts/check-ai-crawlers.mjs",
+          "source_sha256": "20b82557f2e4ef6f83ad26fabc71c27c5c378b719ff906808d0987413968e1b8",
+          "patched_sha256": "9d0ef5771e871c413ec4fe47c7ff7a33ea2c94e9c350a35d91bc4c972c636b7b",
+          "before": "  const withScheme = /^https?:\\/\\//i.test(trimmed) ? trimmed : `https://${trimmed}`;\n  const parsed = new URL(withScheme);\n  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {\n    throw new Error(`Unsupported URL protocol: ${parsed.protocol}`);\n  }\n  const pathWithQuery = `${parsed.pathname || '/'}${parsed.search || ''}`;",
+          "after": "  const withScheme = /^[a-z][a-z0-9+.-]*:\\/\\//i.test(trimmed) ? trimmed : `https://${trimmed}`;\n  const parsed = new URL(withScheme);\n  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {\n    throw new Error(`Unsupported URL protocol: ${parsed.protocol}`);\n  }\n  if (parsed.username || parsed.password) throw new Error('Target URL must not include credentials');\n  const pathWithQuery = `${parsed.pathname || '/'}${parsed.search || ''}`;",
+          "reason": "Reject unsupported protocols and URL credentials before requesting a crawler target."
+        },
+        {
+          "path": "ai-seo/scripts/check-ai-crawlers.mjs",
+          "source_sha256": "9d0ef5771e871c413ec4fe47c7ff7a33ea2c94e9c350a35d91bc4c972c636b7b",
+          "patched_sha256": "a4fc877de3d239fbe8c06a4eb51c8bd1160e6c69622cb788b4bda39b560ac755",
+          "before": "async function fetchSnippet(url, userAgent, timeoutMs, fetchImpl = fetch) {\n  const controller = new AbortController();\n  const timer = setTimeout(() => controller.abort(), timeoutMs);\n  try {\n    const res = await fetchImpl(url, {\n      method: 'GET',\n      redirect: 'follow',\n      signal: controller.signal,\n      headers: {\n        'user-agent': userAgent,\n        'accept': 'text/html,application/xhtml+xml,text/plain;q=0.9,*/*;q=0.8',\n      },\n    });\n    const rawText = await res.text();\n    const headers = Object.fromEntries(res.headers.entries());\n    return {\n      ok: true,\n      status: res.status,\n      finalUrl: res.url,\n      headers,\n      body: rawText,\n      bodySnippet: rawText.slice(0, 4096),\n    };\n  } catch (err) {\n    const reason = err?.name === 'AbortError' ? `timeout after ${timeoutMs}ms` : (err?.message || String(err));\n    return { ok: false, error: reason };\n  } finally {\n    clearTimeout(timer);\n  }\n}",
+          "after": "const MAX_REDIRECTS = 5;\nconst REDIRECT_STATUS = new Set([301, 302, 303, 307, 308]);\nconst ROBOTS_MAX_BYTES = 500 * 1024;\nconst PROBE_MAX_BYTES = 4096;\n\nasync function readCappedBody(response, maxBytes, truncate) {\n  if (!response.body) return '';\n  const reader = response.body.getReader();\n  const decoder = new TextDecoder();\n  let remaining = maxBytes;\n  let text = '';\n  try {\n    if (!truncate && Number(response.headers.get('content-length')) > maxBytes) {\n      throw new Error(`robots.txt exceeds ${maxBytes} bytes`);\n    }\n    for (;;) {\n      const { done, value } = await reader.read();\n      if (done) break;\n      if (!truncate && value.byteLength > remaining) {\n        throw new Error(`robots.txt exceeds ${maxBytes} bytes`);\n      }\n      const chunk = value.subarray(0, remaining);\n      text += decoder.decode(chunk, { stream: true });\n      remaining -= chunk.byteLength;\n      if (truncate && remaining === 0) break;\n    }\n  } finally {\n    await reader.cancel().catch(() => {});\n    reader.releaseLock();\n  }\n  return text + decoder.decode();\n}\n\nasync function fetchSnippet(url, userAgent, timeoutMs, fetchImpl = fetch, robots = false) {\n  const controller = new AbortController();\n  const timer = setTimeout(() => controller.abort(), timeoutMs);\n  try {\n    let current = new URL(url);\n    const origin = current.origin;\n    const maxBytes = robots ? ROBOTS_MAX_BYTES : PROBE_MAX_BYTES;\n    for (let hop = 0; ; hop++) {\n      const res = await fetchImpl(current.href, {\n        method: 'GET',\n        redirect: 'manual',\n        signal: controller.signal,\n        headers: {\n          'user-agent': userAgent,\n          'accept': 'text/html,application/xhtml+xml,text/plain;q=0.9,*/*;q=0.8',\n        },\n      });\n      const location = REDIRECT_STATUS.has(res.status) && res.headers.get('location');\n      if (location) {\n        await res.body?.cancel();\n        if (hop >= MAX_REDIRECTS) throw new Error('Too many redirects');\n        const next = new URL(location, current);\n        if (!['http:', 'https:'].includes(next.protocol) || next.origin !== origin || next.username || next.password) {\n          throw new Error('Redirect left the explicitly selected origin or included credentials');\n        }\n        current = next;\n        continue;\n      }\n\n      const missingRobots = robots && (res.status === 404 || res.status === 410);\n      if (missingRobots) await res.body?.cancel();\n      const body = missingRobots ? '' : await readCappedBody(res, maxBytes, !robots);\n      return {\n        ok: true,\n        status: res.status,\n        finalUrl: current.href,\n        headers: Object.fromEntries(res.headers.entries()),\n        body,\n        bodySnippet: body.slice(0, PROBE_MAX_BYTES),\n      };\n    }\n  } catch (err) {\n    const reason = err?.name === 'AbortError' ? `timeout after ${timeoutMs}ms` : (err?.message || String(err));\n    return { ok: false, error: reason };\n  } finally {\n    clearTimeout(timer);\n  }\n}",
+          "reason": "Allow up to five same-origin redirects and bound decoded response reads. Cancel redirects and unread tails."
+        },
+        {
+          "path": "ai-seo/scripts/check-ai-crawlers.mjs",
+          "source_sha256": "a4fc877de3d239fbe8c06a4eb51c8bd1160e6c69622cb788b4bda39b560ac755",
+          "patched_sha256": "e7a65678a63b730ce4c3aaf6a1f4046d188c8f75ab073ec493f2ad3c30e9a554",
+          "before": "A failed fetch or a WAF/CDN block is reported as a finding, never bypassed.`;",
+          "after": "Redirects stay within the explicitly selected origin for each request.\nRemote robots.txt is limited to 500 KiB and page probes read up to 4 KiB.\nA failed fetch or a WAF/CDN block is reported as a finding, never bypassed.`;",
+          "reason": "Explain the crawler transport limits in command help."
+        },
+        {
+          "path": "ai-seo/scripts/check-ai-crawlers.mjs",
+          "source_sha256": "e7a65678a63b730ce4c3aaf6a1f4046d188c8f75ab073ec493f2ad3c30e9a554",
+          "patched_sha256": "1059d6a254f75b8f4ba5305c0e1958d238e9974f71b78d13acd9ce6f0f1057af",
+          "before": "'Mozilla/5.0 (compatible; marketingskills-ai-seo-check/1.0)', opts.timeoutMs, fetchImpl);",
+          "after": "'Mozilla/5.0 (compatible; marketingskills-ai-seo-check/1.0)', opts.timeoutMs, fetchImpl, true);",
+          "reason": "Apply the robots.txt limit without truncating access rules."
         }
       ]
     },
@@ -66,7 +122,30 @@
       "branch": "main",
       "source_root": "skills",
       "destination_root": "skills/mirrors-vercel-agent-skills",
-      "prefix": "vercel-agent-"
+      "prefix": "vercel-agent-",
+      "reviewed_patches": [
+        {
+          "path": "react-view-transitions/REFERENCE.md",
+          "source_sha256": "8b7fda2b09714504e8d692c1d21bb16940ffeab70a411544c83294a552401db9",
+          "patched_sha256": "458f975cc136b6a50b253f4ebf506de4c3aee6c1ee90fad620e3e3a56801dc0e",
+          "before": "[Composing Shared Elements with List Identity](../SKILL.md#composing-shared-elements-with-list-identity)",
+          "after": "[Composing Shared Elements with List Identity](SKILL.md#composing-shared-elements-with-list-identity)",
+          "reason": "Point the compiled guide's link copied from references/implementation.md at this skill's SKILL.md heading; from REFERENCE.md at the skill root, ../SKILL.md names skills/SKILL.md, which does not exist upstream."
+        },
+        {
+          "path": "react-view-transitions/REFERENCE.md",
+          "source_sha256": "458f975cc136b6a50b253f4ebf506de4c3aee6c1ee90fad620e3e3a56801dc0e",
+          "patched_sha256": "ac16e71f74ffeba37cc9ecade7b1a6ccdcc7e0a1bff4004398bb06835eaca43c",
+          "before": "[shared elements inside list items](../SKILL.md#composing-shared-elements-with-list-identity)",
+          "after": "[shared elements inside list items](SKILL.md#composing-shared-elements-with-list-identity)",
+          "reason": "Point the compiled guide's link copied from references/nextjs.md at this skill's SKILL.md heading; from REFERENCE.md at the skill root, ../SKILL.md names skills/SKILL.md, which does not exist upstream."
+        }
+      ],
+      "license_notice": {
+        "license": "MIT",
+        "statement_file": "README.md",
+        "statement": "## License\n\nMIT"
+      }
     }
   ]
 }

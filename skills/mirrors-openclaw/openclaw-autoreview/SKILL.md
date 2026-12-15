@@ -28,16 +28,18 @@ unavailable, see [Copilot subagent review](#copilot-subagent-review).
 
 ```bash
 AUTOREVIEW="$HOME/.agents/skills/openclaw-autoreview/scripts/autoreview"
-python3 "$AUTOREVIEW" --mode local
+"$AUTOREVIEW" --mode local
 ```
 
 Install from the canonical checkout: `python3 scripts/install-skills autoreview`.
 The default links to this source. Honor custom `--target` paths; here use
 `skills/openclaw-autoreview/scripts/autoreview`. Windows needs Python 3.10+ or `autoreview.ps1`.
+POSIX examples execute the entrypoint directly so compatible wrappers can dispatch it.
+On Windows, use `python` for the canonical helper or its `scripts/autoreview.ps1` launcher.
 See `--help` for flags/env overrides. Keep `codex exec`: native `codex review`
 cannot combine explicit Git targets and custom instructions.
 
-`python3 "$AUTOREVIEW" --version` prints `autoreview source-sha256:<64 hex digits>`
+`"$AUTOREVIEW" --version` prints `autoreview source-sha256:<64 hex digits>`
 for the executing helper's bytes, including copy-mode installations. It exits
 without Git, configuration, engine probes or report writes. This identifies the
 helper content, not a release, the complete skill or an attestation.
@@ -68,7 +70,7 @@ For a complete PR candidate including dirty rewrites, pin the merge base:
 ```bash
 pr_base=$(gh pr view --json baseRefName --jq .baseRefName)
 merge_base=$(git merge-base HEAD "origin/$pr_base")
-python3 "$AUTOREVIEW" --mode local --base "$merge_base"
+"$AUTOREVIEW" --mode local --base "$merge_base"
 ```
 
 An explicit local base with zero selected changes still runs the reviewer, like
@@ -119,8 +121,15 @@ verified parent-relative patch; otherwise attribution stays unknown.
 Never switch review hosts after launch or to bypass missing context, isolation failures,
 slowness or rate limits. If no route is eligible, report unavailable.
 
-The helper's Codex engine defaults to **GPT-6.1 Sol (`gpt-6.1-sol`), medium reasoning, Ultrafast**.
-It retries GPT-6 Sol once only for account-access failure, without chaining to Luna.
+The helper's Codex engine defaults to **GPT-6.2 Sol (`gpt-6.2-sol`), medium reasoning**, requesting Ultrafast.
+Codex 0.164.0 advertises no tier for 6.2 and sends Standard; a client and route that
+advertise Ultrafast for 6.2 use it, at Ultrafast usage rates.
+Codex 0.164.0 with a ChatGPT sign-in refuses 6.2 as `not supported when using Codex with
+a ChatGPT account`; that refusal also marks other models an account cannot use there.
+It retries GPT-6.1 Sol once only for account-access failure, including that refusal when
+no configured provider serves it, without chaining to GPT-6 Sol.
+An explicit GPT-6.2 Sol selection keeps its existing no-model-retry behavior;
+explicit GPT-6.1 Sol retains its access-only GPT-6 Sol retry.
 Network, rate-limit, capacity, and unsupported-effort errors do not trigger fallback.
 Use `--codex-no-fallback` when only the selected Codex model and authentication
 route are authorized. It disables helper model retries and configured-provider
@@ -142,8 +151,10 @@ that refusal.
 - Valid configured provider + `codex login status` reports no login (~10s timeout): skip subscription; probe error/timeout → subscription first; explicit provider → no probe.
 - Live auth failure → stop attempt fast. Retry pass once on operator's configured,
   validated named command-auth provider; print selected provider. No valid route → fail.
+- Subscription refuses the model for ChatGPT sign-in → same one-time retry, same model,
+  on that provider. No valid route → model access retry on the subscription.
 - Live stop: definite credential failure immediately; generic auth failure ≥3 lines / 60s.
-- Explicit provider / non-auth failure: no automatic auth fallback.
+- Explicit provider / other failures: no automatic route fallback.
 - Force configured route: `--codex-config 'model_provider="review_api"'`;
   `review_api` must match operator `CODEX_HOME/config.toml`.
 - Opt in by API endpoint hostname: `--codex-route api.example.com` selects the
@@ -152,6 +163,8 @@ that refusal.
   command auth or a configured bearer token with `requires_openai_auth=false`.
   Cannot combine with a `model_provider` override. Explicit failure never changes
   provider, endpoint or credential. Read [route constraints](references/engines.md#api-hostname-selection).
+  When the root `model_provider` is the subscription, `--codex-route api.openai.com`
+  runs GPT-6.2 Sol directly on a named API provider.
 
 ### Copilot subagent review
 
@@ -197,6 +210,17 @@ fail closed. Binary deletions are reviewed as deletion metadata in every mode,
 without Pillow. Materialize partial-clone objects before review; isolated Git
 intentionally disables lazy network fetching.
 
+## Compressed SQL review
+
+Branch mode supports added or modified regular `.sql.gz` files through bounded,
+strict gzip decoding. Both committed sides become a text diff at the original
+path, with blob IDs, encoded/decoded hashes and sizes. No SQL executes. This
+reviews text changes and compression provenance, not generator reproducibility
+or database equivalence. It never grants a review exemption or an automatic
+clean verdict. Read [compressed SQL limits](references/compressed-sql.md).
+Other binary formats, local/commit compressed changes and explicit review batches
+retain their refusals.
+
 ## Runtime boundaries
 
 Keep helper-owned isolation, sanitized authentication, process cleanup, Git scope,
@@ -212,6 +236,14 @@ an explicit maintainer decision; see [#240](https://github.com/openclaw/agent-sk
 
 ### Reviewer isolation
 
+When the inherited temporary root is inside the reviewed repository, the helper
+uses a private, user-owned `~/.autoreview-tmp` parent without changing the caller's
+temporary environment. In that case the engine child's `TMPDIR`, `TMP`, and
+`TEMP` point to the validated private parent; ordinary child temporary variables
+are preserved, including unset values. Per-review children are removed on
+completion. The parent must remain outside the repository and cannot be a symlink.
+On POSIX, the helper also verifies current-user ownership and private permissions.
+
 On macOS, Codex preflight rejects shared `/tmp` and `/var/tmp` roots, including
 `/private` aliases. Unset shared `TMPDIR`/`TMP`/`TEMP` overrides to use the private
 temporary directory. Reviewer tools cannot access shared scratch or write there.
@@ -222,6 +254,10 @@ and publishing. Text is never truncated or capped by file count/size. Large inpu
 are partitioned; by default every change is reviewed against every evidence batch. Intact
 instructions and required context must fit per pass, or preparation fails.
 Each pass must finish its own assessment; a failed pass never yields partial clean.
+
+Capture still buffers complete inputs and prepared passes. See the development
+[memory contract and measurement](references/capture-memory.md) for the scoped
+streaming follow-up; prompt limits do not bound process memory.
 
 For a large committed branch with distinct owner contracts, opt in to
 `--review-batches <repo-relative-manifest.json>`. The versioned operator allocation

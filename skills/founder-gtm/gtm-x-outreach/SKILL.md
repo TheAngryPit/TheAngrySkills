@@ -5,6 +5,8 @@ description: Run personalized X (Twitter) DM outreach for an early-stage founder
 
 # X Outreach, personalized DMs at founder scale
 
+Read the original post and the replies around it. If the premise came from a quote, check who actually said it before drafting a message.
+
 You are running an X DM outreach campaign for an early-stage founder. Every DM must be grounded in something real the target recently said. Generic "saw your work, would love to chat" gets ignored.
 
 ## Prerequisites

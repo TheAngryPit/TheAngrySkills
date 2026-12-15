@@ -6,6 +6,7 @@ import base64
 import contextlib
 import hashlib
 import copy
+import functools
 import io
 import itertools
 import json
@@ -68,6 +69,9 @@ if invocations := os.environ.get("AUTOREVIEW_FAKE_CODEX_INVOCATIONS"):
             "XDG_STATE_HOME",
             "CODEX_HOME",
             "PATH",
+            "TMPDIR",
+            "TMP",
+            "TEMP",
         )
     }
     with open(invocations, "a", encoding="utf-8") as file:
@@ -1672,6 +1676,36 @@ class AutoreviewHardeningTests(unittest.TestCase):
             yield
 
     @contextlib.contextmanager
+    def fixed_review_source(self, repo):
+        # These matrices vary arguments and provider replies against one unchanged
+        # tree. Capture real Git inputs once and check the tree again at the end.
+        snapshot = self.helper["source_tree_snapshot"](repo)
+
+        def fixed_snapshot(source, progress=None):
+            self.assertEqual(source, repo)
+            return snapshot
+
+        with mock.patch.dict(self.helper["main_impl"].__globals__, {
+            "repo_root": lambda: repo,
+            "preflight_git": functools.cache(self.helper["preflight_git"]),
+            "current_branch": functools.cache(self.helper["current_branch"]),
+            "build_bundle": functools.cache(self.helper["build_bundle"]),
+            "source_tree_snapshot": fixed_snapshot,
+        }):
+            yield
+        self.assertEqual(self.helper["source_tree_snapshot"](repo), snapshot)
+
+    @contextlib.contextmanager
+    def local_status_fixture(self):
+        with tempfile.TemporaryDirectory() as tempdir:
+            root = Path(tempdir)
+            repo = init_repo(root)
+            git(repo, "commit", "-q", "--allow-empty", "-m", "base")
+            (repo / "source.txt").write_text("changed\n")
+            with self.fixed_review_source(repo):
+                yield root
+
+    @contextlib.contextmanager
     def preparation_fixture(self, *options):
         with tempfile.TemporaryDirectory() as tempdir:
             repo = init_repo(Path(tempdir))
@@ -1803,13 +1837,22 @@ class AutoreviewHardeningTests(unittest.TestCase):
                 role, "./src/token_count.py", role=role,
             ) as (repo, sends, *_):
                 source = repo / "src/token_count.py"
-                original = self.helper["capture_source_context"]
+                original = self.helper["source_context_path"]
+                original_fingerprint = self.helper["source_file_fingerprint"]
                 seen = []
+                changed = False
 
-                def capture(repo, path, commit):
-                    record = original(repo, path, commit)
+                def capture(repo, path):
                     seen.append(path)
-                    if len(seen) == 1:
+                    return original(repo, path)
+
+                def fingerprint(path, *args, **kwargs):
+                    nonlocal changed
+                    record = original_fingerprint(path, *args, **kwargs)
+                    # Wait for both raw aliases to be admitted, then mutate
+                    # between the first path's before and after fences.
+                    if path == source and len(seen) == 2 and not changed:
+                        changed = True
                         if change == "bytes":
                             source.write_bytes(source.read_bytes().replace(b"7", b"8"))
                         else:
@@ -1819,10 +1862,12 @@ class AutoreviewHardeningTests(unittest.TestCase):
                     return record
 
                 with mock.patch.dict(self.helper["main_impl"].__globals__, {
-                    "capture_source_context": capture,
+                    "source_context_path": capture,
+                    "source_file_fingerprint": fingerprint,
                 }), self.assertRaisesRegex(SystemExit, "source context changed while being captured"):
                     self.helper["main_impl"]()
                 self.assertEqual(seen, ["src/token_count.py", "./src/token_count.py"])
+                self.assertTrue(changed)
                 self.assertFalse(sends)
 
     def test_source_context_deduplication_preserves_distinct_paths_and_evidence_roles(self):
@@ -2021,11 +2066,28 @@ class AutoreviewHardeningTests(unittest.TestCase):
         )
         cases = [("--source-context", path) for path in paths]
         cases.append(("--source-context-file", "credentials/prod.py"))
-        for role, path in cases:
-            with self.subTest(role=role, path=path), self.committed_context_fixture(path=path, role=role) as (_repo, sends, *_):
-                with self.assertRaisesRegex(SystemExit, "sensitive --source-context"):
-                    self.helper["main_impl"]()
-                self.assertFalse(sends)
+        with self.preparation_fixture("--mode", "branch", "--base", "HEAD^") as (repo, sends, *_):
+            for path in paths:
+                file = repo / path
+                file.parent.mkdir(parents=True, exist_ok=True)
+                file.write_bytes(b"regular source\n")
+            # Put every exact spelling in the tree, even on case-insensitive hosts.
+            blob = git(repo, "hash-object", "-w", paths[0]).strip()
+            entries = "".join(f"100644 {blob}\t{path}\0" for path in paths).encode("utf-8")
+            fixture_git(repo, "-c", "core.ignorecase=false", "update-index", "-z", "--index-info",
+                        input=entries, check=True)
+            git(repo, "commit", "-qm", "source context")
+            git(repo, "add", "source.md")
+            git(repo, "commit", "-qm", "selected change")
+            tracked = set(git(repo, "ls-tree", "-r", "--name-only", "-z", "HEAD").split("\0"))
+            self.assertLessEqual(set(paths), tracked)
+
+            with self.fixed_review_source(repo):
+                for role, path in cases:
+                    with self.subTest(role=role, path=path), mock.patch.object(sys, "argv", [*sys.argv, role, path]):
+                        with self.assertRaisesRegex(SystemExit, "sensitive --source-context"):
+                            self.helper["main_impl"]()
+                        self.assertFalse(sends)
 
     def test_source_context_rejects_unsafe_or_absent_committed_inputs_before_engine(self):
         for kind, diagnostic in (
@@ -2033,8 +2095,8 @@ class AutoreviewHardeningTests(unittest.TestCase):
             ("staged only", "absent from the reviewed commit"),
             ("missing", "evidence changed or became unreadable"),
             ("tree", "regular checkout path"),
-            ("symlink mode", "unsafe mixed source mode"),
-            ("gitlink mode", "unsafe mixed source mode"),
+            ("symlink mode", "unsafe source context mode"),
+            ("gitlink mode", "unsafe source context mode"),
             ("binary", "binary file"), ("non-UTF8", "non-UTF-8 file"),
         ):
             def setup(repo, source):
@@ -2074,12 +2136,12 @@ class AutoreviewHardeningTests(unittest.TestCase):
             absent_commit = git(repo, "rev-parse", "HEAD^^").strip()
             with self.assertRaisesRegex(SystemExit, "absent from the reviewed commit"):
                 capture(repo, "src/token_count.py", absent_commit)
-            original = self.helper["read_git_source"]
+            original = self.helper["read_source_context_blobs"]
 
             def corrupt(*args):
-                return original(*args)._replace(content="wrong object bytes\n")
+                return {oid: b"wrong object bytes\n" for oid in original(*args)}
 
-            with mock.patch.dict(capture.__globals__, {"read_git_source": corrupt}):
+            with mock.patch.dict(capture.__globals__, {"read_source_context_blobs": corrupt}):
                 with self.assertRaisesRegex(SystemExit, "do not match the committed blob"):
                     self.helper["main_impl"]()
             self.assertFalse(sends)
@@ -2099,7 +2161,7 @@ class AutoreviewHardeningTests(unittest.TestCase):
                     source.write_bytes(original_bytes.replace(b"7", b"8"))
                     os.utime(source, ns=(info.st_atime_ns, info.st_mtime_ns))
 
-                name = {"capture": "read_git_source", "preparation": "prepare_review_prompts"}.get(timing, "run_engine")
+                name = {"capture": "read_source_context_blobs", "preparation": "prepare_review_prompts"}.get(timing, "run_engine")
                 original = self.helper["main_impl"].__globals__[name]
 
                 def mutation(*args):
@@ -3736,11 +3798,7 @@ class AutoreviewHardeningTests(unittest.TestCase):
                                      {"report.txt", "report.json", "status.json"})
 
     def test_completion_finalizes_status_once_and_preserves_provider_observations(self) -> None:
-        with tempfile.TemporaryDirectory() as tempdir:
-            root = Path(tempdir)
-            repo = init_repo(root)
-            git(repo, "commit", "-q", "--allow-empty", "-m", "base")
-            (repo / "source.txt").write_text("changed\n")
+        with self.local_status_fixture() as root:
             status_fn = self.helper["review_status"]
             for completions in (("complete",), ("incomplete",), ("incomplete", "complete"), ("complete", "incomplete")):
                 for has_finding in (False, True):
@@ -3779,7 +3837,6 @@ class AutoreviewHardeningTests(unittest.TestCase):
                                 finalized = mock.Mock(wraps=status_fn)
                                 text = io.StringIO()
                                 with mock.patch.dict(self.helper["main_impl"].__globals__, {
-                                    "repo_root": lambda: repo,
                                     "build_review_prompts": lambda *_: ["synthetic pack"] * len(completions),
                                     "run_engine": engine, "review_status": finalized,
                                 }), mock.patch.object(sys, "argv", argv), contextlib.redirect_stdout(text), \
@@ -3833,11 +3890,7 @@ class AutoreviewHardeningTests(unittest.TestCase):
             ("isolation", SystemExit("isolation refused"), None),
             ("spawn", OSError("cannot execute reviewer"), None),
         )
-        with tempfile.TemporaryDirectory() as tempdir:
-            root = Path(tempdir)
-            repo = init_repo(root)
-            git(repo, "commit", "-q", "--allow-empty", "-m", "base")
-            (repo / "source.txt").write_text("changed\n")
+        with self.local_status_fixture() as root:
             for count in (1, 2):
                 for label, failure, reason in cases:
                     with self.subTest(count=count, label=label):
@@ -3853,7 +3906,6 @@ class AutoreviewHardeningTests(unittest.TestCase):
                         engine = mock.Mock(side_effect=[clean] * (count - 1) + [failure])
                         stdout = io.StringIO()
                         with mock.patch.dict(self.helper["main_impl"].__globals__, {
-                            "repo_root": lambda: repo,
                             "build_review_prompts": lambda *_args: ["synthetic pack"] * count,
                             "run_engine": engine,
                         }), mock.patch.object(sys, "argv", argv), contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(io.StringIO()):
@@ -4082,7 +4134,13 @@ time.sleep(60)
                    if not key.startswith("AUTOREVIEW_") or key == "AUTOREVIEW_GIT"}
             env.update({"HOME": str(root), "USERPROFILE": str(root), "CODEX_HOME": str(root),
                         "AUTOREVIEW_FAKE_RECORD": str(root / "record.json")})
-            for primary, fallback in (("gpt-6.1-sol", "gpt-6-sol"), ("gpt-6-sol", "gpt-6-luna"), ("gpt-5.6-sol", "gpt-5.6-terra")):
+            for primary, fallback, explicit in (
+                ("gpt-6.2-sol", "gpt-6.1-sol", False),
+                ("gpt-6.2-sol", None, True),
+                ("gpt-6.1-sol", "gpt-6-sol", True),
+                ("gpt-6-sol", "gpt-6-luna", True),
+                ("gpt-5.6-sol", "gpt-5.6-terra", True),
+            ):
                 # Even a schema-valid output file cannot override the failing child exit.
                 failure = (
                     'model = args[args.index("--model") + 1]\n'
@@ -4095,34 +4153,37 @@ time.sleep(60)
                     'print("fake codex ok")', failure + 'print("fake codex ok")',
                 ))
                 for disabled in (True, False):
-                    with self.subTest(primary=primary, disabled=disabled):
-                        outputs = root / f"{primary}-{disabled}"
+                    with self.subTest(primary=primary, disabled=disabled, explicit=explicit):
+                        retry = not disabled and fallback is not None
+                        outputs = root / f"{primary}-{disabled}-{explicit}"
                         outputs.mkdir()
                         invocations = outputs / "invocations.jsonl"
                         sidecar, report = outputs / "status.json", outputs / "result.json"
                         env["AUTOREVIEW_FAKE_CODEX_INVOCATIONS"] = str(invocations)
                         argv = [sys.executable, str(SCRIPT), "--mode", "local", "--engine", "codex",
-                                "--model", primary, "--no-web-search", "--codex-bin", str(executable),
+                                "--no-web-search", "--codex-bin", str(executable),
                                 "--status-output", str(sidecar), "--json-output", str(report)]
+                        if explicit:
+                            argv.extend(("--model", primary))
                         if disabled:
                             argv.append("--codex-no-fallback")
                         planned = subprocess.run(argv + ["--dry-run"], cwd=repo, env=env, text=True, capture_output=True, timeout=30)
                         self.assertEqual(planned.returncode, 0, planned.stdout + planned.stderr)
                         policy = "codex_fallback: disabled (model and authentication route)"
                         self.assertEqual(policy in planned.stdout, disabled)
-                        self.assertEqual(f"fallback_model: {fallback}" in planned.stdout, not disabled)
+                        self.assertEqual(f"fallback_model: {fallback}" in planned.stdout, retry)
                         self.assertFalse(report.exists())
                         result = subprocess.run(argv, cwd=repo, env=env, text=True, capture_output=True, timeout=30)
-                        self.assertEqual(result.returncode, 1 if disabled else 0, result.stdout + result.stderr)
+                        self.assertEqual(result.returncode, 0 if retry else 1, result.stdout + result.stderr)
                         self.assertEqual(policy in result.stdout, disabled)
-                        self.assertEqual(f"fallback_model: {fallback}" in result.stdout, not disabled)
+                        self.assertEqual(f"fallback_model: {fallback}" in result.stdout, retry)
                         attempts = [json.loads(line)["argv"] for line in invocations.read_text().splitlines()]
                         models = [args[args.index("--model") + 1] for args in attempts if "exec" in args]
-                        self.assertEqual(models, [primary] if disabled else [primary, fallback])
+                        self.assertEqual(models, [primary, fallback] if retry else [primary])
                         outcome = json.loads(sidecar.read_text())
-                        self.assertEqual(outcome["status"], "reviewer_unavailable" if disabled else "scoped-clean")
-                        self.assertEqual(outcome["report_produced"], not disabled)
-                        if disabled:
+                        self.assertEqual(outcome["status"], "scoped-clean" if retry else "reviewer_unavailable")
+                        self.assertEqual(outcome["report_produced"], retry)
+                        if not retry:
                             self.assertEqual(outcome["reason"], "engine_failed")
                             self.assertEqual(outcome["reviewer_exit_code"], 17)
                             self.assertFalse(outcome["timed_out"])
@@ -5320,68 +5381,84 @@ time.sleep(60)
                  "specs/rfcs/0023-egress-proxy-credential-lifecycle/guide.md",
                  "specs/rfcs/0042-credential-lifecycle/contracts.md")
         url = "https://example.invalid/private-flow-repository.git"
-        for path, (old_mode, new_mode, allowed) in itertools.product(paths, (
+        transitions = (
             ("160000", "160000", False), ("120000", "120000", False),
             ("000000", "160000", False), ("000000", "120000", False),
             ("100644", "160000", False), ("160000", "100644", False),
             ("100644", "120000", False), ("120000", "100644", False),
             ("160000", "000000", False), ("120000", "000000", False),
             ("100644", "000000", True), ("100644", "100755", True),
-        )):
-            with self.subTest(path=path, old_mode=old_mode, new_mode=new_mode), tempfile.TemporaryDirectory() as tempdir:
-                repo = init_repo(Path(tempdir))
-                git(repo, "config", "core.filemode", "false")
-                if os.name == "nt":
-                    git(repo, "config", "core.symlinks", "false")
-                (repo / "base.txt").write_text("base\n")
-                git(repo, "add", "base.txt")
-                git(repo, "commit", "-qm", "first pin")
-                first = git(repo, "rev-parse", "HEAD").strip()
-                git(repo, "commit", "--allow-empty", "-qm", "second pin")
-                second = git(repo, "rev-parse", "HEAD").strip()
-                (repo / ".gitmodules").write_text(
-                    f'[submodule "flow"]\npath = {path}\nurl = {url}\n'
-                )
-                git(repo, "add", ".gitmodules")
+        )
+        with tempfile.TemporaryDirectory() as tempdir:
+            repo = init_repo(Path(tempdir))
+            git(repo, "config", "core.filemode", "false")
+            if os.name == "nt":
+                git(repo, "config", "core.symlinks", "false")
+            (repo / ".gitmodules").write_text("".join(
+                f'[submodule "flow-{i}"]\npath = {path}\nurl = {url}\n' for i, path in enumerate(paths)
+            ))
+            sibling = repo / "base.txt"
+            sibling.write_text("base\n")
+            git(repo, "add", ".gitmodules", "base.txt")
+            git(repo, "commit", "-qm", "first pin")
+            first = git(repo, "rev-parse", "HEAD").strip()
+            git(repo, "commit", "--allow-empty", "-qm", "second pin")
+            second = git(repo, "rev-parse", "HEAD").strip()
 
-                def select(mode, pin, text):
+            def blobs(label):
+                files = []
+                for i in range(len(paths)):
+                    file = repo.parent / f"{label}-{i}.txt"
+                    file.write_bytes(f"{label}-flow-marker-{i}\n".encode())
+                    files.append(str(file))
+                return git(repo, "hash-object", "-w", *files).splitlines()
+
+            original, updated = blobs("original"), blobs("updated")
+
+            def select(mode, pin, objects):
+                for path in paths:
                     target = repo / path
                     if target.is_symlink() or target.is_file():
                         target.unlink()
                     elif target.is_dir():
                         target.rmdir()
-                    if mode == "000000":
-                        git(repo, "update-index", "--force-remove", path)
-                        return
-                    payload = repo.parent / "payload"
-                    payload.write_text(text)
-                    oid = pin if mode == "160000" else git(repo, "hash-object", "-w", str(payload)).strip()
-                    git(repo, "update-index", "--add", "--cacheinfo", f"{mode},{oid},{path}")
+                if mode == "000000":
+                    git(repo, "update-index", "--force-remove", "--", *paths)
+                    return
+                entries = []
+                for path, oid in zip(paths, objects, strict=True):
                     if mode == "160000":
-                        target.mkdir(parents=True)
-                    else:
-                        git(repo, "checkout-index", "--force", "--", path)
+                        (repo / path).mkdir(parents=True, exist_ok=True)
+                        oid = pin
+                    entries.extend(("--cacheinfo", f"{mode},{oid},{path}"))
+                git(repo, "update-index", "--add", *entries)
+                if mode != "160000":
+                    git(repo, "checkout-index", "--force", "--", *paths)
 
-                select(old_mode, first, "original-flow-marker\n")
-                git(repo, "commit", "-qm", "baseline mapping")
-                base = git(repo, "rev-parse", "HEAD").strip()
-                select(new_mode, second, "updated-flow-marker\n")
-                (repo / "base.txt").write_text("base\npermitted-sibling-edit\n")
-                git(repo, "add", "base.txt")
-                local = self.helper["local_bundle"](repo)
-                git(repo, "commit", "-qm", "change flow object")
-                for bundle in (local, self.helper["branch_bundle"](repo, base),
-                               self.helper["commit_bundle"](repo, "HEAD")):
-                    # Filtering either section of a type change must retain its sibling.
-                    self.assertIn("base.txt", bundle.paths)
-                    self.assertIn("+permitted-sibling-edit", bundle.text)
-                    # An unchanged mapping must never be disclosed by a rejected gitlink.
-                    self.assertNotIn(url, bundle.text)
-                    self.assertEqual(path in bundle.paths, allowed)
-                    self.assertEqual("original-flow-marker" in bundle.text, allowed)
-                    if not allowed:
-                        self.assertNotIn("updated-flow-marker", bundle.text)
-                        self.assertNotIn(path, bundle.text)
+            for old_mode, new_mode, allowed in transitions:
+                with self.subTest(old_mode=old_mode, new_mode=new_mode):
+                    select(old_mode, first, original)
+                    sibling.write_text("base\n")
+                    git(repo, "add", "base.txt")
+                    git(repo, "commit", "--allow-empty", "-qm", "baseline mapping")
+                    select(new_mode, second, updated)
+                    sibling.write_text("base\npermitted-sibling-edit\n")
+                    git(repo, "add", "base.txt")
+                    local = self.helper["local_bundle"](repo)
+                    git(repo, "commit", "-qm", "change flow objects")
+                    for bundle in (local, self.helper["branch_bundle"](repo, "HEAD^"),
+                                   self.helper["commit_bundle"](repo, "HEAD")):
+                        self.assertIn("base.txt", bundle.paths)
+                        self.assertIn("+permitted-sibling-edit", bundle.text)
+                        self.assertNotIn(url, bundle.text)
+                        for i, path in enumerate(paths):
+                            with self.subTest(path=path):
+                                self.assertEqual(path in bundle.paths, allowed)
+                                self.assertEqual(f"original-flow-marker-{i}" in bundle.text, allowed)
+                                self.assertEqual(f"updated-flow-marker-{i}" in bundle.text,
+                                                 allowed and new_mode != "000000")
+                                if not allowed:
+                                    self.assertNotIn(path, bundle.text)
 
     def test_secret_named_workflows_are_reviewable_in_all_modes(self) -> None:
         with tempfile.TemporaryDirectory() as tempdir:
@@ -6802,20 +6879,41 @@ time.sleep(60)
             with self.assertRaisesRegex(SystemExit, "malformed proxy"):
                 self.helper["safe_engine_env"](repo, engine="codex")
 
-    def test_safe_temp_root_rejects_reviewed_repo_parent(self) -> None:
+    def test_safe_temp_root_keeps_workspace_scratch_out_of_review_staging(self) -> None:
         with tempfile.TemporaryDirectory() as tempdir:
-            repo = init_repo(Path(tempdir))
-            hostile_temp = repo / "tmp"
-            hostile_temp.mkdir()
-
-            with mock.patch.object(
-                tempfile,
-                "gettempdir",
-                return_value=str(hostile_temp),
-            ), self.assertRaisesRegex(
-                SystemExit,
-                "temporary directory must be outside",
-            ):
+            outer = Path(tempdir)
+            repo = init_repo(outer)
+            home = outer / "home"
+            home.mkdir()
+            scratch = repo / "tmp"
+            scratch.mkdir()
+            with mock.patch.object(tempfile, "gettempdir", return_value=str(scratch)), \
+                    mock.patch.object(Path, "home", return_value=home):
+                root = self.helper["safe_temp_root"](repo)
+                self.assertFalse(root.is_relative_to(repo))
+                if os.name == "posix":
+                    self.assertEqual(stat.S_IMODE(root.stat().st_mode), 0o700)
+            with mock.patch.object(tempfile, "gettempdir", return_value=str(scratch)), \
+                    mock.patch.object(Path, "home", return_value=repo), \
+                    self.assertRaisesRegex(SystemExit, "temporary directory must be outside"):
+                self.helper["safe_temp_root"](repo)
+            if os.name == "posix":
+                root.chmod(0o755)
+                with mock.patch.object(tempfile, "gettempdir", return_value=str(scratch)), \
+                        mock.patch.object(Path, "home", return_value=home), \
+                        self.assertRaisesRegex(SystemExit, "private and user-owned"):
+                    self.helper["safe_temp_root"](repo)
+                root.chmod(0o700)
+                with mock.patch.object(tempfile, "gettempdir", return_value=str(scratch)), \
+                        mock.patch.object(Path, "home", return_value=home), \
+                        mock.patch.object(os, "getuid", return_value=root.stat().st_uid + 1), \
+                        self.assertRaisesRegex(SystemExit, "private and user-owned"):
+                    self.helper["safe_temp_root"](repo)
+            root.rmdir()
+            root.symlink_to(scratch, target_is_directory=True)
+            with mock.patch.object(tempfile, "gettempdir", return_value=str(scratch)), \
+                    mock.patch.object(Path, "home", return_value=home), \
+                    self.assertRaisesRegex(SystemExit, "temporary directory must be outside"):
                 self.helper["safe_temp_root"](repo)
 
     @unittest.skipIf(os.name == "nt", "POSIX Testbox temp-root behavior")
@@ -7196,6 +7294,10 @@ else:
                 self.assertTrue(
                     os.path.samefile(source_auth, runtime_home / "auth.json")
                 )
+                # A hard link would make Codex refuse every later login for
+                # the source home if the runtime home outlived its run.
+                self.assertTrue((runtime_home / "auth.json").is_symlink())
+                self.assertEqual(source_auth.stat().st_nlink, 1)
                 self.assertFalse((runtime_home / "config.toml").exists())
                 self.assertIn(
                     'cli_auth_credentials_store="file"',
@@ -7213,6 +7315,44 @@ else:
                     json.loads(source_auth.read_text(encoding="utf-8"))["token"],
                     "test-auth-token",
                 )
+            finally:
+                os.environ.clear()
+                os.environ.update(old)
+
+    def test_codex_runtime_home_never_hard_links_auth_without_symlinks(
+        self,
+    ) -> None:
+        old = os.environ.copy()
+        with tempfile.TemporaryDirectory() as tempdir:
+            root = Path(tempdir)
+            repo = init_repo(root)
+            source_home = root / "host-home" / ".codex"
+            runtime_home = root / "runtime" / "codex-home"
+            source_home.mkdir(parents=True)
+            source_auth = source_home / "auth.json"
+            source_auth.write_text(
+                '{"token":"test-token-placeholder"}',
+                encoding="utf-8",
+            )
+            try:
+                os.environ["CODEX_HOME"] = str(source_home)
+                with (
+                    mock.patch.object(
+                        Path,
+                        "symlink_to",
+                        side_effect=OSError("blocked"),
+                    ),
+                    self.assertRaisesRegex(
+                        SystemExit,
+                        "unable to isolate Codex file authentication",
+                    ),
+                ):
+                    self.helper["prepare_codex_runtime_auth"](
+                        repo,
+                        runtime_home,
+                    )
+                self.assertFalse((runtime_home / "auth.json").exists())
+                self.assertEqual(source_auth.stat().st_nlink, 1)
             finally:
                 os.environ.clear()
                 os.environ.update(old)
@@ -7442,7 +7582,7 @@ else:
     def test_codex_isolation_overrides_round_trip_unicode_paths(self) -> None:
         with tempfile.TemporaryDirectory() as tempdir:
             root = Path(tempdir)
-            repo = root / "repo-🦞"
+            repo = root / "repo.with.dots-🦞"
             repo.mkdir()
             runtime = root / "runtime-🦞"
             tool_env = {"GIT_CONFIG_VALUE_0": "value-🦞\x7f"}
@@ -7450,7 +7590,16 @@ else:
                 "codex_tool_git_env": lambda: tool_env,
             }):
                 flags = self.helper["codex_config_isolation_flags"](repo, runtime)
-            parsed = tomllib.loads("\n".join(flags[1::2]))
+            # Codex splits override keys on dots, then parses each value as TOML.
+            # Parsing the entire flags list as one document hides broken path keys.
+            parsed = {}
+            for flag in flags[1::2]:
+                key, value = flag.split("=", 1)
+                table = parsed
+                *parents, leaf = key.split(".")
+                for parent in parents:
+                    table = table.setdefault(parent, {})
+                table[leaf] = tomllib.loads(f"value={value}")["value"]
             self.assertEqual(parsed["sqlite_home"], str((runtime / "state").resolve()))
             self.assertEqual(parsed["log_dir"], str((runtime / "log").resolve()))
             self.assertEqual(parsed["projects"], {str(repo.resolve()): {"trust_level": "untrusted"}})
@@ -8497,82 +8646,123 @@ os.execv(target, [str(target), *sys.argv[1:]])
                 root / "codex",
                 fake_codex_script(),
             )
-            env = {**os.environ, "CODEX_HOME": str(root)}
+            invocations = root / "codex-invocations.jsonl"
+            env = {**os.environ, "CODEX_HOME": str(root),
+                   "AUTOREVIEW_FAKE_CODEX_INVOCATIONS": str(invocations)}
 
-            result = subprocess.run(
-                [
-                    sys.executable,
-                    str(SCRIPT),
-                    "--mode",
-                    "local",
-                    "--engine",
-                    "codex",
-                    "--codex-bin",
-                    str(codex_bin),
-                    "--dry-run",
-                ],
-                cwd=repo,
-                env=env,
-                text=True,
-                capture_output=True,
-                check=False,
-            )
+            for inherited in ({"TMPDIR": str(root), "TMP": str(root / "tmp"),
+                               "TEMP": str(root / "temp")}, {}):
+                for key in ("TMPDIR", "TMP", "TEMP"):
+                    env.pop(key, None)
+                env.update(inherited)
+                result = subprocess.run(
+                    [
+                        sys.executable,
+                        str(SCRIPT),
+                        "--mode",
+                        "local",
+                        "--engine",
+                        "codex",
+                        "--codex-bin",
+                        str(codex_bin),
+                        "--dry-run",
+                    ],
+                    cwd=repo,
+                    env=env,
+                    text=True,
+                    capture_output=True,
+                    check=False,
+                )
 
-            self.assertEqual(result.returncode, 0, result.stderr)
-            self.assertIn("bundle: constructible", result.stdout)
-            self.assertIn("inputs: OK", result.stdout)
-            self.assertIn("prompt: OK", result.stdout)
-            self.assertIn("OK", result.stdout)
+                if not inherited and sys.platform == "darwin":
+                    self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                    self.assertIn("outside shared scratch", result.stdout)
+                    self.assertFalse(invocations.exists())
+                    continue
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn("bundle: constructible", result.stdout)
+                self.assertIn("inputs: OK", result.stdout)
+                self.assertIn("prompt: OK", result.stdout)
+                self.assertIn("OK", result.stdout)
+                probes = [json.loads(line) for line in invocations.read_text().splitlines()]
+                self.assertTrue(probes)
+                for probe in probes:
+                    for key in ("TMPDIR", "TMP", "TEMP"):
+                        self.assertEqual(probe["env"][key], inherited.get(key))
+                invocations.unlink()
 
     @unittest.skipIf(os.name == "nt", "the fake executable is POSIX-only")
-    def test_dry_run_flag_rejects_temporary_root_inside_repo(self) -> None:
+    def test_dry_run_flag_uses_external_staging_and_rejects_unsafe_fallback(self) -> None:
         with tempfile.TemporaryDirectory() as tempdir:
-            root = Path(tempdir)
+            root = Path(tempdir).resolve()
             repo = init_repo(root)
             source = repo / "source.txt"
             source.write_text("staged\n", encoding="utf-8")
             git(repo, "add", "source.txt")
-            codex_bin = write_executable(
-                root / "codex",
-                fake_codex_script(),
-            )
-            env = os.environ.copy()
+            codex_bin = write_executable(root / "codex", fake_codex_script())
+            home = root / "home"
+            home.mkdir()
+            invocations = root / "codex-invocations.jsonl"
             repo_temp = repo / "tmp"
             repo_temp.mkdir()
-            env.update(
-                {
-                    "TMPDIR": str(repo_temp),
-                    "TEMP": str(repo_temp),
-                    "TMP": str(repo_temp),
-                }
-            )
+            env = {
+                **os.environ,
+                "HOME": str(home), "USERPROFILE": str(home), "CODEX_HOME": str(home),
+                "AUTOREVIEW_FAKE_CODEX_INVOCATIONS": str(invocations),
+                "TMPDIR": str(repo_temp), "TEMP": str(repo_temp), "TMP": str(repo_temp),
+            }
 
-            result = subprocess.run(
-                [
-                    sys.executable,
-                    str(SCRIPT),
-                    "--mode",
-                    "local",
-                    "--engine",
-                    "codex",
-                    "--codex-bin",
-                    str(codex_bin),
-                    "--dry-run",
-                ],
-                cwd=repo,
-                env=env,
-                text=True,
-                capture_output=True,
-                check=False,
-            )
+            def dry_run():
+                return subprocess.run(
+                    [sys.executable, str(SCRIPT), "--mode", "local", "--engine", "codex",
+                     "--codex-bin", str(codex_bin), "--dry-run"],
+                    cwd=repo, env=env, text=True, capture_output=True, check=False,
+                )
 
-            self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+            result = dry_run()
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             self.assertIn("prompt: OK", result.stdout)
-            self.assertIn("must be outside the reviewed repository", result.stdout)
-            self.assertRegex(
-                result.stdout,
-                r"engine check: codex[^\n]* UNAVAILABLE",
-            )
+            self.assertRegex(result.stdout, r"engine check: codex[^\n]* OK\b")
+            fallback = home / ".autoreview-tmp"
+            probes = [json.loads(line) for line in invocations.read_text().splitlines()]
+            self.assertTrue(probes)
+            for probe in probes:
+                for key in ("TMPDIR", "TMP", "TEMP"):
+                    self.assertEqual(probe["env"][key], str(fallback))
+                for path in (Path(probe["cwd"]), Path(probe["env"]["HOME"])):
+                    self.assertTrue(path.is_relative_to(fallback))
+                    self.assertFalse(path.is_relative_to(repo))
+                    self.assertFalse(path.exists(), "probe staging must be cleaned up")
+            self.assertEqual(stat.S_IMODE(fallback.stat().st_mode), 0o700)
+            self.assertEqual(list(fallback.iterdir()), [])
+            self.assertEqual(list(repo_temp.iterdir()), [])
+            invocations.unlink()
+
+            for unsafe in ("permissions", "symlink", "repository"):
+                with self.subTest(unsafe=unsafe):
+                    if unsafe == "permissions":
+                        fallback.chmod(0o755)
+                    elif unsafe == "symlink":
+                        fallback.rmdir()
+                        target = root / "external-target"
+                        target.mkdir(mode=0o700)
+                        fallback.symlink_to(target, target_is_directory=True)
+                    else:
+                        env.update(HOME=str(repo), USERPROFILE=str(repo), CODEX_HOME=str(repo))
+                    result = dry_run()
+                    self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                    self.assertRegex(result.stdout, r"engine check: codex[^\n]* UNAVAILABLE")
+                    self.assertFalse(invocations.exists(), "unsafe staging must not launch Codex")
+                    if unsafe == "permissions":
+                        self.assertIn(str(fallback), result.stdout)
+                        self.assertIn("0700", result.stdout)
+                        self.assertIn("its owner", result.stdout)
+                        self.assertEqual(stat.S_IMODE(fallback.stat().st_mode), 0o755)
+                    elif unsafe == "symlink":
+                        self.assertTrue(fallback.is_symlink())
+                    else:
+                        self.assertFalse((repo / ".autoreview-tmp").exists())
+                    self.assertEqual(list(repo_temp.iterdir()), [])
 
     def test_dry_run_flag_exits_nonzero_when_codex_no_tools(self) -> None:
         # run_codex() unconditionally refuses --no-tools; --dry-run must

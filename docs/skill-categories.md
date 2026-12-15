@@ -14,6 +14,15 @@ The category system exists for five practical reasons:
 - public sharing: make the repo understandable without requiring private local
   context
 
+Behind that sits the reason the stack exists at all. Agents get better when
+useful workflow knowledge becomes durable:
+
+- repeated failures become rules, scripts, or skills
+- repeated checks become deterministic tools
+- long work gets checkpoints instead of noisy chat
+- skill catalogs stay reviewable instead of becoming a junk drawer
+- public installs stay narrow, attributed, and security-reviewed
+
 ## Core
 
 `skills/core/` contains the public-safe TheAngryPit workflow layer. These skills structure long execution, manage proof, keep communication disciplined, preserve install hygiene, and route models or capabilities through explicit presets.

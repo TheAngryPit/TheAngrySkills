@@ -5,6 +5,10 @@ description: Full Karpathy-inspired agentic coding guidance. Use when writing, r
 
 # Karpathy Agentic Guidelines - Full
 
+Use the full workflow when the work crosses ownership boundaries or a failure
+would be hard to undo. Identify the first irreversible step. Test a reversible
+slice up to that point and report the evidence needed to proceed.
+
 ## Overview
 
 This is a stricter, workflow-aware version of the common Karpathy coding guidance.

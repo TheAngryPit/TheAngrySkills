@@ -5,6 +5,15 @@ description: Create a compact fresh-task continuity packet that preserves goals,
 
 # Continuity Handoff
 
+Start with the decision the next person faces. Use the latest verified
+checkpoint to give them one safe first check and the result that would
+change their next move. If they cannot reach the source, include the
+smallest permitted evidence needed to make that decision.
+
+For example, after a publish command succeeds but the registry still lists
+the old version, check the public version and archive before retrying.
+A fresh session should be able to do that without the original chat.
+
 Continue work in a fresh task without duplicating the legacy transcript.
 
 The default path is fast, packet-only, and durable. Historical recall is
@@ -101,6 +110,11 @@ node scripts/recall-codex-history.mjs \
   --after 5 \
   --max-matches 3
 ```
+
+If `scope.truncated` is true, the returned windows cover only the first
+matches. Narrow the date or query before claiming the latest decision.
+`matching_messages` counts matching messages, including those outside the
+returned windows.
 
 Run the script from this skill directory while Codex remains open. It opens the
 SQLite header before opening it. WAL header mode requires both existing,

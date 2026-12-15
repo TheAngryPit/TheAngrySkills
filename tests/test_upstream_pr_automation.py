@@ -97,6 +97,28 @@ def test_matt_ignores_unrelated_commits_and_reports_support_and_new_skills(tmp_p
     assert report["candidate_content_promoted"] is False
 
 
+def test_writer_support_change_reaches_astra_review_only(tmp_path):
+    upstream = tmp_path / "matt"
+    subprocess.run(["git", "init", "-q", str(upstream)], check=True)
+    write(upstream / "LICENSE", "MIT")
+    root = matt_root(tmp_path, upstream)
+    revision = commit(upstream, "baseline")
+    for record in root.rglob("UPSTREAM.json"):
+        record.write_text(json.dumps({**json.loads(record.read_text()), "commit": revision}))
+    writer = root / "skills/engineering/writing-for-astra"
+    before = {p: p.read_bytes() for p in writer.iterdir()}
+    write(upstream / "skills/engineering/code-review/SKILL.md", "other change")
+    commit(upstream, "unrelated")
+    assert "writing-for-astra" not in lifecycle.codex_execution_request(detector.detect_matt(upstream, root))
+    write(upstream / "skills/productivity/writing-for-agents/SKILL-MECHANICS.md", "new mechanics")
+    commit(upstream, "writer support")
+    report = detector.detect_matt(upstream, root)
+    request = lifecycle.codex_execution_request(report)
+    assert "skills/engineering/writing-for-astra/PROVENANCE.md" in request
+    assert request in lifecycle.pr_body(report, detector.render_report(report), request)
+    assert before == {p: p.read_bytes() for p in writer.iterdir()}
+
+
 def test_matt_accepts_ancestral_per_package_pins_and_verifies_each_snapshot(tmp_path):
     upstream = tmp_path / "matt"
     upstream.mkdir()
@@ -454,9 +476,9 @@ def test_codex_request_marker_dedup_and_rendered_comment():
     assert candidate.startswith(report["codex_execution_marker"])
     assert candidate.rstrip().endswith("@codex address that feedback")
     assert "@codex update" not in candidate
-    candidate_comment = {"id": 43, "author": "vitorcepedalopes", "body": candidate}
+    candidate_comment = {"id": 43, "author": "example-maintainer", "body": candidate}
     assert lifecycle.execution_request_state([exact], report) == {"action": "candidate", "comment_id": None, "author": None}
-    assert lifecycle.execution_request_state([candidate_comment], report) == {"action": "reuse", "comment_id": 43, "author": "vitorcepedalopes"}
+    assert lifecycle.execution_request_state([candidate_comment], report) == {"action": "reuse", "comment_id": 43, "author": "example-maintainer"}
 
 
 def test_local_bridge_deduplicates_and_separates_receipt_from_delivery():
@@ -476,9 +498,9 @@ def test_local_bridge_deduplicates_and_separates_receipt_from_delivery():
         [{"id": 41, "author": "github-actions[bot]", "body": lifecycle.codex_request(parsed)}], parsed
     ) == {"action": "candidate", "comment_id": None, "author": None}
 
-    request = {"id": 42, "author": "vitorcepedalopes", "body": lifecycle.codex_request(parsed)}
+    request = {"id": 42, "author": "example-maintainer", "body": lifecycle.codex_request(parsed)}
     state = lifecycle.codex_request_state([request], parsed)
-    assert state == {"action": "reuse", "comment_id": 42, "author": "vitorcepedalopes"}
+    assert state == {"action": "reuse", "comment_id": 42, "author": "example-maintainer"}
     status = lifecycle.handoff_status(
         [request, {"id": 43, "author": "chatgpt-codex-connector[bot]", "body": "account required"}],
         parsed,
@@ -486,7 +508,7 @@ def test_local_bridge_deduplicates_and_separates_receipt_from_delivery():
         changed_files=["skills/example/SKILL.md"],
         checks=[{"name": "Validate", "status": "completed", "conclusion": "success", "url": "https://example.invalid/check"}],
     )
-    assert status["request"] == {"kind": "evidence", "visible": True, "comment_id": 42, "author": "vitorcepedalopes"}
+    assert status["request"] == {"kind": "evidence", "visible": True, "comment_id": 42, "author": "example-maintainer"}
     assert status["codex_receipt"] == {"observed": True, "comment_ids": [43]}
     assert status["delivery"]["status"] == "unproven"
     assert status["delivery"]["head_sha"] == "b" * 40
@@ -507,7 +529,7 @@ def test_local_bridge_posts_once_then_reuses_readback(monkeypatch, cycle_suffix)
         calls.append(command)
         endpoint = next((value for value in command if value.startswith("repos/owner/repo/")), "")
         if command[2:] == ["user"]:
-            payload = {"login": "vitorcepedalopes"}
+            payload = {"login": "example-maintainer"}
         elif "--method" in command and "POST" in command:
             assert endpoint == "repos/owner/repo/issues/17/comments"
             assert json.loads(kwargs["input"])["body"] == expected_request
@@ -515,13 +537,13 @@ def test_local_bridge_posts_once_then_reuses_readback(monkeypatch, cycle_suffix)
             payload = {
                 "id": 42,
                 "body": expected_request,
-                "user": {"login": "vitorcepedalopes"},
+                "user": {"login": "example-maintainer"},
             }
         elif endpoint == "repos/owner/repo/issues/17/comments?per_page=100":
             payload = [[{
                 "id": 42,
                 "body": expected_request,
-                "user": {"login": "vitorcepedalopes"},
+                "user": {"login": "example-maintainer"},
             }]] if posted else [[]]
         elif endpoint == "repos/owner/repo/issues/comments/42/reactions?per_page=100":
             payload = [[{
@@ -651,8 +673,10 @@ def test_scheduled_workflow_is_review_only_and_scoped_to_two_batches():
     assert selection < workflow.index("branch_exists=false") < first_switch
     first_pr_write = min(workflow.index("gh pr edit"), workflow.index("gh pr create"))
     assert first_push < first_pr_write
-    assert workflow.count("--method POST") == 1
-    assert "actions/workflows/codex-review-gate.yml/dispatches" in workflow
+    assert workflow.count("--method POST") == 2
+    ci_dispatch = workflow.index("actions/workflows/skill-stack-ci.yml/dispatches")
+    assert first_pr_write < ci_dispatch < workflow.index("actions/workflows/codex-review-gate.yml/dispatches")
+    assert 'inputs[target_sha]=$candidate_head' in workflow
     assert "issues/$number/comments" not in workflow
     assert "normalize-comments" not in workflow
     assert "render-codex-request-json" not in workflow
@@ -1682,7 +1706,7 @@ elif args[:2]==['pr','edit']:
     number=int(args[2]); pr=next(p for p in prs if p['number']==number); pr['body']=Path(args[args.index('--body-file')+1]).read_text(); path.write_text(json.dumps(prs))
 elif args[0]=='api' and '--method' in args:
     assert args[args.index('--method')+1]=='POST'
-    assert any('actions/workflows/codex-review-gate.yml/dispatches' in a for a in args)
+    assert any(a.endswith(('actions/workflows/codex-review-gate.yml/dispatches', 'actions/workflows/skill-stack-ci.yml/dispatches')) for a in args)
 else:
     raise SystemExit('unexpected fake gh command '+repr(args))
 ''')
@@ -1724,6 +1748,94 @@ else:
     assert result.returncode != 0
     assert 'closed proposal cycle cannot be reopened' in result.stderr
     assert git(remote, 'show-ref') == refs_before
+
+
+def test_report_refresh_never_lands_on_a_branch_awaiting_finalization(tmp_path):
+    remote = tmp_path / 'remote.git'
+    repo = tmp_path / 'checkout'
+    subprocess.run(['git', 'init', '--bare', str(remote)], check=True, capture_output=True)
+    subprocess.run(['git', 'init', '-b', 'main', str(repo)], check=True, capture_output=True)
+    write(repo / 'scripts/upstream-pr-lifecycle.py', (ROOT / 'scripts/upstream-pr-lifecycle.py').read_text())
+    write(repo / f"reports/upstream-updates/readiness/matt-adapted-{'1' * 40}.json", '{}\n')
+    commit(repo, 'accepted main with an earlier finalization')
+    git(repo, 'remote', 'add', 'origin', str(remote))
+    git(repo, 'push', 'origin', 'main')
+    cycle_source = 'c' * 40
+    branch = f'automation/upstream-cursor-pstack-{cycle_source}'
+    git(repo, 'switch', '-qc', branch)
+    write(repo / 'sources/cursor-plugins/manifest.json', '{"adapted": true}\n')
+    commit(repo, 'maintainer adaptation')
+    write(repo / f'reports/upstream-updates/readiness/cursor-pstack-{cycle_source}.json', '{"state": "adapted_ready"}\n')
+    readiness_head = commit(repo, 'Record cursor/pstack adaptation readiness')
+    git(repo, 'push', 'origin', f'HEAD:{branch}')
+    git(repo, 'switch', '-q', 'main')
+    git(repo, 'fetch', '-q', 'origin')
+
+    runner = tmp_path / 'runner'
+    reports = [
+        detector.blank_result('cursor', 'pstack', 'https://example.invalid/cursor', '0' * 40, 'd' * 40),
+        detector.blank_result('matt', 'adapted', 'https://example.invalid/matt', '0' * 40, '0' * 40),
+    ]
+    reports[0]['changed'] = True
+    for report in reports:
+        write(runner / 'upstream-reports' / f"{report['family']}-{report['batch']}.md", detector.render_report(report))
+    write(runner / 'upstream-detection.json', json.dumps({'schema_version': 1, 'changed': True, 'reports': reports}))
+    open_pr = {
+        'number': 177,
+        'body': lifecycle.family_batch_marker('cursor', 'pstack'),
+        'base': {'ref': 'main'},
+        'head': {'ref': branch, 'repo': {'full_name': 'owner/repo'}},
+    }
+    calls = tmp_path / 'gh-calls'
+    fake_gh = tmp_path / 'bin/gh'
+    write(fake_gh, f'#!{sys.executable}\n' + '''import json, os, sys
+args = sys.argv[1:]
+with open(os.environ['FIXTURE_GH_CALLS'], 'a') as log:
+    log.write(json.dumps(args) + '\\n')
+if args[0] == 'api' and '--method' not in args:
+    print(json.dumps([[json.loads(os.environ['FIXTURE_OPEN_PR'])]]))
+''')
+    fake_gh.chmod(0o755)
+    (fake_gh.parent / 'python').symlink_to(sys.executable)
+    workflow = (ROOT / '.github/workflows/review-matt-cursor-upstreams.yml').read_text()
+    step = workflow.split('- name: Create or update one review PR per family and batch', 1)[1]
+    script = textwrap.dedent(step.split('run: |\n', 1)[1])
+    env = {
+        **os.environ,
+        'PATH': str(fake_gh.parent) + os.pathsep + os.environ['PATH'],
+        'RUNNER_TEMP': str(runner),
+        'GITHUB_REPOSITORY': 'owner/repo',
+        'FIXTURE_GH_CALLS': str(calls),
+        'FIXTURE_OPEN_PR': json.dumps(open_pr),
+    }
+
+    result = subprocess.run(['bash', '-e', '-o', 'pipefail', '-c', script], cwd=repo, env=env, capture_output=True, text=True)
+
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert git(remote, 'rev-parse', branch) == readiness_head
+    assert 'already holds a finalization readiness record' in result.stdout
+    mutations = [json.loads(line) for line in calls.read_text().splitlines() if '--method' in line or '"pr"' in line]
+    assert mutations == []
+
+
+def test_readiness_state_ignores_records_inherited_from_main(tmp_path, monkeypatch):
+    repo = tmp_path / 'repo'
+    subprocess.run(['git', 'init', '-q', '-b', 'main', str(repo)], check=True)
+    write(repo / f"reports/upstream-updates/readiness/matt-adapted-{'1' * 40}.json", '{}\n')
+    base = commit(repo, 'main with a finished cycle')
+    git(repo, 'update-ref', 'refs/remotes/origin/main', base)
+    branch = 'automation/upstream-matt-adapted-' + '2' * 40
+    write(repo / 'reports/upstream-updates/matt-adapted.md', 'report\n')
+    git(repo, 'update-ref', f'refs/remotes/origin/{branch}', commit(repo, 'detector report'))
+    monkeypatch.chdir(repo)
+    assert lifecycle.proposal_readiness_state(branch)['state'] == 'open'
+    record = f"reports/upstream-updates/readiness/matt-adapted-{'2' * 40}.json"
+    write(repo / record, '{}\n')
+    git(repo, 'update-ref', f'refs/remotes/origin/{branch}', commit(repo, 'readiness'))
+    frozen = lifecycle.proposal_readiness_state(branch)
+    with pytest.raises(ValueError):
+        lifecycle.proposal_readiness_state('automation/elsewhere')
+    assert frozen == {'state': 'frozen', 'branch': branch, 'readiness_files': [record]}
 
 
 def test_oversized_detector_inventory_keeps_complete_handoff_within_github_body_limit():

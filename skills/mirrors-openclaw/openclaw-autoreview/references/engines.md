@@ -10,7 +10,9 @@ it is not `--engine copilot`, does not inherit Codex CLI flags/defaults, and
 produces no helper-validated machine status or helper isolation guarantees.
 
 - Defaults + engine-selection policy: [SKILL.md](../SKILL.md#engines).
-- Explicit `gpt-6.1-sol`: same access-only `gpt-6-sol` retry.
+- Built-in default: access-only `gpt-6.1-sol` retry.
+  Explicit `gpt-6.2-sol`: no model retry.
+  Explicit `gpt-6.1-sol`: access-only `gpt-6-sol` retry.
   Explicit `gpt-6-sol`: access-only `gpt-6-luna` retry.
 - Other explicit models, including Luna/Astra: no model fallback.
 - Explicit `gpt-5.6-sol`: access-only `gpt-5.6-terra` retry.
@@ -64,11 +66,22 @@ See [GPT-6.1 Sol](https://developers.openai.com/api/docs/models/gpt-6.1-sol),
 and [Codex reasoning modes](https://learn.chatgpt.com/docs/models#know-when-to-use-max-or-ultra).
 
 Default: ChatGPT subscription; preserve only user authentication settings.
+File authentication requires permission to create a symlink in the private
+runtime home (on Windows, enable Developer Mode or grant symlink permission).
+The link lets Codex atomically save sign-ins and refreshed credentials to the
+operator's original file. If creating it fails, review stops; hard links and
+credential copies cannot preserve that behavior. Keyring and `auto` stores keep
+their existing behavior. This does not remove hard links left by older interrupted
+reviews; remove only the stale review's runtime directory after verifying it is
+no longer in use.
 Live authentication failure → stop attempt fast; retry pass once on operator's
 validated configured named command-auth route, including context + catalogue.
+The subscription refusing a model for ChatGPT sign-in (`not supported when using
+Codex with a ChatGPT account`, as for GPT-6.2 Sol on Codex 0.164.0) takes the same
+one-time retry with the same model; the access retry still applies on that route.
 Definite credential failure → immediate stop; generic auth failure → stop after
 3 lines within 60s. Single 401: allow Codex's reload/refresh recovery.
-Explicit provider / non-auth failure / no valid configured route: no auth fallback.
+Explicit provider / other failures / no valid configured route: no route fallback.
 Profile settings remain ignored. Force configured route before subscription attempt:
 
 ```bash
@@ -78,8 +91,10 @@ Profile settings remain ignored. Force configured route before subscription atte
 - Selector must match `model_provider` in operator's external `CODEX_HOME/config.toml`.
   Accepts one bare or simply quoted identifier; overrides cannot supply provider
   definitions or other capabilities.
-- Projection requires Python 3.11 or `tomli`; default auth-only operation keeps
-  existing fallback parser.
+- Provider discovery and projection require Python 3.11+ or `tomli`. The legacy
+  reader supports subscription login settings. If authentication fails and
+  AutoReview cannot read the provider settings, it reports the missing parser.
+  On older Python versions, run `python -m pip install tomli` with AutoReview's interpreter.
 
 - Selected route must use an absolute `https` base URL with a host and no userinfo,
   query, or fragment (including empty `?`/`#`). OpenAI-compatible Responses gateways

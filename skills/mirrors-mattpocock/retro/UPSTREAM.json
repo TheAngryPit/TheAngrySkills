@@ -2,19 +2,19 @@
   "name": "retro",
   "repository": "https://github.com/mattpocock/skills.git",
   "source_path": "skills/engineering/retro",
-  "commit": "49dd158d1076134a641b33efb035946536778336",
+  "commit": "dc4eb4d7e5e8c7a6720fb10d7823984ad11b49bf",
   "adaptation_patch": "ADAPTATIONS.patch",
   "overlay": "patch",
   "upstream_sha256": {
-    "SKILL.md": "33fbc28568e3146f20fd908b12998bc0ab30aa4f4c87288199a40793efa94696",
+    "SKILL.md": "627dbb53d8d985bac9c0b13013e0f343ae975edd8ab0a213f6a18c649f2ff0e1",
     "agents/openai.yaml": "cb6fb9d7e6b4be5975f41f6def1dd00a1255bad5d9b02696b124c924a8b8745c",
     "LICENSE": "0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5"
   },
   "generated_sha256": {
-    "ADAPTATIONS.patch": "2ed7931801e61010bb83e27fcd56a48e226aa07f80462751566dee5b34da7a4c",
+    "ADAPTATIONS.patch": "c837acb3241f7b8cb7059004640138e16defc8cfc834ede0f9b0a65a27e87b83",
     "LICENSE": "0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5",
-    "PROVENANCE.md": "7faa71e63884a7e0dcef3581f90cf0e0578fee160099ac9e16e1c8c9c85c8f0c",
-    "SKILL.md": "2292ae2189012cd6ddc2e0365ef09a546d108b1ad640821c685fc2dc8a072f6b",
+    "PROVENANCE.md": "3ecbef5fc0d9e4d212b406a44b0e027441ecee8bae3245737bb096a733706cf2",
+    "SKILL.md": "36ed6db0e78de111eb35ff6a49b0770e7a70d577a7d2cfde02e314e63dba62c6",
     "agents/openai.yaml": "cb6fb9d7e6b4be5975f41f6def1dd00a1255bad5d9b02696b124c924a8b8745c"
   }
 }

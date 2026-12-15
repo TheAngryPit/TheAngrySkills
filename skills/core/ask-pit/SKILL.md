@@ -4,13 +4,13 @@ description: Ask which skill or flow fits your situation. A router over the skil
 disable-model-invocation: true
 ---
 
-# Ask Matt
+# AskPit
 
 You don't remember every skill, so ask.
 
 Before stating what a skill does or recommending a step be skipped, read that skill's SKILL.md: the summaries here are for orientation only.
 
-A **flow** is a path through the skills. Most paths run along one **main flow**, and two **on-ramps** merge onto it. Everything else is standalone, or a vocabulary layer that runs underneath.
+A **flow** is a path through the skills. Most paths run along one **main flow**, and three **on-ramps** merge onto it. Everything else is standalone, or a vocabulary layer that runs underneath.
 
 ## The main flow: idea → ship
 
@@ -23,7 +23,7 @@ The route most work travels. You have an idea and want it built.
    - **`/handoff`** back what you learned, and reference it from the original idea thread.
 3. **Branch: is this a multi-session build?**
    - **Yes** → **`/to-spec`** (turn the thread into a spec), then **`/to-tickets`** to split it into tracer-bullet tickets, each declaring its **blocking edges**. Then work the tickets one of two ways:
-     - **`/implement`** per ticket, **starting fresh between tickets when the previous context is no longer useful**. On a local tracker that's one file per ticket under `.scratch/<feature>/issues/`, worked blockers-first by hand; on a real tracker the edges become native blocking links, so any ticket whose blockers are done can be grabbed. Each ticket is self-contained, so the last one's context is disposable.
+     - **`/implement`** per ticket, **starting fresh between tickets when the previous context is no longer useful**. On a local tracker that's one file per ticket under `.scratch/<feature>/issues/`, worked blockers-first by hand; on a real tracker the edges become native blocking links, so any ticket whose blockers are done can be grabbed. Use the ticket and its linked spec as the starting context.
      - **`/implement-spec`** for the whole spec in one run. It reads the tickets as a **task graph**, runs implementer subagents across the ready **frontier** in parallel, and lands everything on one **integration branch**. Reach for it when you'd rather orchestrate the build than drive each ticket yourself.
    - **No** → **`/implement`** right here, in the same context window.
 
@@ -35,7 +35,7 @@ The route most work travels. You have an idea and want it built.
 
 ### Context hygiene
 
-Prefer keeping steps 1–3 together while their shared context remains useful, so grilling, spec and tickets build on the same decisions. If context needs compaction or a fresh session, preserve the decisions and source pointers. Each `/implement` can then work from its self-contained ticket, and `/implement-spec` can work from the task graph. Run `/retro` in the session it's looking back on, before you clear; after clearing, point it at that session's log instead.
+Prefer keeping steps 1–3 together while their shared context remains useful, so grilling, spec and tickets build on the same decisions. If context needs compaction or a fresh session, preserve the decisions and source pointers. Each `/implement` can then work from its ticket and linked spec, and `/implement-spec` can work from the task graph. Run `/retro` in the session it's looking back on, before you clear; after clearing, point it at that session's log instead.
 
 Use the current harness's context capacity and observed needs rather than a fixed model-independent token threshold. At an appropriate boundary, use native compaction or continuity controls when needed (see Phase boundaries).
 

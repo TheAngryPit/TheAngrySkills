@@ -19,14 +19,27 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
+IDENTITY = (
+    (r'^name: ask-matt$', 'name: ask-matt', 'name: ask-pit'),
+    (r'^# Ask Matt$', '# Ask Matt', '# AskPit'),
+)
+
+
 def adapt(data):
     text = data.decode('utf-8')
-    if not re.search(r'^name: ask-matt$', text, re.M):
-        raise ValueError('Ask Matt identity changed; review required')
+    for pattern, _, adapted in IDENTITY:
+        if not re.search(pattern, text, re.M):
+            raise ValueError('Ask Matt identity changed; review required')
+        text = re.sub(pattern, adapted, text, count=1, flags=re.M)
     if '/writing-for-agents' not in text:
         raise ValueError('Writing for Agents route missing; review required')
-    text = re.sub(r'^name: ask-matt$', 'name: ask-pit', text, count=1, flags=re.M)
-    text = text.replace('/writing-for-agents', '/writing-for-astra')
+    return text.replace('/writing-for-agents', '/writing-for-astra').encode('utf-8')
+
+
+def restore_upstream_skill(data):
+    text = data.decode('utf-8').replace('/writing-for-astra', '/writing-for-agents')
+    for _, upstream, adapted in IDENTITY:
+        text = re.sub('^' + re.escape(adapted) + '$', upstream, text, count=1, flags=re.M)
     return text.encode('utf-8')
 
 
@@ -67,7 +80,7 @@ Path: {SOURCE_PATH}
 Commit: {commit}
 
 Only behavioral adaptation: /writing-for-agents routes to /writing-for-astra.
-Packaging adaptations: skill name ask-pit and display name AskPit.
+Packaging adaptations: skill name ask-pit, heading AskPit and display name AskPit.
 All remaining workflow text and supporting files follow upstream unchanged.
 AskPit is explicit-only, as configured by upstream in agents/openai.yaml.
 Writing for Astra is maintained separately; it is never overwritten by this sync.
@@ -87,9 +100,10 @@ The name/display changes distinguish this adaptation from upstream Ask Matt.
 
 ## Update review
 
-The daily Review adapted skill upstreams workflow opens or updates a GitHub
-issue when this source package or its license changes. It never rewrites the
-skill or advances the accepted baseline. Run this generator only as part of
+The daily Review Matt and Cursor pstack upstreams workflow opens or updates a
+draft review pull request when this source package or its license changes; the
+Manual fallback for adapted Matt upstreams workflow raises a GitHub issue on
+demand. Neither rewrites the skill or advances the accepted baseline. Run this generator only as part of
 an approved upstream review; inspect its full diff before merging.
 See [Writing for Astra provenance](../../engineering/writing-for-astra/PROVENANCE.md)
 for the authoring adaptations and their rationale.
@@ -130,8 +144,7 @@ def validate(destination=DEST):
     for name, sha in record['upstream_sha256'].items():
         data = (destination / name).read_bytes()
         if name == 'SKILL.md':
-            text = data.decode().replace('/writing-for-astra', '/writing-for-agents')
-            data = re.sub(r'^name: ask-pit$', 'name: ask-matt', text, count=1, flags=re.M).encode()
+            data = restore_upstream_skill(data)
         elif name == 'agents/openai.yaml':
             data = data.replace(b'  display_name: "AskPit"', b'  display_name: "Ask Matt"')
         if digest(data) != sha:

@@ -26,7 +26,8 @@
         "./skills/engineering/video-frame-review",
         "./skills/engineering/theangry-ai-code-audit",
         "./skills/engineering/writing-ticks",
-        "./skills/engineering/writing-for-astra"
+        "./skills/engineering/writing-for-astra",
+        "./skills/engineering/zoom-out"
       ]
     },
     {
@@ -228,8 +229,10 @@
         "./skills/mirrors-emilkowalski/emil-choreograph",
         "./skills/mirrors-emilkowalski/emil-design-eng",
         "./skills/mirrors-emilkowalski/emil-find-animation-opportunities",
+        "./skills/mirrors-emilkowalski/emil-fix-layout-shift",
         "./skills/mirrors-emilkowalski/emil-gestures",
         "./skills/mirrors-emilkowalski/emil-improve-animations",
+        "./skills/mirrors-emilkowalski/emil-interrupt-ui",
         "./skills/mirrors-emilkowalski/emil-learn-taste",
         "./skills/mirrors-emilkowalski/emil-mobile-native",
         "./skills/mirrors-emilkowalski/emil-pick-ui-library",

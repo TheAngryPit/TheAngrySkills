@@ -38,7 +38,7 @@ class CodexInferenceRouteTests(unittest.TestCase):
         self.catalogue = self.home / "models.json"
         self.catalogue_bytes = json.dumps({
             "models": [{
-                "slug": "gpt-6.1-sol", "context_window": 120000,
+                "slug": "gpt-6.2-sol", "context_window": 120000,
                 "max_context_window": 120000, "auto_compact_token_limit": 90000,
                 "display_name": "Synthetic model", "supported_reasoning_levels": [],
                 "shell_type": "unified_exec", "visibility": "list",
@@ -277,16 +277,16 @@ class CodexInferenceRouteTests(unittest.TestCase):
             self.assertEqual(observed["catalogue"], original)
             self.assert_auth_command(observed, self.runtime_helper)
             launchers.append(observed["auth_command"])
-            if selected == "gpt-6.1-sol":
+            if selected == "gpt-6.2-sol":
                 # A retry keeps the prepared route even if operator files change.
                 self.catalogue.write_bytes(b"changed after primary send")
                 (self.home / "config.toml").write_text('model_provider = "another-route"')
                 return subprocess.CompletedProcess(
-                    command, 1, "", "The model gpt-6.1-sol does not exist or you do not have access to it.",
+                    command, 1, "", "The model gpt-6.2-sol does not exist or you do not have access to it.",
                 )
 
         self.run_review(during_run=respond)
-        self.assertEqual(events, ["gpt-6.1-sol", "gpt-6-sol"])
+        self.assertEqual(events, ["gpt-6.2-sol", "gpt-6.1-sol"])
         self.assertEqual(launchers[0], launchers[1])
 
     def test_primary_only_catalogue_does_not_block_successful_primary(self):
@@ -295,7 +295,7 @@ class CodexInferenceRouteTests(unittest.TestCase):
         attempts = []
         self.run_review(during_run=lambda observed: attempts.append(observed["command"]))
         self.assertEqual(len(attempts), 1)
-        self.assertEqual(attempts[0][attempts[0].index("--model") + 1], "gpt-6.1-sol")
+        self.assertEqual(attempts[0][attempts[0].index("--model") + 1], "gpt-6.2-sol")
         self.assertEqual(self.available(), (True, None))
 
     def test_default_keeps_legacy_auth_only_behavior_with_unrelated_routes(self):
@@ -753,6 +753,24 @@ class CodexInferenceRouteTests(unittest.TestCase):
         with self.assertRaises(SystemExit) as caught:
             self.run_review(during_run=respond)
         self.assertIn(marker, str(caught.exception))
+
+    def test_default_route_surfaces_stdout_json_error_when_stderr_has_warning(self):
+        self.args.codex_config = []
+        self.write_config()
+        stderr_warning = 'WARNING: proceeding, even though we could not create PATH aliases under "/tmp"\n'
+        stdout_jsonl = "\n".join([
+            json.dumps({"type": "thread.started", "thread_id": "t-1"}),
+            json.dumps({"type": "turn.failed", "error": {"message": "stream disconnected: upstream 502"}}),
+        ])
+
+        def fail_with_warning(observed):
+            return subprocess.CompletedProcess(observed["command"], 1, stdout_jsonl, stderr_warning)
+
+        with self.assertRaises(SystemExit) as caught:
+            self.run_review(during_run=fail_with_warning)
+        msg = str(caught.exception)
+        self.assertIn("WARNING: proceeding", msg)
+        self.assertIn("stream disconnected: upstream 502", msg)
 
 
 @unittest.skipIf(os.name == "nt", "hostname route requires POSIX ownership checks")

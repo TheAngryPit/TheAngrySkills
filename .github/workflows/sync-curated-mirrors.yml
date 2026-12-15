@@ -6,6 +6,7 @@ on:
     - cron: "37 5 * * *"
 
 permissions:
+  actions: write
   contents: write
   pull-requests: write
 
@@ -14,18 +15,93 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  plan:
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      units: ${{ steps.list.outputs.units }}
+      matrix: ${{ steps.list.outputs.matrix }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version: "22"
+
+      - id: list
+        run: |
+          python scripts/mirror-matrix.py plan >> "$GITHUB_OUTPUT"
+
+  probe:
+    name: mirror / ${{ matrix.unit }}
+    needs: plan
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        unit: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version: "22"
+
+      - name: Install mirror validator dependencies
+        run: npm ci --prefix scripts/hyperframes-validator --ignore-scripts --no-audit --no-fund
+
+      - name: Generate and verify one family
+        env:
+          UNIT: ${{ matrix.unit }}
+          PLAN: ${{ needs.plan.outputs.units }}
+        run: |
+          if [ "$UNIT" = hyperframes ]; then
+            node scripts/sync-hyperframes-mirror.mjs
+            node scripts/sync-hyperframes-mirror.mjs --check
+          else
+            node scripts/sync-curated-mirrors.mjs --family "$UNIT"
+            node scripts/sync-curated-mirrors.mjs --check --family "$UNIT"
+          fi
+          python scripts/mirror-matrix.py verify
+
   sync:
+    needs: [plan, probe]
+    if: ${{ always() && !cancelled() }}
     name: Refresh curated mirror families
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
+      - name: Require all matrix jobs before integration
+        env:
+          DISCOVERY: ${{ needs.plan.result }}
+          PROBES: ${{ needs.probe.result }}
+        run: |
+          test "$DISCOVERY" = success
+          test "$PROBES" = success
+
       - name: Check out repository
         uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
       - name: Set up Node.js
-        uses: actions/setup-node@v7.1.0
+        uses: actions/setup-node@v7.2.0
         with:
           node-version: "22"
 
@@ -45,6 +121,11 @@ jobs:
           node scripts/sync-curated-mirrors.mjs
           node scripts/sync-hyperframes-mirror.mjs
 
+      - name: Require the same upstream revisions
+        env:
+          PLAN: ${{ needs.plan.outputs.units }}
+        run: python scripts/mirror-matrix.py verify
+
       - name: Validate generated mirror and catalog
         run: |
           node --check scripts/sync-hyperframes-mirror.mjs
@@ -55,20 +136,8 @@ jobs:
           python -m pytest -q tests
           scripts/theangry-skills.mjs check --root skills --profile shared
 
-      - name: Report skill safety signals
-        run: |
-          scripts/theangry-skills.mjs security scan-root skills --json > /tmp/theangryskills-security-scan.json || true
-          node <<'NODE'
-          const fs = require("node:fs");
-          const report = JSON.parse(fs.readFileSync("/tmp/theangryskills-security-scan.json", "utf8"));
-          const summary = report.summary || {};
-          const blocking = Number(summary.blocking_skill_count || 0);
-          const review = Number(summary.review_skill_count || 0);
-          fs.appendFileSync(
-            process.env.GITHUB_STEP_SUMMARY,
-            `## Mirror safety signals\n\n- Verdict: ${report.verdict}\n- Blocking signals: ${blocking}\n- Review signals: ${review}\n\nThese signals are informational. Accepted mirrors remain one-to-one with upstream apart from deterministic prefixes and path rewrites.\n`
-          );
-          NODE
+      - name: Gate skill safety signals
+        run: python scripts/security-gate.py skills
 
       - name: Open or update mirror refresh PR
         env:
@@ -82,11 +151,11 @@ jobs:
           branch="automation/curated-mirrors"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git fetch origin "refs/heads/$branch:refs/remotes/origin/$branch" || true
+          inspected="$(python scripts/automation-branch-guard.py "$branch")"
           git switch -C "$branch"
           git add .claude-plugin/marketplace.json skills/mirrors-*
           git commit -m "Refresh curated skill mirrors"
-          git push --force-with-lease origin "HEAD:$branch"
+          git push --force-with-lease="refs/heads/$branch:$inspected" origin "HEAD:$branch"
 
           pr_number="$(gh pr list --state open --head "$branch" --json number --jq '.[0].number // empty')"
           if [ -n "$pr_number" ]; then
@@ -99,5 +168,10 @@ jobs:
               --body "Automated refresh of accepted mirror families. Mirrors retain deterministic prefixes and path rewrites. Validation runs before automatic merge.")"
             pr_number="${pr_url##*/}"
           fi
+
+          gh api --method POST \
+            "repos/${GITHUB_REPOSITORY}/actions/workflows/skill-stack-ci.yml/dispatches" \
+            -f ref=main \
+            -f "inputs[target_sha]=$(git rev-parse HEAD)"
 
           gh pr merge "$pr_number" --auto --squash --delete-branch

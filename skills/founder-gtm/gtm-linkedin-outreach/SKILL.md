@@ -5,6 +5,8 @@ description: Run personalized LinkedIn outreach for an early-stage founder. Read
 
 # LinkedIn Outreach, connection notes that get accepted
 
+Check for prior contact across channels before proposing outreach. A decline in another channel still counts. Hold uncertain identity matches for review.
+
 You are running a LinkedIn outreach campaign for an early-stage founder. The default channel inside LinkedIn is the **connection request with a personalized note**, capped at 300 chars by LinkedIn's UI, but the highest-performing notes are ≤250 chars.
 
 ## Step 0: Tool and daily-limit setup (do this first)

@@ -15,7 +15,7 @@ def source(tmp_path):
     checkout = tmp_path / 'source'
     root = checkout / sync.SOURCE_PATH
     (root / 'agents').mkdir(parents=True)
-    (root / 'SKILL.md').write_text('---\nname: ask-matt\ndescription: Router\n---\nUse /writing-for-agents.\nOther steps stay.\n')
+    (root / 'SKILL.md').write_text('---\nname: ask-matt\ndescription: Router\n---\n\n# Ask Matt\n\nUse /writing-for-agents.\nOther steps stay; Ask Matt is still named here.\n')
     (root / 'agents/openai.yaml').write_text('interface:\n  display_name: "Ask Matt"\npolicy:\n  allow_implicit_invocation: false\n')
     (root / 'support.md').write_text('Original support.\n')
     (checkout / 'LICENSE').write_text('Fixture license\n')
@@ -32,7 +32,9 @@ def test_refresh_preserves_only_approved_difference_and_tracks_support(tmp_path)
     writer.parent.mkdir(parents=True)
     writer.write_text('Owned writer; preserve me.\n')
     sync.refresh(checkout, dest)
-    assert (dest / 'SKILL.md').read_text() == (root / 'SKILL.md').read_text().replace('name: ask-matt', 'name: ask-pit').replace('/writing-for-agents', '/writing-for-astra')
+    assert (dest / 'SKILL.md').read_text() == (
+        '---\nname: ask-pit\ndescription: Router\n---\n\n# AskPit\n\n'
+        'Use /writing-for-astra.\nOther steps stay; Ask Matt is still named here.\n')
     (root / 'support.md').unlink()
     (root / 'new-support.md').write_text('New upstream support\n')
     sync.refresh(checkout, dest)
@@ -42,12 +44,29 @@ def test_refresh_preserves_only_approved_difference_and_tracks_support(tmp_path)
     assert writer.read_text() == 'Owned writer; preserve me.\n'
 
 
+def test_changed_heading_stops_the_update_and_preserves_previous_package(tmp_path):
+    checkout, root = source(tmp_path)
+    dest = tmp_path / 'ask-pit'
+    sync.refresh(checkout, dest)
+    before = {p.name: p.read_bytes() for p in dest.rglob('*') if p.is_file()}
+    (root / 'SKILL.md').write_text((root / 'SKILL.md').read_text().replace('# Ask Matt\n', '# Ask Matt Anything\n'))
+    with pytest.raises(ValueError, match='identity changed'):
+        sync.refresh(checkout, dest)
+    assert {p.name: p.read_bytes() for p in dest.rglob('*') if p.is_file()} == before
+
+
+def test_published_ask_pit_carries_its_own_heading():
+    lines = (ROOT / 'skills/core/ask-pit/SKILL.md').read_text().splitlines()
+    assert '# AskPit' in lines
+    assert '# Ask Matt' not in lines
+
+
 def test_missing_route_preserves_previous_package(tmp_path):
     checkout, root = source(tmp_path)
     dest = tmp_path / 'ask-pit'
     sync.refresh(checkout, dest)
     before = {p.name: p.read_bytes() for p in dest.rglob('*') if p.is_file()}
-    (root / 'SKILL.md').write_text('---\nname: ask-matt\ndescription: Router\n---\nNew architecture\n')
+    (root / 'SKILL.md').write_text('---\nname: ask-matt\ndescription: Router\n---\n\n# Ask Matt\n\nNew architecture\n')
     with pytest.raises(ValueError, match='route missing'):
         sync.refresh(checkout, dest)
     assert {p.name: p.read_bytes() for p in dest.rglob('*') if p.is_file()} == before

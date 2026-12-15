@@ -120,6 +120,13 @@ function normalizeMetadata(text) {
 
 function rewriteText(text, ownerSourceName, relativePath, names) {
   let result = text;
+  if (ownerSourceName === "hyperframes" && relativePath === path.join("scripts", "lib", "windows-exe-search.test.mjs")) {
+    result = result.replace(/^  "([^"]+)\/scripts\/lib",\r?\n/gm, (_, sibling) => {
+      if (sibling === "community/agent-wrapped") return "";
+      if (!names.includes(sibling)) throw new Error(`Unknown guard source: ${sibling}`);
+      return `  "${publishedName(sibling)}/scripts/lib",\n`;
+    });
+  }
   if (relativePath === "SKILL.md") {
     result = result.replace(
       /^(---\r?\n[\s\S]*?^name:\s*)([^\r\n]+)(\r?\n)/m,

@@ -12,6 +12,4 @@ Call the Skill tool with "tdd" where possible, at pre-agreed seams.
 
 Run typechecking regularly, single test files regularly, and the full test suite once at the end.
 
-Once done, commit your work to the current branch.
-
-Then call the Skill tool with "code-review" to review the work. Commit any fixes on top.
+Review the changes for this task with the code-review skill, including all relevant commits made during this session. Exclude unrelated changes. Commit the work and any fixes only when authorized.

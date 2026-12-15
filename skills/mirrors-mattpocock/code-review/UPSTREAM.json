@@ -2,19 +2,19 @@
   "name": "code-review",
   "repository": "https://github.com/mattpocock/skills.git",
   "source_path": "skills/engineering/code-review",
-  "commit": "8497ce434abe59d36dc159ef47d46b4f84912c4f",
+  "commit": "295a2de07ad67c3a37665d2784377a030dcffac4",
   "adaptation_patch": "ADAPTATIONS.patch",
   "overlay": "patch",
   "upstream_sha256": {
-    "SKILL.md": "034f9ad06a221478f76139f907727782a4f30514142838136761c7b5446bb06d",
+    "SKILL.md": "a3f74e069e9f8fc81fd11471dd16f4002f81bd7abb84c4879a4461b5f17bba81",
     "agents/openai.yaml": "8229ca854e11dc8e6aef2131ee03f31fb1561cf905fab9ccc325180cf3331352",
     "LICENSE": "0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5"
   },
   "generated_sha256": {
-    "ADAPTATIONS.patch": "5e79417ecd121e61db49e6ad1e299656dcdfb1b824a524224693407e9231a083",
+    "ADAPTATIONS.patch": "6414d035a11aca138efb9b3c294882e2e80e02522c4dd04571fa4aa0be49ef06",
     "LICENSE": "0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5",
-    "PROVENANCE.md": "8999b3f9dcde939792d85339780cf737485b667b9563f52060f6e2094405c223",
-    "SKILL.md": "9f5da731d33add0ee110511817a43429cbd72a7add36c9a75a7e4b41846ebdec",
+    "PROVENANCE.md": "4362043e9ca14e4ac0bbb365906d757962a78a5b8a3087be10a703713811dd1d",
+    "SKILL.md": "c2bd5b7e568c4617f6e6f1f597ca76257948a3dba044f1af59ec69967f5dd535",
     "agents/openai.yaml": "8229ca854e11dc8e6aef2131ee03f31fb1561cf905fab9ccc325180cf3331352"
   }
 }

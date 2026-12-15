@@ -395,6 +395,12 @@ def manifest_repository() -> str:
     return load(LEDGER)["upstream_repository"]
 
 
+def compare_trees(expected: Path, actual: Path) -> list[str]:
+    a = {p.relative_to(expected).as_posix(): sha(p) for p in files(expected)}
+    b = {p.relative_to(actual).as_posix(): sha(p) for p in files(actual)} if actual.exists() else {}
+    return [k for k in sorted(a.keys() | b.keys()) if a.get(k) != b.get(k)]
+
+
 def build(check: bool, output: Path | None = None) -> None:
     if DEST.exists() or any(item.get("name") == MARKETPLACE_FAMILY for item in load(MARKETPLACE)["plugins"]):
         raise ValueError("retired Cursor distribution still present")

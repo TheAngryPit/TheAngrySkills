@@ -17,8 +17,13 @@ def test_manifest_contains_the_approved_surface_only():
     names={item['name'] for item in ITEMS}
     assert len(ITEMS)==33
     assert len(names-{ 'ask-pit' })==32
-    assert sum(item['overlay']=='patch' for item in ITEMS if item['name']!='ask-pit')==21
-    assert sum(item['overlay']=='empty' for item in ITEMS)==11
+    for item in ITEMS:
+        package = ROOT / item['destination']
+        record = json.loads((package / 'UPSTREAM.json').read_text())
+        assert record['overlay'] == item['overlay'], item['name']
+        if item['overlay'] == 'empty':
+            for name, digest in record['upstream_sha256'].items():
+                assert record['generated_sha256'][name] == digest, (item['name'], name)
     assert not names & {'ask-matt','writing-for-agents','claude-handoff','git-guardrails-claude-code',
                         'migrate-to-shoehorn','setup-pre-commit','setup-ts-deep-modules'}
     assert all(item['destination'].startswith('skills/mirrors-mattpocock/')
@@ -145,7 +150,8 @@ def test_astra_original_integration_is_distinct_from_current_review():
     record = json.loads((package / 'UPSTREAM.json').read_text())
     assert 'Original integration revision: 3cca18b368ae95cdbdebbff572ccafa662551015' in provenance
     assert '49dd158d1076134a641b33efb035946536778336' in provenance
-    assert record['commit'] == '49dd158d1076134a641b33efb035946536778336'
+    assert record['commit'] != '49dd158d1076134a641b33efb035946536778336'
+    assert f"/tree/{record['commit']}/{record['source_path']}" in provenance
 
 
 def wizard_library(tmp_path):

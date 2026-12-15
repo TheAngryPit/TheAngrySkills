@@ -6,6 +6,10 @@ disable-model-invocation: true
 
 # Aegis Communication Discipline
 
+Use the last update as a baseline. If the next check changes no decision,
+risk or expected result, keep it in the work record unless an update is due.
+When a blocker clears, close the loop with the evidence that changed.
+
 Keep project updates concise, useful, and operationally honest when this
 communication mode is selected. It is optional, not a requirement for every
 task or response.

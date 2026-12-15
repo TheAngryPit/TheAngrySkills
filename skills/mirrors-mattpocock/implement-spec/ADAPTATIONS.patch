@@ -1,6 +1,6 @@
 --- a/implement-spec/SKILL.md
 +++ b/implement-spec/SKILL.md
-@@ -8,7 +8,7 @@
+@@ -8,11 +8,11 @@
  
  The issue tracker should have been provided to you. If not, tell the user to run `/setup-matt-pocock-skills`.
  
@@ -9,7 +9,12 @@
  
  The tickets are not a list of steps. They are a **task graph** with blocking relationships between them. This means there is always a **frontier** of tickets which are ready to be grabbed.
  
-@@ -26,16 +26,16 @@
+-Delegate all hands-on work, including debugging, to subagents, each started with a fresh context window.
++Give independent implementers a fresh context with the ticket and its spec. Use the host’s authorized delegation route.
+ 
+ Communication to and from subagents should be sparse. Communicate primarily through **context pointers**: to the spec, tickets, research notes, and previous commits. Don't duplicate information already available via pointers.
+ 
+@@ -26,17 +26,17 @@
  
  3. Create the integration branch. If the issue tracker closes work through PRs, or the user asks for one, open a draft PR after the first merge in step 5 (a branch with no commits ahead of main can't open one), marked as closing the spec and tickets.
  
@@ -28,5 +33,8 @@
 -7. Once all tickets are complete, call the Skill tool with `code-review` on the integration branch. Fix all issues raised by the code review in a single fresh **implementer subagent**.
 +7. Once all tickets are complete, call the Skill tool with `code-review` on the integration branch. Fix all issues raised by the code review in a single fresh **implementer subagent**. If the native harness cannot support that role, the coordinator fixes them through the authorized implementation path.
  
- 8. If a draft PR exists, mark it ready for review. Otherwise, resolve each ticket the way the issue tracker closes work, and report the integration branch.
+-8. If a draft PR exists, rewrite its body (keeping the closing references), comment the code review's reports on it and mark it ready for review. Otherwise, resolve each ticket the way the issue tracker closes work, and report the integration branch.
++8. For a draft PR, prepare the updated description, preserving closing references. Only post review results or mark it ready when authorized. Otherwise report the integration branch and the tracker’s remaining steps.
  
+-9. Clean up all **implementer subagent** worktrees.
++9. Release only this run’s worktrees after verifying integration and checking for unpublished work.

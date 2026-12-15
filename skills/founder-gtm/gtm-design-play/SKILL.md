@@ -5,6 +5,8 @@ description: Codify a working outbound motion into a reusable play. Distilled fr
 
 # Design Play, turn a working motion into a repeatable play
 
+Before scaling a play, name a signal that would disqualify an otherwise ideal prospect. Run it against a known poor fit and an eligible example.
+
 A "play" is the smallest unit of repeatable outbound: one signal, one persona, one channel, one cadence, one offer ladder. Naming and structuring it the same way every time is what turns ad-hoc outreach into a system.
 
 This skill borrows the framework Cursor's internal growth team uses (`generate-outbound-play-ideas`), stripped of the proprietary signals and metrics. The framework is sound. The signals are yours to define.

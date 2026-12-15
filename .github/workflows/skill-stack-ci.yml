@@ -83,6 +83,8 @@ jobs:
           node scripts/sync-hyperframes-mirror.mjs --check
           python scripts/sync-matt-adaptations.py --check
 
+      - name: Verify Pstack packages against pinned upstream and local skills
+        run: python scripts/check_pstack.py --pinned
       - name: Run tests
         run: python -m pytest -q tests skills/engineering/video-frame-review/tests/test_sampling.py
 

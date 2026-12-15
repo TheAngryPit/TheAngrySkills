@@ -1,0 +1,25 @@
+{
+  "name": "pstack",
+  "version": "0.1.0",
+  "description": "Poteto mode, full principles and engineering playbooks for Codex.",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Pstack",
+    "developerName": "TheAngryPit",
+    "category": "Productivity",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "shortDescription": "Poteto mode, full principles and engineering playbooks for Codex.",
+    "websiteURL": "https://github.com/TheAngryPit/TheAngrySkills",
+    "longDescription": "Pick a playbook for a bug, feature or review. Read the original principles and verify the result in Codex.",
+    "defaultPrompt": [
+      "Which playbook fits a flaky test? Explain without editing files."
+    ]
+  },
+  "author": {
+    "name": "TheAngryPit",
+    "url": "https://github.com/TheAngryPit"
+  }
+}

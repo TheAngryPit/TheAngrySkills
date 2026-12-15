@@ -8,7 +8,7 @@ Follow the [Pstack installation and migration guide](../PSTACK.md). The Codex ma
 
 ## How discovery works
 
-The Skills CLI (`npx skills`) groups this repo's skills by the plugin entries in [`.claude-plugin/marketplace.json`](../.claude-plugin/marketplace.json). That file lists every `SKILL.md` under `skills/`, mirrors included, and [`tests/test_claude_plugin_marketplace.py`](../tests/test_claude_plugin_marketplace.py) fails if the two drift apart. So a plain `--list` shows all 190 skills, and `--all` would install all of them.
+The Skills CLI (`npx skills`) groups this repo's skills by the plugin entries in [`.claude-plugin/marketplace.json`](../.claude-plugin/marketplace.json). That file lists every `SKILL.md` under `skills/`, mirrors included, and [`tests/test_claude_plugin_marketplace.py`](../tests/test_claude_plugin_marketplace.py) fails if the two drift apart. So a plain `--list` shows all 186 skills, and `--all` would install all of them.
 
 You do not need `--full-depth`. It finds six more skills under [`sources/cursor-plugins/adapted-held/`](../sources/cursor-plugins/adapted-held/), which are held Cursor adaptations that are not admitted for install (see [`sources/cursor-plugins/README.md`](../sources/cursor-plugins/README.md)).
 

@@ -10,14 +10,6 @@
       "prefix": "effective-"
     },
     {
-      "id": "looper",
-      "repository": "https://github.com/nexu-io/looper.git",
-      "branch": "main",
-      "source_root": "skills",
-      "destination_root": "skills/mirrors-looper",
-      "prefix": "looper-"
-    },
-    {
       "id": "marketing",
       "repository": "https://github.com/coreyhaines31/marketingskills.git",
       "branch": "main",
@@ -107,14 +99,6 @@
       "destination_root": "skills/mirrors-emilkowalski",
       "prefix": "emil-",
       "rewrite_named_references": true
-    },
-    {
-      "id": "taste",
-      "repository": "https://github.com/Leonxlnx/taste-skill.git",
-      "branch": "main",
-      "source_root": "skills",
-      "destination_root": "skills/mirrors-taste",
-      "prefix": "taste-"
     },
     {
       "id": "vercel-agent-skills",

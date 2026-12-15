@@ -1,3 +1,13 @@
+# Pstack source adapters
+
+Use [Pstack for Codex](../../PSTACK.md) for installation and updates. This directory holds source material, overlays and verification hashes. The historical publish flag selects intermediate adapter inputs. It does not publish skills to the marketplace.
+
+Run `python3 scripts/sync-cursor-plugin-skills.py --check` from the repository root to verify the adapter inputs. After reviewing source changes, run the same command without `--check` to refresh their hashes. Rebuild the plugins and run `python3 scripts/check_pstack.py --pinned`. A stale plugin fails CI.
+
+## Historical records
+
+The inventories and installation paths below describe earlier versions.
+
 ## Reconciliation — 17 November 2026
 
 The reviewed snapshot has 114 native adaptations: 108 published and six held. `cursor-ketchup-video` is admitted as explicit-only. `cursor-statechart` remains fully preserved under `adapted-held/` until its new quarantine signals and Java/TLC bootstrap behavior clear admission; it is not installed or published. The five existing operator exclusions remain unchanged. Later `main` Marketing/Hyperframes updates and the GPT-6.2/Fable routing edition are preserved. The older inventories below are historical evidence.

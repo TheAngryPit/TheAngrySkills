@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the reviewed Cursor skill mirror from a pinned, local source snapshot.
+"""Generate temporary Pstack adapter inputs from a pinned, local source snapshot.
 
 The committed source and per-skill overlays are the authority. Refresh compares a
 new upstream checkout without accepting additions or changing published skills.
@@ -395,53 +395,18 @@ def manifest_repository() -> str:
     return load(LEDGER)["upstream_repository"]
 
 
-def compare_trees(expected: Path, actual: Path) -> list[str]:
-    a = {p.relative_to(expected).as_posix(): sha(p) for p in files(expected)}
-    b = {p.relative_to(actual).as_posix(): sha(p) for p in files(actual)} if actual.exists() else {}
-    return [k for k in sorted(a.keys() | b.keys()) if a.get(k) != b.get(k)]
-
-
-def render_marketplace(active: list[dict]) -> str:
-    marketplace = load(MARKETPLACE)
-    plugins = marketplace.get("plugins")
-    if not isinstance(plugins, list):
-        raise ValueError("invalid marketplace plugins list")
-    matches = [index for index, plugin in enumerate(plugins)
-               if plugin.get("name") == MARKETPLACE_FAMILY]
-    if len(matches) > 1:
-        raise ValueError("duplicate Cursor marketplace family")
-    cursor_family = {
-        "name": MARKETPLACE_FAMILY,
-        "skills": [f"./skills/{MARKETPLACE_FAMILY}/{entry['published_name']}"
-                   for entry in sorted(active, key=lambda item: item["published_name"])],
-    }
-    if matches:
-        plugins[matches[0]] = cursor_family
-    else:
-        plugins.append(cursor_family)
-    return json.dumps(marketplace, indent=2, ensure_ascii=False) + "\n"
-
-
-def build(check: bool) -> None:
+def build(check: bool, output: Path | None = None) -> None:
+    if DEST.exists() or any(item.get("name") == MARKETPLACE_FAMILY for item in load(MARKETPLACE)["plugins"]):
+        raise ValueError("retired Cursor distribution still present")
     manifest = load(LEDGER)
     verify_snapshot(manifest)
     entries = validate_manifest(manifest)
     active = [e for e in entries if e["publish"] and not e.get("excluded_from_mirror")]
-    marketplace_text = render_marketplace(active)
     source_to_entry = {(SOURCE / e["path"]).resolve(): e for e in entries}
-    previous = load(STATE) if STATE.exists() else None
-    if not check and previous:
-        recorded = previous.get("generated_files", {})
-        actual = {p.relative_to(DEST).as_posix(): sha(p) for p in files(DEST)} if DEST.exists() else {}
-        if actual != recorded:
-            raise ValueError("published tree has local modifications; preserve and review them before rebuild")
-    DEST.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix=".cursor-mirror-build-", dir=DEST.parent) as tmp:
-        staged = Path(tmp) / "mirrors-cursor"
-        staged.mkdir()
+    with tempfile.TemporaryDirectory() as tmp:
+        staged = Path(tmp)
         for entry in active:
             render_skill(entry, staged, manifest["upstream_commit"], source_to_entry)
-        changed = compare_trees(staged, DEST)
         generated = {p.relative_to(staged).as_posix(): sha(p) for p in files(staged)}
         source_commit_overrides = {
             entry["published_name"]: entry["source_commit"]
@@ -460,43 +425,15 @@ def build(check: bool) -> None:
             "generated_files": generated,
         }
         if check:
-            state_drift = not STATE.exists() or load(STATE) != state
-            marketplace_drift = MARKETPLACE.read_text() != marketplace_text
-            if changed or state_drift or marketplace_drift:
-                raise ValueError(
-                    f"generated mirror differs: {len(changed)} files, "
-                    f"state={state_drift}, marketplace={marketplace_drift}"
-                )
-            print(f"mirror check passed: {len(entries)} physical, {len(active)} published, {len(generated)} output files")
-            return
-        backup = Path(tmp) / "prior-mirrors-cursor"
-        state_file = Path(tmp) / "state.json"
-        state_file.write_text(dump(state))
-        marketplace_file = Path(tmp) / "marketplace.json"
-        marketplace_file.write_text(marketplace_text)
-        previous_state = STATE.read_bytes() if STATE.exists() else None
-        previous_marketplace = MARKETPLACE.read_bytes()
-        STATE.parent.mkdir(parents=True, exist_ok=True)
-        moved_prior = False
-        try:
-            if DEST.exists():
-                DEST.rename(backup)
-                moved_prior = True
-            staged.rename(DEST)
-            state_file.replace(STATE)
-            marketplace_file.replace(MARKETPLACE)
-        except OSError:
-            if DEST.exists():
-                shutil.rmtree(DEST)
-            if moved_prior:
-                backup.rename(DEST)
-            if previous_state is None:
-                STATE.unlink(missing_ok=True)
-            else:
-                STATE.write_bytes(previous_state)
-            MARKETPLACE.write_bytes(previous_marketplace)
-            raise
-        print(f"built {len(active)} skills, {len(generated)} files; changed={len(changed)}")
+            if not STATE.exists() or load(STATE) != state:
+                raise ValueError("generated mirror differs from reviewed adapter hashes")
+        else:
+            STATE.write_text(dump(state))
+        if output is not None:
+            if output.resolve().is_relative_to(ROOT.resolve()):
+                raise ValueError("render adapter inputs outside the checkout")
+            shutil.copytree(staged, output)
+        print(f"adapter check passed: {len(entries)} physical, {len(active)} inputs, {len(generated)} output files")
 
 
 def preview_candidates(destination: Path) -> None:
@@ -590,13 +527,14 @@ def main() -> None:
     parser.add_argument("--compare-upstream", type=Path, help="report upstream changes; never import automatically")
     parser.add_argument("--preview-candidates", type=Path,
                         help="render held active skills for review without indexing them")
+    parser.add_argument("--render-inputs", type=Path, help="verify and render into a fresh external staging directory")
     args = parser.parse_args()
     if args.compare_upstream:
         refresh(args.compare_upstream.resolve())
     elif args.preview_candidates:
         preview_candidates(args.preview_candidates.resolve())
     else:
-        build(args.check)
+        build(args.check or args.render_inputs is not None, args.render_inputs)
 
 
 if __name__ == "__main__":

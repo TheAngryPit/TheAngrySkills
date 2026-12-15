@@ -1,4 +1,7 @@
-# Cursor adaptation runtime compatibility
+# Historical Cursor runtime compatibility
+
+The [Codex distribution](../PSTACK.md) excludes T3. The following notes describe archived adapter behavior and test fixtures only.
+
 
 This is the existing reviewed Cursor mirror with an additional conditional T3 execution contract. Published names and native execution boundaries are preserved. Pstack source refreshes are recorded separately from runtime evidence. It is not a live workflow certificate for every provider or playbook.
 

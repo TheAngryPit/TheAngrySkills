@@ -606,14 +606,14 @@ def adaptation_readiness(
         if not adaptation_files or not pins:
             raise ValueError("candidate_not_ready: Matt report lacks adapted skill files and reviewed pins")
         if any(
-            path.startswith(("skills/mirrors-cursor/", "sources/cursor-plugins/"))
+            path.startswith(("plugins/pstack/", "plugins/pstack-extras/", "sources/cursor-plugins/"))
             for path in affected_files
         ):
             raise ValueError("candidate_not_ready: Matt candidate crosses into Cursor ownership")
     else:
         adaptation_files = [
             path for path in changed_files
-            if path.startswith("skills/mirrors-cursor/") and not path.endswith("/MIRROR.md")
+            if path.startswith(("plugins/pstack/skills/", "plugins/pstack-extras/skills/"))
         ]
         if "sources/cursor-plugins/manifest.json" not in changed_files or not adaptation_files:
             raise ValueError(

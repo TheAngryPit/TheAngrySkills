@@ -12,12 +12,11 @@ A mirror is a curated copy of skills from an outside source. It is kept so the s
 | [`mirrors-marketing`](../skills/mirrors-marketing/) | 53 | Marketing skills | `marketing-` prefix | `Sync Curated Mirrors` |
 | [`mirrors-looper`](../skills/mirrors-looper/) | 3 | Looper | `looper-` prefix | `Sync Curated Mirrors` |
 | [`mirrors-effective-html`](../skills/mirrors-effective-html/) | 8 | Effective HTML | `effective-` prefix | `Sync Curated Mirrors` |
-| [`mirrors-emilkowalski`](../skills/mirrors-emilkowalski/) | 21 | Emil Kowalski | keeps existing `emil-` names, adds `emil-` to generic ones | `Sync Curated Mirrors` |
+| [`mirrors-emilkowalski`](../skills/mirrors-emilkowalski/) | 22 | Emil Kowalski | keeps existing `emil-` names, adds `emil-` to generic ones | `Sync Curated Mirrors` |
 | [`mirrors-hyperframes`](../skills/mirrors-hyperframes/) | 9 | HyperFrames by HeyGen | keeps `hyperframes`, `hyperframes-*` and `remotion-to-hyperframes`, adds `hyperframes-` to generic ones | `Sync Curated Mirrors` |
 | [`mirrors-mattpocock`](../skills/mirrors-mattpocock/) | 32 | Matt Pocock | keeps upstream names (no prefix), with approved overlays | `Review Matt and Cursor pstack upstreams` |
-| [`mirrors-cursor`](../skills/mirrors-cursor/) | 108 | Cursor plugins | `cursor-` prefix; duplicate upstream names also get their family name | pinned snapshot; `cursor / pstack` is checked by `Review Matt and Cursor pstack upstreams` |
 
-Total: 253 skills in 10 families. Counted with `find skills/mirrors-* -name SKILL.md | wc -l`.
+Total: 146 skills in 9 families. Counted with `find skills/mirrors-* -name SKILL.md | wc -l`.
 
 Every family is listed in [`.claude-plugin/marketplace.json`](../.claude-plugin/marketplace.json) as its own plugin group, so `npx skills add ... --list` shows all of them. Nothing is installed until you select it.
 
@@ -38,7 +37,7 @@ Known gap: the nine Vercel mirror skills carry no LICENSE file ([`RULES.md`](../
 
 `Review Matt and Cursor pstack upstreams` ([`.github/workflows/review-matt-cursor-upstreams.yml`](../.github/workflows/review-matt-cursor-upstreams.yml)) checks the Matt adaptations and the Cursor `pstack` plugin against their accepted revisions and opens review-only PRs. See [`upstream-review-automation.md`](upstream-review-automation.md).
 
-The Cursor family uses a pinned snapshot and reviewed per-skill overlays. Its source, selected candidates, held skills, and manual update checks are in [`sources/cursor-plugins/README.md`](../sources/cursor-plugins/README.md).
+[Pstack for Codex](../PSTACK.md) ships separately from these nine families. Its build uses a pinned snapshot and reviewed per-skill overlays. Its source, selected candidates, held skills, and manual update checks are in [`sources/cursor-plugins/README.md`](../sources/cursor-plugins/README.md).
 
 ## What is not published here
 

@@ -5,6 +5,7 @@ import sys
 import shutil
 import subprocess
 from pathlib import Path
+from cursor_inputs import INPUTS
 
 import pytest
 
@@ -35,7 +36,7 @@ def test_native_audit_preserves_space_paths_and_holds_unknown_usage_and_untracke
     assert dirty['dirty'] == 'has-work'
     assert dirty['bucket'] == 'hold-work'
     assert (child / filename).read_text() == 'keep this work'
-    emitted = ROOT / 'skills/mirrors-cursor/cursor-poteto-mode/scripts/cursor_worktree_audit.py'
+    emitted = INPUTS / 'cursor-poteto-mode/scripts/cursor_worktree_audit.py'
     cli = subprocess.run([sys.executable, str(emitted), str(repo)], capture_output=True, text=True, timeout=30)
     assert cli.returncode == 0, cli.stderr
     result = json.loads(cli.stdout)['worktrees'][0]
@@ -47,7 +48,7 @@ def test_cli_missing_dependencies_fail_without_install_or_restart(tmp_path):
     bun = shutil.which('bun')
     if not bun:
         pytest.skip('existing Bun unavailable')
-    source = ROOT / 'skills/mirrors-cursor/cursor-poteto-mode/scripts'
+    source = INPUTS / 'cursor-poteto-mode/scripts'
     for name in ('bootstrap.ts', 'package.json', 'bun.lock'):
         shutil.copy2(source / name, tmp_path / name)
     probe = tmp_path / 'probe.ts'

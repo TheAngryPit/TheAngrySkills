@@ -186,8 +186,11 @@ the installed CLI's update/check behavior before using it as a read-only check.
 
 ## Native named-agent profiles
 
-This skill is also the public distribution surface for the native named-agent
-profiles used by the adapted pstack workflows:
+For the Codex plugins, use the matching profiles bundled in
+`pstack-poteto-mode/agents/` for `pstack-no-comments` and `pstack-poteto-mode`.
+Check that the worker can resolve the selected plugin before dispatch.
+The installer below targets older cursor-prefixed installations only.
+It does not register the plugin profiles.
 
 - `assets/agents/comment-sicko.toml` is the named reviewer for
   `cursor-no-comments`.

@@ -6,6 +6,8 @@
 
 A curated skill layer for agent fleets: owned workflows, adaptations, preserved skills, and mirrors, installed by name with `npx skills`.
 
+[Pstack for Codex](PSTACK.md) bundles Lauren Tan’s workflows and their dependencies. Install the base before adding Extras.
+
 | | |
 | --- | --- |
 | What it is | Agent skills (`SKILL.md` folders) for execution discipline, proof, model routing, skill hygiene, engineering and design work |

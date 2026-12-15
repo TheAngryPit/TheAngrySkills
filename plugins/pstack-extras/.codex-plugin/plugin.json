@@ -1,0 +1,25 @@
+{
+  "name": "pstack-extras",
+  "version": "0.1.0",
+  "description": "Additional workflows for Pstack. Install the base plugin first.",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Pstack Extras",
+    "developerName": "TheAngryPit",
+    "category": "Productivity",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "shortDescription": "Additional workflows for Pstack. Install the base plugin first.",
+    "websiteURL": "https://github.com/TheAngryPit/TheAngrySkills",
+    "longDescription": "Extend Pstack with Dyl and Thermos review, learning paths, PR walkthroughs and plugin checks. Requires Pstack.",
+    "defaultPrompt": [
+      "Walk me through this diff in order of risk."
+    ]
+  },
+  "author": {
+    "name": "TheAngryPit",
+    "url": "https://github.com/TheAngryPit"
+  }
+}

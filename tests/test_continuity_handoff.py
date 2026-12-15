@@ -210,6 +210,7 @@ class ContinuityHandoffTests(unittest.TestCase):
                 {"timestamp": "2026-07-16T07:05:05Z", "type": "response_item", "payload": {"type": "message", "role": "assistant", "content": [{"type": "output_text", "text": "Preserve the human session_index.thread_name and never promote threads.title."}]}},
                 {"timestamp": "2026-07-16T07:09:00Z", "type": "response_item", "payload": {"type": "message", "role": "assistant", "content": [{"type": "output_text", "text": "bounded validation complete"}]}},
             ]
+            rows.append(rows[3])
             rollout.write_text("\n".join(json.dumps(row) for row in rows) + "\n")
             index = codex_home / "session_index.jsonl"
             index.write_text(json.dumps({"id": thread_id, "thread_name": "Traverse Origin"}) + "\n")
@@ -236,7 +237,7 @@ class ContinuityHandoffTests(unittest.TestCase):
                     "--date", "2026-07-16",
                     "--match-role", "user",
                     "--before", "0",
-                    "--after", "2",
+                    "--after", "2", "--max-matches", "1",
                 ],
                 check=True,
                 capture_output=True,
@@ -248,6 +249,8 @@ class ContinuityHandoffTests(unittest.TestCase):
             self.assertEqual(result["legacy_snapshot_flags_migration"], "schema_v2_false_means_no_snapshot_was_created")
             self.assertEqual(result["identity"]["title"], "Traverse Origin")
             self.assertEqual(result["scope"]["matched_windows"], 1)
+            self.assertEqual(result["scope"]["matching_messages"], 2)
+            self.assertTrue(result["scope"]["truncated"])
             self.assertEqual(result["evidence"][0]["match_line"], 4)
             self.assertIn("session_index.thread_name", result["evidence"][0]["messages"][1]["text"])
             self.assertNotIn("internal instruction", completed.stdout)

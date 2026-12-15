@@ -2,19 +2,19 @@
   "name": "handoff",
   "repository": "https://github.com/mattpocock/skills.git",
   "source_path": "skills/productivity/handoff",
-  "commit": "49dd158d1076134a641b33efb035946536778336",
+  "commit": "8497ce434abe59d36dc159ef47d46b4f84912c4f",
   "adaptation_patch": "ADAPTATIONS.patch",
   "overlay": "empty",
   "upstream_sha256": {
-    "SKILL.md": "4cbb043950dad2ffd3662ff1a5a0b51ae676004b5cae10e3787e8ee7a4ee69d3",
+    "SKILL.md": "b6976f8159ee2d55c4810f955bbf6e16183c80ffcaff6f9627c0d7b6fa96fb05",
     "agents/openai.yaml": "5c479fd562c691851690e8b18c8501045bef0943c10743d636b2fae26add1d28",
     "LICENSE": "0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5"
   },
   "generated_sha256": {
     "ADAPTATIONS.patch": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "LICENSE": "0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5",
-    "PROVENANCE.md": "b0671aa480d8d0aeef27aea3a8264a55b24ebd34b29b1cfcb28bfa81a3f1ba6e",
-    "SKILL.md": "4cbb043950dad2ffd3662ff1a5a0b51ae676004b5cae10e3787e8ee7a4ee69d3",
+    "PROVENANCE.md": "99fe25e10d6bc4d8a290433760bba3a0f7517b1030da597109bbb0ad7459cfaf",
+    "SKILL.md": "b6976f8159ee2d55c4810f955bbf6e16183c80ffcaff6f9627c0d7b6fa96fb05",
     "agents/openai.yaml": "5c479fd562c691851690e8b18c8501045bef0943c10743d636b2fae26add1d28"
   }
 }

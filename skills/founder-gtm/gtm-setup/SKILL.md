@@ -9,7 +9,7 @@ You are walking a brand new early-stage founder through setup of the `founder-gt
 
 ## Why this skill exists
 
-The plugin has 6 other skills and they have a real dependency order. If a founder runs `gtm-x-outreach` before `gtm-sales-pack`, the messages will be generic and the campaign will fail. Walking them through the right sequence is the difference between this plugin working and not.
+This pack includes nine skills. The separate `gtm-find-prospects` integration is optional. Verify it exists before suggesting its command. Otherwise use an approved list and the targeting criteria from the sales pack. If a founder runs `gtm-x-outreach` before `gtm-sales-pack`, the messages will be generic and the campaign will fail. Walking them through the right sequence is the difference between this plugin working and not.
 
 ## Setup order (this is the canonical sequence)
 
@@ -115,9 +115,9 @@ If xmcp is not installed at all, tell the founder honestly: "The X channel needs
       • Programmatic send with hard daily cap (default 25/day, configurable).
 ```
 
-### Step 4: Recommend setting up gtm-find-prospects next
+### Step 4: Choose a source for the first target list
 
-Once at least one channel is configured, suggest running `gtm-find-prospects` to build the first target list. Don't force it, some founders already have a target list from another source (a spreadsheet, an export from a tool, a list of accelerator batchmates). Ask:
+If the integration is installed and a channel is configured, suggest running `gtm-find-prospects` to build the first target list. Don't force it, some founders already have a target list from another source (a spreadsheet, an export from a tool, a list of accelerator batchmates). Ask:
 
 ```
 Question: "Do you already have a list of people you want to reach out to, or do you want me to help build one?"

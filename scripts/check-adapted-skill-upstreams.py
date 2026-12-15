@@ -54,7 +54,7 @@ def notify(report):
             + '\n\nSource directory: `' + report['source_path'] + '`\n\nChanged paths (upstream data):\n'
             + '\n'.join('- `' + name.replace('`', '') + '`' for name in report['changed'])
             + '\n\nRead the adjacent [' + report['skill'] + ' provenance](' + report['package'] + '/PROVENANCE.md) and '
-            + '[Astra guidance](https://developers.openai.com/blog/rethinking-skills-and-prompts-for-gpt-6-astra).\n\n'
+            + '[Astra guidance](https://developers.openai.com/api/docs/guides/latest-model?model=gpt-6.3-astra).\n\n'
             + 'Review the diff and retain the documented adaptations. After approval, update the skill as needed '
             + 'and record the reviewed source commit/hashes in UPSTREAM.json, including intentionally skipped changes. '
             + 'Closing this issue alone does not acknowledge a new baseline. No automatic merge or skill rewrite.\n')

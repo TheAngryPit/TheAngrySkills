@@ -5,6 +5,11 @@ description: "Use when the operator asks for model or reasoning-effort routing u
 
 # Model Capability Routing
 
+Check the capability the task actually needs before ranking candidates.
+For example, if the task requires listening to an interview, inspect the
+session's audio tools. An image-capable model and a transcript cannot verify
+how the speaker sounded. Report any missing capability alongside the route.
+
 Use the host's native model, effort and agent selection. Respect the operator's
 selected main model and effort; this skill does not switch an active task.
 The edition profiles are policy recommendations. They do not establish the
@@ -47,8 +52,8 @@ or a required host/cloud boundary.
 
 | Edition | Palette | When to use |
 |---|---|---|
-| [GPT-only](references/gpt-only.md) | GPT-6 Astra, GPT-6 Luna, GPT-6.1 Sol and GPT-6.1 Terra | Default for Codex/T3 and any explicit GPT-only request. |
-| [OpenClaw subscriptions](references/openclaw-subscriptions.md) | GPT-6.2 Sol/Astra, Luna/Terra and Claude, Composer, Grok, Gemini Argon/Pro/Flash/Flash-Lite | Use in OpenClaw under the operator's standing request for this edition, or when explicitly selected. |
+| [GPT-only](references/gpt-only.md) | GPT-6.3 Astra, GPT-6 Luna, GPT-6.2 Sol and GPT-6.1 Terra | Default for Codex/T3 and any explicit GPT-only request. |
+| [OpenClaw subscriptions](references/openclaw-subscriptions.md) | GPT-6.3 Astra, GPT-6.2 Sol, Luna/Terra and Claude, Composer, Grok, Gemini Argon/Pro/Flash/Flash-Lite | Use in OpenClaw under the operator's standing request for this edition, or when explicitly selected. |
 
 Read the selected edition before making a routing decision. Its role table
 replaces the other edition's recommendations; shared execution, authority,
@@ -59,12 +64,13 @@ one canonical skill so their shared rules and installation cannot drift.
 Select them in ordinary language: "use model-capability-router, GPT-only" or
 "use model-capability-router, OpenClaw subscriptions".
 
-The GPT-only edition recommends Sol high for coordination, Astra medium for
-judgment, Luna high/xhigh/max for bounded execution, and workload-specific Terra
-efforts. The OpenClaw edition has its own version choices: see the
-[GPT-6.2 pricing and role review](references/gpt62-20261117.md). It adds
-task-specific choices without requiring a provider handoff or enabling new
-billing routes. The GPT-only edition and its pstack presets are unchanged.
+Use GPT-6.3 Astra for daily work and coordination in both editions. Start
+at medium for routine work and high for decisions and integration. Reserve
+GPT-6.2 Sol for supervised tasks with clear limits. Preserve fixed bindings.
+Use the [cost and context guide](references/routing-20261212.md) when
+choosing a runtime, comparing completed work or evaluating API credits.
+OpenClaw adds subscription choices, including Grok for grounded research
+and independent review. A recommendation grants no access or spending.
 
 Choose directly for the task. Use an Astra → Sol → Luna sequence only when
 coordination materially helps the outcome; a direct bounded worker or the
@@ -107,7 +113,7 @@ its task-specific roles directly; preserve existing preset and specialist bindin
 
 ## Changing selection during work
 
-Keep the selected edition's recommendation (Sol high for coordination) and choose
+Keep the selected edition's recommendation (Astra high for coordination) and choose
 task-specific overrides through the native surface that actually supports them.
 Honor an explicit native effort selection, including low; this recommendation
 does not require changing a home configuration or an active thread. In CLI,
@@ -205,7 +211,7 @@ depend on the repository-level `scripts/` directory.
 
 The command refuses to replace a differing existing profile unless
 `--replace` is supplied explicitly. Run it again with only
-`--installed-dir ~/.codex/agents` for a byte-for-byte check. This validates
+`--installed-dir ~/.codex/agents` for a byte-for-byte check. A missing or changed profile returns `DRIFT` and exit code 1. Inspect the difference before replacing local work. This validates
 distribution and configuration, not that a newly started session has loaded or
 selected the profile; that must be checked by the host session.
 

@@ -215,10 +215,11 @@ def main() -> int:
     except (OSError, tomllib.TOMLDecodeError, ValueError) as error:
         print(f"native agent profiles: {error}", file=sys.stderr)
         return 1
+    drift = any(profile["installed_byte_match"] is False for profile in profiles)
     print(
         json.dumps(
             {
-                "status": "PASS",
+                "status": "DRIFT" if drift else "PASS",
                 "profiles": profiles,
                 "source_root": str(args.pinned_source_root),
                 "live_session_load": "not_observed",
@@ -229,7 +230,7 @@ def main() -> int:
             sort_keys=True,
         )
     )
-    return 0
+    return 1 if drift else 0
 
 
 if __name__ == "__main__":

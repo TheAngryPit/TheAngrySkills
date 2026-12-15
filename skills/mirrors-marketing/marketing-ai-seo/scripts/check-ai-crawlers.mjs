@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Audit robots.txt rules and optional CDN/WAF responses for AI search, retrieval,
-// and training user agents (aligned with skills/marketing-ai-seo/SKILL.md Step 4).
+// and training user agents (aligned with the AI SEO skill's Step 4).
 // Zero external dependencies; requires Node.js 18+.
 
 import { readFileSync } from 'node:fs';
@@ -49,16 +49,19 @@ Options:
   --json                Emit machine-readable JSON output
   -h, --help            Show this help message
 
+Redirects stay within the explicitly selected origin for each request.
+Remote robots.txt is limited to 500 KiB and page probes read up to 4 KiB.
 A failed fetch or a WAF/CDN block is reported as a finding, never bypassed.`;
 
 export function normalizeTarget(rawTarget) {
   const trimmed = (rawTarget || '').trim();
   if (!trimmed) throw new Error('Missing target URL or domain');
-  const withScheme = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+  const withScheme = /^[a-z][a-z0-9+.-]*:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
   const parsed = new URL(withScheme);
   if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
     throw new Error(`Unsupported URL protocol: ${parsed.protocol}`);
   }
+  if (parsed.username || parsed.password) throw new Error('Target URL must not include credentials');
   const pathWithQuery = `${parsed.pathname || '/'}${parsed.search || ''}`;
   return {
     origin: parsed.origin,
@@ -274,29 +277,80 @@ export function classifyHttpResponse({ status, headers = {}, bodySnippet = '' })
   return { outcome: 'other', blocked: false, status, signals };
 }
 
-async function fetchSnippet(url, userAgent, timeoutMs, fetchImpl = fetch) {
+const MAX_REDIRECTS = 5;
+const REDIRECT_STATUS = new Set([301, 302, 303, 307, 308]);
+const ROBOTS_MAX_BYTES = 500 * 1024;
+const PROBE_MAX_BYTES = 4096;
+
+async function readCappedBody(response, maxBytes, truncate) {
+  if (!response.body) return '';
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let remaining = maxBytes;
+  let text = '';
+  try {
+    if (!truncate && Number(response.headers.get('content-length')) > maxBytes) {
+      throw new Error(`robots.txt exceeds ${maxBytes} bytes`);
+    }
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (!truncate && value.byteLength > remaining) {
+        throw new Error(`robots.txt exceeds ${maxBytes} bytes`);
+      }
+      const chunk = value.subarray(0, remaining);
+      text += decoder.decode(chunk, { stream: true });
+      remaining -= chunk.byteLength;
+      if (truncate && remaining === 0) break;
+    }
+  } finally {
+    await reader.cancel().catch(() => {});
+    reader.releaseLock();
+  }
+  return text + decoder.decode();
+}
+
+async function fetchSnippet(url, userAgent, timeoutMs, fetchImpl = fetch, robots = false) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    const res = await fetchImpl(url, {
-      method: 'GET',
-      redirect: 'follow',
-      signal: controller.signal,
-      headers: {
-        'user-agent': userAgent,
-        'accept': 'text/html,application/xhtml+xml,text/plain;q=0.9,*/*;q=0.8',
-      },
-    });
-    const rawText = await res.text();
-    const headers = Object.fromEntries(res.headers.entries());
-    return {
-      ok: true,
-      status: res.status,
-      finalUrl: res.url,
-      headers,
-      body: rawText,
-      bodySnippet: rawText.slice(0, 4096),
-    };
+    let current = new URL(url);
+    const origin = current.origin;
+    const maxBytes = robots ? ROBOTS_MAX_BYTES : PROBE_MAX_BYTES;
+    for (let hop = 0; ; hop++) {
+      const res = await fetchImpl(current.href, {
+        method: 'GET',
+        redirect: 'manual',
+        signal: controller.signal,
+        headers: {
+          'user-agent': userAgent,
+          'accept': 'text/html,application/xhtml+xml,text/plain;q=0.9,*/*;q=0.8',
+        },
+      });
+      const location = REDIRECT_STATUS.has(res.status) && res.headers.get('location');
+      if (location) {
+        await res.body?.cancel();
+        if (hop >= MAX_REDIRECTS) throw new Error('Too many redirects');
+        const next = new URL(location, current);
+        if (!['http:', 'https:'].includes(next.protocol) || next.origin !== origin || next.username || next.password) {
+          throw new Error('Redirect left the explicitly selected origin or included credentials');
+        }
+        current = next;
+        continue;
+      }
+
+      const missingRobots = robots && (res.status === 404 || res.status === 410);
+      if (missingRobots) await res.body?.cancel();
+      const body = missingRobots ? '' : await readCappedBody(res, maxBytes, !robots);
+      return {
+        ok: true,
+        status: res.status,
+        finalUrl: current.href,
+        headers: Object.fromEntries(res.headers.entries()),
+        body,
+        bodySnippet: body.slice(0, PROBE_MAX_BYTES),
+      };
+    }
   } catch (err) {
     const reason = err?.name === 'AbortError' ? `timeout after ${timeoutMs}ms` : (err?.message || String(err));
     return { ok: false, error: reason };
@@ -340,7 +394,7 @@ export async function runAudit(opts, { fetchImpl = fetch, readFileImpl = readFil
     groups = parseRobotsTxt(text);
   } else {
     robotsStatus.source = target.robotsUrl;
-    const res = await fetchSnippet(target.robotsUrl, 'Mozilla/5.0 (compatible; marketingskills-ai-seo-check/1.0)', opts.timeoutMs, fetchImpl);
+    const res = await fetchSnippet(target.robotsUrl, 'Mozilla/5.0 (compatible; marketingskills-ai-seo-check/1.0)', opts.timeoutMs, fetchImpl, true);
     if (!res.ok) {
       robotsStatus.outcome = 'fetch-error';
       robotsStatus.error = res.error;

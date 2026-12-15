@@ -5,7 +5,7 @@ description: Run warm-intro outreach for an early-stage founder. Reads the found
 
 # Warm Intro, the highest-leverage outbound channel
 
-Warm intros convert at 5 to 10x the rate of cold outreach. The single highest-leverage move in early-stage outbound is asking a mutual connection for an intro, and giving that connection a forwardable blurb so they have zero work to do.
+Use a warm introduction when the connector knows both parties and has agreed to help. Estimate conversion from comparable introductions in this campaign only. The single highest-leverage move in early-stage outbound is asking a mutual connection for an intro, and giving that connection a forwardable blurb so they have zero work to do.
 
 This skill turns the founder's existing LinkedIn network into an intro pipeline.
 

@@ -6,6 +6,11 @@ disable-model-invocation: true
 
 # Aegis Structured Execution
 
+At a break in the work, record what changed, the strongest check that ran
+and the next action with its owner. Reuse the project's checkpoint. Keep a
+failed check visible until a later result addresses that same failure.
+On resume, verify any step with an unknown outcome before repeating it.
+
 Use this skill for broad, risky, multi-phase, or proof-heavy work where execution state can drift.
 
 ## Contract

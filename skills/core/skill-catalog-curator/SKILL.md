@@ -5,6 +5,11 @@ description: Audit installed and source-controlled Codex skill catalogs for dupl
 
 # Skill Catalog Curator
 
+For each mismatch, identify the installed path that wins in the target agent.
+A newer global copy may be hidden by a workspace copy or a duplicate name.
+Report source revision, winning path and discovery evidence separately.
+If they agree, omit the inventory unless requested.
+
 Use this skill for read-only skill catalog hygiene. It reports problems; it does not remove, rename, install, update, or overwrite skills.
 
 ## Default Workflow
@@ -47,6 +52,12 @@ the skill in a live session.
 6. Before destructive cleanup, ask the user to approve exact paths and actions.
 
 ## Scanner
+
+Pass each installed skill directory as a root, including the active workspace.
+The scanner checks direct children. For grouped repositories pass each category
+directory. Links to the same target count once. Separate copies still count
+even if identical. The comparison excludes the OpenClaw installation receipt
+`.openclaw/source-origin.json`. Check the client’s live catalog to see which version won.
 
 Use `scripts/scan_skill_catalog.py` for deterministic checks.
 

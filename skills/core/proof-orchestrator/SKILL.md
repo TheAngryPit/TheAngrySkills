@@ -5,6 +5,11 @@ description: Route Codex proof work to the right verification path before making
 
 # Proof Orchestrator
 
+Choose a control that would expose a misleading pass. For example, a search
+returning the expected title proves little if a second account has a copy.
+Check the source identity and try a deliberately wrong source on synthetic
+data. If both pass, narrow the claim or improve the check.
+
 Use this skill to choose the proof plan. Do not use it as proof by itself.
 
 ## Core Rule

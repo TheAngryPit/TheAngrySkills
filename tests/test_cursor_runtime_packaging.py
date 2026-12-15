@@ -1,6 +1,7 @@
 import importlib.util
 import json
 from pathlib import Path
+from cursor_inputs import INPUTS
 
 import pytest
 
@@ -100,10 +101,10 @@ def test_changed_canonical_contract_is_detected(tmp_path,monkeypatch):
 
 
 def test_relocated_prose_and_commands_use_original_skill_root():
-    text=(ROOT/'skills/mirrors-cursor/cursor-poteto-mode/references/runtime/method.md').read_text()
+    text=(INPUTS / 'cursor-poteto-mode/references/runtime/method.md').read_text()
     assert 'Shell commands, bare/backticked paths and prose use the original skill root' in text
     assert 'from this file' not in text
-    root=ROOT/'skills/mirrors-cursor/cursor-poteto-mode'
+    root=INPUTS / 'cursor-poteto-mode'
     assert (root/'playbooks/feature.md').is_file()
     assert (root/'../cursor-no-comments/SKILL.md').is_file()
 

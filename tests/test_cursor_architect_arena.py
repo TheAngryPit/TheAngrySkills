@@ -2,13 +2,14 @@
 
 import json
 from pathlib import Path
+from cursor_inputs import INPUTS
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = ROOT / "sources/cursor-plugins"
 
 
 def method(name):
-    return (ROOT / "skills/mirrors-cursor" / name / "references/runtime/original-codex.txt").read_text()
+    return (INPUTS / name / "references/runtime/original-codex.txt").read_text()
 
 
 def test_architect_sketches_locally_and_uses_arena_only_when_large_or_contested():
@@ -63,7 +64,7 @@ def test_obsolete_dependencies_are_absent_from_generated_packages_and_overlay_in
     manifest = json.loads((BASE / "manifest.json").read_text())
     assert not any(path.startswith("scripts/cursor_pstack_") for path in manifest["native_support_files"])
     for name in ("cursor-architect", "cursor-how", "cursor-why", "cursor-reflect", "cursor-poteto-mode"):
-        target = ROOT / "skills/mirrors-cursor" / name
+        target = INPUTS / name
         paths = [p.relative_to(target).as_posix() for p in target.rglob("*") if p.is_file()]
         overlay = json.loads((BASE / "overlays" / (name + ".json")).read_text())
         for reference in obsolete:

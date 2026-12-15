@@ -1,5 +1,7 @@
 # Matt and Cursor pstack upstream review automation
 
+For Pstack, review the source manifest and regenerate the affected files in `plugins/pstack` or `plugins/pstack-extras`. Follow the [build instructions](../PSTACK.md).
+
 The `Review Matt and Cursor pstack upstreams` workflow runs on its schedule or
 through `workflow_dispatch`. It checks the reviewed Matt adaptations, including
 `writing-for-astra`, and the Cursor `pstack` plugin against their accepted

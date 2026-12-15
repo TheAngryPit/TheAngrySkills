@@ -14,6 +14,14 @@ def inventory(folder):
     return {f.parent.name for f in folder.glob('*/SKILL.md')}
 
 class Pstack(unittest.TestCase):
+    def test_distribution(self):
+        import json
+        self.assertFalse((root/'skills/mirrors-cursor').exists())
+        catalog = json.loads((root/'.agents/plugins/marketplace.json').read_text())
+        for folder in (base.parent,extras.parent):
+            paths = [item['source']['path'] for item in catalog['plugins'] if item['name']==folder.name]
+            self.assertEqual(paths, ['./plugins/'+folder.name])
+
     def test_inventory(self):
         required = inventory(up/'pstack/skills') | {'control-cli','control-ui','deslop'}
         self.assertEqual(inventory(base), {'pstack-'+n for n in required})

@@ -826,7 +826,7 @@ def test_readiness_rejects_candidate_github_control_plane_changes():
                 ".github/workflows/spoof-review.yml",
                 "reports/upstream-updates/cursor-pstack.md",
                 "sources/cursor-plugins/manifest.json",
-                "skills/mirrors-cursor/cursor-how/SKILL.md",
+                "plugins/pstack/skills/pstack-how/SKILL.md",
             ],
         )
     except ValueError as error:
@@ -906,7 +906,7 @@ def test_matt_and_cursor_adaptations_require_family_outputs_and_human_commit():
         [
             "reports/upstream-updates/cursor-pstack.md",
             "sources/cursor-plugins/manifest.json",
-            "skills/mirrors-cursor/cursor-setup-pstack/SKILL.md",
+            "plugins/pstack/skills/pstack-setup-pstack/SKILL.md",
         ],
     )
     assert cursor["state"] == "adapted_ready"
@@ -940,7 +940,7 @@ def test_readiness_fails_for_cross_family_or_existing_attestation():
                 "reports/upstream-updates/cursor-pstack.md",
                 "reports/upstream-updates/readiness/cursor-pstack-" + ("a" * 40) + ".json",
                 "sources/cursor-plugins/manifest.json",
-                "skills/mirrors-cursor/cursor-how/SKILL.md",
+                "plugins/pstack/skills/pstack-how/SKILL.md",
             ],
             commits=readiness_commits(human_last=False),
         )
@@ -973,7 +973,7 @@ def test_bot_report_refresh_after_human_adaptation_remains_finalizable():
         [
             "reports/upstream-updates/cursor-pstack.md",
             "sources/cursor-plugins/manifest.json",
-            "skills/mirrors-cursor/cursor-how/SKILL.md",
+            "plugins/pstack/skills/pstack-how/SKILL.md",
         ],
         commits=readiness_commits(human_last=False),
     )
@@ -1636,7 +1636,7 @@ def test_source_scoped_branches_remain_subject_to_exact_head_review_and_finaliza
         pr['head']['ref'] = branch
         gate = lifecycle.codex_review_gate(pr, [], [], [], empty_threads(), repository="owner/repo")
         assert gate['state'] == 'pending'
-        files = [{'filename': f'skills/mirrors-{family}/example/SKILL.md'}, {'filename': f'reports/upstream-updates/{family}-{batch}.md'}]
+        files = [{'filename': 'plugins/pstack-extras/skills/pstack-dyl-mode/SKILL.md'}, {'filename': f'reports/upstream-updates/{family}-{batch}.md'}]
         if family == 'matt':
             files = [{'filename': 'skills/mirrors-mattpocock/tdd/SKILL.md'}, {'filename': 'skills/mirrors-mattpocock/tdd/UPSTREAM.json'}, {'filename': 'reports/upstream-updates/matt-adapted.md'}]
         else:

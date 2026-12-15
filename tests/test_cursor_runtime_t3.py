@@ -2,6 +2,7 @@ import hashlib
 import importlib.util
 import json
 from pathlib import Path
+from cursor_inputs import INPUTS
 
 ROOT=Path(__file__).resolve().parents[1]
 spec=importlib.util.spec_from_file_location('t3_contract', ROOT/'scripts/cursor_runtime_contracts.py')
@@ -25,7 +26,7 @@ def test_t3_writer_uses_tool_isolation_and_no_thread_fallback():
 def test_all_native_profile_assets_are_unchanged_and_all_portable_profiles_shipped():
     coverage=json.loads((BASE/'agent-coverage.json').read_text())['agents']
     shipped=set()
-    for p in (ROOT/'skills/mirrors-cursor').glob('*/references/runtime/runtime-files.json'):
+    for p in (INPUTS).glob('*/references/runtime/runtime-files.json'):
         shipped.update(json.loads(p.read_text())['personas'])
     assert shipped=={x['native_name'] for x in coverage.values()}
     for value in coverage.values():
@@ -56,14 +57,14 @@ def test_same_package_keeps_explicit_invocation_for_claude_and_codex():
     entries=json.loads((BASE/'manifest.json').read_text())['skills']
     for entry in entries:
         if not entry['publish'] or entry.get('excluded_from_mirror'):continue
-        target=ROOT/'skills/mirrors-cursor'/entry['published_name']
+        target=INPUTS/entry['published_name']
         policy=target/'agents/openai.yaml'
         if policy.exists() and 'allow_implicit_invocation: false' in policy.read_text():
             assert 'disable-model-invocation: true' in (target/'SKILL.md').read_text().split('---',2)[1],entry['published_name']
 
 
 def test_all_22_current_playbooks_are_adapted_and_runtime_scoped():
-    target=ROOT/'skills/mirrors-cursor/cursor-poteto-mode'
+    target=INPUTS / 'cursor-poteto-mode'
     files=list((target/'playbooks').glob('*.md'))
     assert len(files)==22
     for file in files:
@@ -77,7 +78,7 @@ def test_all_22_current_playbooks_are_adapted_and_runtime_scoped():
 
 
 def test_native_authoring_and_shipping_do_not_require_cursor_builtins():
-    root = ROOT / "skills/mirrors-cursor/cursor-poteto-mode/playbooks"
+    root = INPUTS / "cursor-poteto-mode/playbooks"
     authoring = (root / "authoring-a-skill.md").read_text()
     shipping = (root / "shipping.md").read_text()
     assert "skill-creator" in authoring
@@ -89,7 +90,7 @@ def test_native_authoring_and_shipping_do_not_require_cursor_builtins():
 
 
 def test_native_history_playbooks_use_verified_host_session_locations():
-    root = ROOT / "skills/mirrors-cursor/cursor-poteto-mode/playbooks"
+    root = INPUTS / "cursor-poteto-mode/playbooks"
     for name in ("eval.md", "session-pickup.md"):
         text = (root / name).read_text()
         assert "authorized chat/rollout reader" in text
@@ -99,7 +100,7 @@ def test_native_history_playbooks_use_verified_host_session_locations():
 
 
 def test_native_playbook_planning_does_not_require_a_cursor_todo_tool():
-    text = (ROOT / "skills/mirrors-cursor/cursor-poteto-mode/SKILL.md").read_text()
+    text = (INPUTS / "cursor-poteto-mode/SKILL.md").read_text()
     assert "native planning surface" in text
     assert "existing task checkpoint" in text
     assert "todolist tool" not in text
@@ -107,7 +108,7 @@ def test_native_playbook_planning_does_not_require_a_cursor_todo_tool():
 
 def test_native_phase_workflows_do_not_require_cursor_todolist():
     for name in ("cursor-swarm", "cursor-arena", "cursor-figure-it-out"):
-        text = (ROOT / "skills/mirrors-cursor" / name / "SKILL.md").read_text()
+        text = (INPUTS / name / "SKILL.md").read_text()
         assert "native planning surface" in text, name
         assert "existing task checkpoint" in text, name
         assert "Open a todolist" not in text, name

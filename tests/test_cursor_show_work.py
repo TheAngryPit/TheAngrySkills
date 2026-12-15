@@ -7,6 +7,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from cursor_inputs import INPUTS
 
 
 REPO = Path(__file__).resolve().parent.parent
@@ -365,7 +366,7 @@ class ShowWorkFixture(unittest.TestCase):
         self.assertTrue(entry["publish"])
         self.assertTrue(overlay["codex_contract"]["promotion_status"].startswith("promoted_"))
         self.assertEqual(overlay["source_sha256"], entry["files"]["SKILL.md"])
-        published = REPO / "skills/mirrors-cursor/cursor-show-me-your-work"
+        published = INPUTS / "cursor-show-me-your-work"
         self.assertEqual(
             (published / "scripts/log.sh").read_bytes(), self.helper.read_bytes()
         )

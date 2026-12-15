@@ -5,6 +5,7 @@ import shutil
 import subprocess
 import tempfile
 from pathlib import Path
+from cursor_inputs import INPUTS
 
 import pytest
 
@@ -86,7 +87,7 @@ def test_new_admissions_are_pinned_and_explicit():
     for name in ['in-your-own-words', 'ketchup', 'sharpen', 'ketchup-video']:
         entry = next(item for item in manifest['skills'] if item['published_name'] == f'cursor-{name}')
         assert current[entry['path']]['sha256'] == entry['files']['SKILL.md']
-        skill = ROOT / f'skills/mirrors-cursor/cursor-{name}'
+        skill = INPUTS / f'cursor-{name}'
         policy = skill / 'agents/openai.yaml'
         if policy.exists():
             assert 'allow_implicit_invocation: false' in policy.read_text()

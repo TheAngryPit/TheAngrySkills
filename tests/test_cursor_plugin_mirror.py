@@ -9,6 +9,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from cursor_inputs import INPUTS
 
 
 REPO = Path(__file__).resolve().parent.parent
@@ -43,11 +44,11 @@ class CursorMirrorTests(unittest.TestCase):
             "scripts/cursor_bot_ui_adapters.py",
             "scripts/cursor_worktree_audit.py",
             "sources/cursor-plugins",
-            "skills/mirrors-cursor",
+            "adapter-inputs",
             "skills/core/model-capability-router/assets/agents",
             ".claude-plugin/marketplace.json",
         ):
-            source = REPO / relative
+            source = INPUTS if relative == "adapter-inputs" else REPO / relative
             target = self.root / relative
             target.parent.mkdir(parents=True, exist_ok=True)
             if source.is_dir():
@@ -75,7 +76,7 @@ class CursorMirrorTests(unittest.TestCase):
     def test_committed_tree_is_reproducible(self):
         result = self.run_build("--check")
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn(f"114 physical, {published_count()} published", result.stdout)
+        self.assertIn(f"114 physical, {published_count()} inputs", result.stdout)
 
     def test_refreshed_baseline_pins_every_adapter_and_keeps_holds(self):
         manifest = json.loads((REPO / "sources/cursor-plugins/manifest.json").read_text())
@@ -93,7 +94,7 @@ class CursorMirrorTests(unittest.TestCase):
             source_pin = pstack_pin if entry["family"] == "pstack" else pin
             self.assertEqual(entry["source_commit"], source_pin)
             overlay = json.loads((REPO / "sources/cursor-plugins/overlays" / f"{name}.json").read_text())
-            mirror_root = REPO / ("skills/mirrors-cursor" if entry["publish"] else "sources/cursor-plugins/adapted-held")
+            mirror_root = INPUTS if entry["publish"] else REPO / "sources/cursor-plugins/adapted-held"
             mirror = (mirror_root / name / "MIRROR.md").read_text()
             self.assertEqual(overlay["source_sha256"], entry["files"]["SKILL.md"])
             self.assertIn(f"Commit: {source_pin}\n", mirror)
@@ -139,7 +140,7 @@ class CursorMirrorTests(unittest.TestCase):
                 continue
             source = (REPO / "sources/cursor-plugins/snapshot" / entry["path"]).read_text()
             name = entry["published_name"]
-            output = REPO / "skills/mirrors-cursor" / name
+            output = INPUTS / name
             explicit = bool(re.search(r"^disable-model-invocation:[ \t]*true[ \t]*$", source, re.MULTILINE))
             overlay = json.loads((REPO / "sources/cursor-plugins/overlays" / f"{name}.json").read_text())
             adapted_explicit = overlay.get("codex_contract", {}).get("invocation_policy") == "explicit_only"
@@ -201,7 +202,7 @@ class CursorMirrorTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         for name in excluded_names:
             self.assertFalse((preview / name).exists())
-            self.assertFalse((self.root / "skills/mirrors-cursor" / name).exists())
+            self.assertFalse((self.root / "adapter-inputs" / name).exists())
         excluded[0]["publish"] = True
         manifest_path.write_text(json.dumps(manifest))
         rejected = self.run_build("--check")
@@ -209,7 +210,7 @@ class CursorMirrorTests(unittest.TestCase):
         self.assertIn("excluded source cannot be published", rejected.stderr)
 
     def test_benny_pack_is_portable_without_source_checkout(self):
-        output = self.root / "skills/mirrors-cursor"
+        output = self.root / "adapter-inputs"
         for name in ("cursor-setup-benny", "cursor-triage-issue-reports",
                      "cursor-reproduce-and-fix-issues"):
             self.assertTrue((output / name / "SKILL.md").is_file(), name)
@@ -236,11 +237,11 @@ class CursorMirrorTests(unittest.TestCase):
         self.assertTrue((project / "templates/reproduce-automation-prompt.md").is_file())
 
     def test_local_skill_edit_is_preserved_on_rebuild(self):
-        skill = self.root / "skills/mirrors-cursor/cursor-cli-for-agents/SKILL.md"
+        skill = self.root / "adapter-inputs/cursor-cli-for-agents/SKILL.md"
         skill.write_text(skill.read_text() + "\nLocal operator change.\n")
         result = self.run_build()
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn("local modifications", result.stderr)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertFalse((self.root / "skills/mirrors-cursor").exists())
         self.assertIn("Local operator change.", skill.read_text())
 
     def test_source_edit_requires_explicit_review(self):
@@ -275,7 +276,7 @@ class CursorMirrorTests(unittest.TestCase):
         self.assertIn("plugin-level support inventory or hash drift", result.stderr)
 
     def test_compatibility_adapter_repairs_frontmatter_without_unsafe_upstream_roles(self):
-        candidate = self.root / "skills/mirrors-cursor/cursor-check-agent-compatibility"
+        candidate = self.root / "adapter-inputs/cursor-check-agent-compatibility"
         skill = (candidate / "SKILL.md").read_text()
         self.assertIn('description: "Run the full repository compatibility pass:', skill)
         self.assertIn("local_codex_compatibility_score", skill)
@@ -293,13 +294,13 @@ class CursorMirrorTests(unittest.TestCase):
 
     def test_submission_auditor_is_pinned_in_published_adapter(self):
         source = self.root / "scripts/cursor_plugin_submission_audit.py"
-        bundled = self.root / "skills/mirrors-cursor/cursor-review-plugin-submission/scripts/cursor_plugin_submission_audit.py"
+        bundled = self.root / "adapter-inputs/cursor-review-plugin-submission/scripts/cursor_plugin_submission_audit.py"
         self.assertEqual(bundled.read_bytes(), source.read_bytes())
         skill = bundled.parent.parent / "SKILL.md"
         self.assertIn("STRUCTURAL_PASS", skill.read_text())
 
     def test_scaffold_fixture_and_role_references_are_bounded(self):
-        candidate = self.root / "skills/mirrors-cursor/cursor-create-plugin-scaffold"
+        candidate = self.root / "adapter-inputs/cursor-create-plugin-scaffold"
         source = self.root / "scripts/cursor_plugin_scaffold_fixture.py"
         bundled = candidate / "scripts/cursor_plugin_scaffold_fixture.py"
         self.assertEqual(bundled.read_bytes(), source.read_bytes())
@@ -313,7 +314,7 @@ class CursorMirrorTests(unittest.TestCase):
         self.assertNotIn("~/.cursor/plugins/local", (candidate / "SKILL.md").read_text())
 
     def test_native_collaboration_adaptations_do_not_bundle_obsolete_hook_runtime(self):
-        preview = self.root / "skills/mirrors-cursor"
+        preview = self.root / "adapter-inputs"
         for name in ("cursor-ralph-loop", "cursor-cancel-ralph", "cursor-advisor",
                      "cursor-continual-learning"):
             bundled = preview / name / "scripts/cursor_native_hook_adapters.py"
@@ -351,17 +352,17 @@ class CursorMirrorTests(unittest.TestCase):
 
     def test_technical_writing_requires_published_unslop(self):
         skill = (
-            self.root / "skills/mirrors-cursor/cursor-technical-writing/SKILL.md"
+            self.root / "adapter-inputs/cursor-technical-writing/SKILL.md"
         ).read_text()
         self.assertIn("Apply the **cursor-unslop** skill to every doc", skill)
         self.assertNotIn("propose a new offender", skill.lower())
         self.assertNotIn("optional unslop/style reference", skill)
         self.assertTrue(
-            (self.root / "skills/mirrors-cursor/cursor-unslop/SKILL.md").is_file()
+            (self.root / "adapter-inputs/cursor-unslop/SKILL.md").is_file()
         )
 
     def test_typescript_references_published_principles_and_patterns(self):
-        root = self.root / "skills/mirrors-cursor/cursor-typescript-best-practices"
+        root = self.root / "adapter-inputs/cursor-typescript-best-practices"
         skill = (root / "SKILL.md").read_text()
         self.assertIn("cursor-principle-type-system-discipline", skill)
         self.assertIn("cursor-principle-boundary-discipline", skill)
@@ -371,7 +372,7 @@ class CursorMirrorTests(unittest.TestCase):
             "cursor-principle-type-system-discipline",
             "cursor-principle-boundary-discipline",
         ):
-            self.assertTrue((self.root / "skills/mirrors-cursor" / name / "SKILL.md").is_file())
+            self.assertTrue((self.root / "adapter-inputs" / name / "SKILL.md").is_file())
 
     def assert_native_agent_preview(self, preview):
         skill = (preview / "cursor-no-comments/SKILL.md").read_text()
@@ -416,16 +417,16 @@ class CursorMirrorTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("untracked symlinks", result.stderr)
 
-    def test_missing_cursor_marketplace_entry_is_rejected(self):
+    def test_retired_cursor_marketplace_entry_is_rejected(self):
         marketplace = self.root / ".claude-plugin/marketplace.json"
         data = json.loads(marketplace.read_text())
-        data["plugins"] = [plugin for plugin in data["plugins"] if plugin["name"] != "mirrors-cursor"]
+        data["plugins"].append({"name": "mirrors-cursor"})
         marketplace.write_text(json.dumps(data, indent=2) + "\n")
         result = self.run_build("--check")
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn("generated mirror differs", result.stderr)
+        self.assertIn("retired Cursor distribution", result.stderr)
 
-    def test_marketplace_follows_reviewed_promotion_set(self):
+    def test_adapter_refresh_never_republishes_cursor(self):
         manifest = self.root / "sources/cursor-plugins/manifest.json"
         data = json.loads(manifest.read_text())
         entry = next(item for item in data["skills"] if item["published_name"] == "cursor-cli-for-agents")
@@ -434,12 +435,11 @@ class CursorMirrorTests(unittest.TestCase):
         result = self.run_build()
         self.assertEqual(result.returncode, 0, result.stderr)
         marketplace = json.loads((self.root / ".claude-plugin/marketplace.json").read_text())
-        cursor_family = next(plugin for plugin in marketplace["plugins"] if plugin["name"] == "mirrors-cursor")
-        self.assertEqual(len(cursor_family["skills"]), published_count() - 1)
-        self.assertNotIn("./skills/mirrors-cursor/cursor-cli-for-agents", cursor_family["skills"])
+        self.assertNotIn("mirrors-cursor", [item["name"] for item in marketplace["plugins"]])
+        self.assertFalse((self.root / "skills/mirrors-cursor").exists())
 
     def test_published_relative_markdown_links_resolve(self):
-        root = self.root / "skills/mirrors-cursor"
+        root = self.root / "adapter-inputs"
         links = 0
         for file in root.rglob("*.md"):
             for match in re.finditer(r"\]\(([^)]+)\)", file.read_text()):
@@ -454,7 +454,7 @@ class CursorMirrorTests(unittest.TestCase):
         auditor = REPO / "skills/core/skill-catalog-curator/scripts/audit_skill_frontmatter.py"
         result = subprocess.run(
             [sys.executable, "-S", str(auditor),
-             str(self.root / "skills/mirrors-cursor"), "--profile", "shared", "--json"],
+             str(self.root / "adapter-inputs"), "--profile", "shared", "--json"],
             cwd=self.root,
             text=True,
             capture_output=True,
@@ -507,7 +507,7 @@ class CursorMirrorTests(unittest.TestCase):
         self.assertIn("already exists", repeated.stderr)
 
     def test_published_skills_do_not_reference_repo_only_proof_harness(self):
-        root = self.root / "skills/mirrors-cursor"
+        root = self.root / "adapter-inputs"
         for skill in root.glob("*/SKILL.md"):
             self.assertNotIn("scripts/cursor_functional_adapters.py", skill.read_text(), skill)
 
@@ -523,9 +523,9 @@ class CursorMirrorTests(unittest.TestCase):
                 (self.root / "sources/cursor-plugins/overlays" / f"{name}.json").read_text()
             )
             rendered = (
-                self.root / "skills/mirrors-cursor" / name / "SKILL.md"
+                self.root / "adapter-inputs" / name / "SKILL.md"
             ).read_text()
-            retained = self.root / "skills/mirrors-cursor" / name / "references/runtime/original-codex.txt"
+            retained = self.root / "adapter-inputs" / name / "references/runtime/original-codex.txt"
             if retained.exists():
                 original = retained.read_text()
                 body = re.match(r"\A---\n[\s\S]*?\n---\n([\s\S]*)\Z", original)
@@ -536,11 +536,11 @@ class CursorMirrorTests(unittest.TestCase):
             self.assertIsNotNone(match, name)
             self.assertEqual(match.group(1).strip(), overlay["codex_native_body"].strip(), name)
         scaffold = (
-            self.root / "skills/mirrors-cursor/cursor-create-plugin-scaffold/SKILL.md"
+            self.root / "adapter-inputs/cursor-create-plugin-scaffold/SKILL.md"
         ).read_text()
         self.assertNotIn("~/.cursor/plugins/local", scaffold)
 
-        sdk = self.root / "skills/mirrors-cursor/cursor-cursor-sdk"
+        sdk = self.root / "adapter-inputs/cursor-cursor-sdk"
         self.assertEqual({p.name for p in (sdk / "references").iterdir()}, {"runtime"})
         self.assertTrue((sdk / "scripts/cursor_sdk_native_adapter.py").is_file())
 
@@ -608,7 +608,7 @@ class CursorMirrorTests(unittest.TestCase):
         result = self.run_build("--compare-upstream", str(upstream))
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("new-family/skills/new-skill/SKILL.md", result.stdout)
-        self.assertFalse((self.root / "skills/mirrors-cursor/cursor-new-skill").exists())
+        self.assertFalse((self.root / "adapter-inputs/cursor-new-skill").exists())
 
 
 if __name__ == "__main__":
@@ -622,7 +622,7 @@ def test_quarantined_statechart_is_preserved_but_not_published():
     assert entry["publish"] is False
     assert "quarantine" in entry["exclusion_reason"]
     assert (REPO / "sources/cursor-plugins/adapted-held/cursor-statechart/SKILL.md").is_file()
-    assert not (REPO / "skills/mirrors-cursor/cursor-statechart").exists()
+    assert not (INPUTS / "cursor-statechart").exists()
     marketplace = json.loads((REPO / ".claude-plugin/marketplace.json").read_text())
     assert "./skills/mirrors-cursor/cursor-statechart" not in {
         skill for plugin in marketplace["plugins"] for skill in plugin.get("skills", [])

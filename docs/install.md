@@ -2,9 +2,13 @@
 
 The README covers the short path. This page holds the detail: how discovery works, how to pick skills, and notes for the skills that need more than one command.
 
+## Pstack for Codex
+
+Follow the [Pstack installation and migration guide](../PSTACK.md). The Codex marketplace carries both plugins. The individual catalog no longer ships cursor-prefixed copies.
+
 ## How discovery works
 
-The Skills CLI (`npx skills`) groups this repo's skills by the plugin entries in [`.claude-plugin/marketplace.json`](../.claude-plugin/marketplace.json). That file lists every `SKILL.md` under `skills/`, mirrors included, and [`tests/test_claude_plugin_marketplace.py`](../tests/test_claude_plugin_marketplace.py) fails if the two drift apart. So a plain `--list` shows all 295 skills, and `--all` would install all of them.
+The Skills CLI (`npx skills`) groups this repo's skills by the plugin entries in [`.claude-plugin/marketplace.json`](../.claude-plugin/marketplace.json). That file lists every `SKILL.md` under `skills/`, mirrors included, and [`tests/test_claude_plugin_marketplace.py`](../tests/test_claude_plugin_marketplace.py) fails if the two drift apart. So a plain `--list` shows all 190 skills, and `--all` would install all of them.
 
 You do not need `--full-depth`. It finds six more skills under [`sources/cursor-plugins/adapted-held/`](../sources/cursor-plugins/adapted-held/), which are held Cursor adaptations that are not admitted for install (see [`sources/cursor-plugins/README.md`](../sources/cursor-plugins/README.md)).
 
@@ -30,7 +34,7 @@ Stage the procedure, show what will happen, confirm the risky step, then make th
 | Model routing | Build or apply portable model, effort, role, capability, and fallback policy | `model-routing-preset-builder`, `model-capability-router` |
 | Engineering workflow | Skills that shape code work, docs, continuity, or skill quality | `continuity-handoff`, `skill-catalog-curator`, `theangry-ai-code-audit`, `docs-skill-builder` |
 | Design/operator | Skills for visual tooling and creative execution | `adobe-illustrator-operator`, `penpot-mcp-operator` |
-| Curated mirrors | External skills kept source-prefixed or naturally namespaced so several packs can coexist | `openclaw-*`, `cursor-*`, `emil-*`, `taste-*`, `vercel-agent-*`, `marketing-*`, `hyperframes*` |
+| Curated mirrors | External skills kept source-prefixed or naturally namespaced so several packs can coexist | `openclaw-*`, `emil-*`, `taste-*`, `vercel-agent-*`, `marketing-*`, `hyperframes*` |
 
 Category rules live in [`skill-categories.md`](skill-categories.md). Mirror families are described in [`mirrors.md`](mirrors.md).
 

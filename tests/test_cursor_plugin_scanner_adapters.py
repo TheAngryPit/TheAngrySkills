@@ -9,6 +9,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from cursor_inputs import INPUTS
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 
@@ -242,8 +243,8 @@ class CursorPluginScannerAdapterTests(unittest.TestCase):
             components=("skills", "rules"),
         )
         script = (
-            Path(__file__).resolve().parent.parent
-            / "skills/mirrors-cursor/cursor-check-agent-compatibility/scripts"
+            INPUTS
+            / "cursor-check-agent-compatibility/scripts"
             / "cursor_plugin_scanner_adapters.py"
         )
         completed = subprocess.run(

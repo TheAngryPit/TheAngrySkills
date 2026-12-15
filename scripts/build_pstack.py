@@ -3,6 +3,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 UPSTREAM = 'f99500fad55ea7f3fd1e54fc392364c0762321bc'
@@ -18,6 +19,14 @@ Inspect the generated manifest and package contents. Add only missing task instr
 def build(up, mirror, out):
     if subprocess.check_output(['git','rev-parse','HEAD'],cwd=up,text=True).strip()!=UPSTREAM:
         raise ValueError(f'Unreviewed source at {up}')
+    with tempfile.TemporaryDirectory() as tmp:
+        inputs = Path(tmp)/'inputs'
+        subprocess.run([sys.executable, mirror/'scripts/sync-cursor-plugin-skills.py',
+                        '--render-inputs', inputs], check=True)
+        package_plugins(up, mirror, inputs, out)
+
+
+def package_plugins(up, mirror, inputs, out):
     src = up/'pstack'
     core = {p.parent.name for p in (src/'skills').glob('*/SKILL.md')} | {'deslop','control-cli','control-ui'}
     entries = json.loads((mirror/'sources/cursor-plugins/manifest.json').read_text())['skills']
@@ -49,7 +58,7 @@ def build(up, mirror, out):
             new = aliases[old]
             dest = root/'skills'/new
             orig = (n in core and n.startswith('principle-')) or n in {'no-prose','reframe','statechart','make-bot-ui'}
-            source = src/'skills'/n if orig else mirror/'skills/mirrors-cursor'/old
+            source = src/'skills'/n if orig else inputs/old
             if n in CUSTOM:
                 dest.mkdir(parents=True)
                 desc,body = CUSTOM[n]

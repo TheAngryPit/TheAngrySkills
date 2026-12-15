@@ -47,12 +47,14 @@ def test_refreshable_provenance_names_only_workflows_that_exist():
         assert set(named)<=workflows, (item['name'], set(named)-workflows)
 
 
-def test_chief_of_staff_stays_explicit_only():
-    item=next(i for i in ITEMS if i['name']=='chief-of-staff')
+def test_ea_stays_explicit_only():
+    item=next(i for i in ITEMS if i['name']=='ea')
     package=ROOT/item['destination']
     assert item['overlay']=='patch'
     frontmatter=(package/'SKILL.md').read_text().split('---',2)[1]
     assert 'disable-model-invocation: true' in frontmatter
+    assert 'allow_implicit_invocation: false' in (package/'agents/openai.yaml').read_text()
+    assert 'name: ea' in frontmatter
 
 
 def test_new_pr_source_is_verbatim_and_provenance_uses_first_review():

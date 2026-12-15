@@ -1,0 +1,20 @@
+{
+  "name": "ea",
+  "repository": "https://github.com/mattpocock/skills.git",
+  "source_path": "skills/in-progress/ea",
+  "commit": "4cf254eb8ad1036500595515332f8b3030c25cce",
+  "adaptation_patch": "ADAPTATIONS.patch",
+  "overlay": "patch",
+  "upstream_sha256": {
+    "SKILL.md": "ea85dd879e71c3f782b882d9819902e5c5480fa35c0b9dc36fe69953c6c6da33",
+    "agents/openai.yaml": "47f4cfe0a27c6f0429462e2062111e1fec95a220e658b1a559bec70afeaf1ad1",
+    "LICENSE": "0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5"
+  },
+  "generated_sha256": {
+    "ADAPTATIONS.patch": "9a99728ca632d1b470d057ca946a81a40dae96c3224b9fa0bf4d227361ddbb43",
+    "LICENSE": "0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5",
+    "PROVENANCE.md": "790bb4ee75a4bb7486d0d6cf3f10cc6a4725e25a45c8e5f3ab250738dde66f5b",
+    "SKILL.md": "f116cd8dcf984cb671b9a027fd23e9f322c50deb346255ca72fffb33493f425d",
+    "agents/openai.yaml": "a3b87e68a7457d008a004e5bc028346cf639d3d43ffbf6c0fa85c98bb09d9f4b"
+  }
+}

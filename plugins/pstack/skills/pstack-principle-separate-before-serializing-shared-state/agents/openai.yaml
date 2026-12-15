@@ -1,0 +1,2 @@
+interface:
+  display_name: "Principle Separate Before Serializing Shared State"

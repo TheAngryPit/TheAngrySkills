@@ -1,6 +1,6 @@
 {
   "name": "pstack-extras",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Additional workflows for Pstack. Install the base plugin first.",
   "skills": "./skills/",
   "interface": {

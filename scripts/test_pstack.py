@@ -22,6 +22,14 @@ class Pstack(unittest.TestCase):
             paths = [item['source']['path'] for item in catalog['plugins'] if item['name']==folder.name]
             self.assertEqual(paths, ['./plugins/'+folder.name])
 
+    def test_picker_titles(self):
+        for folder in (base, extras):
+            for name in inventory(folder):
+                metadata = (folder/name/'agents/openai.yaml').read_text()
+                titles = re.findall(r'^  display_name: "([^"]+)"$', metadata, re.M)
+                self.assertEqual([title.lower().replace(' ', '-') for title in titles],
+                                 [name.removeprefix('pstack-')])
+
     def test_inventory(self):
         required = inventory(up/'pstack/skills') | {'control-cli','control-ui','deslop'}
         self.assertEqual(inventory(base), {'pstack-'+n for n in required})

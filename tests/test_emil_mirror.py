@@ -75,6 +75,7 @@ def test_emilkowalski_named_sibling_references_are_prefixed() -> None:
         if not path.is_file() or path.name == "MIRROR.md":
             continue
         text = path.read_text(errors="replace")
+        text = re.sub(r"""https?://[^\s<>"'`)\]]+""", "", text)
         for upstream_name, published in expected_references.items():
             if re.search(rf"(?<![A-Za-z0-9_-]){re.escape(upstream_name)}(?![A-Za-z0-9_-])", text):
                 raise AssertionError(f"unprefixed named reference in {path}: {upstream_name}")

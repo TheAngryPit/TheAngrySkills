@@ -2,7 +2,7 @@
   "codex_contract": {
     "adapter_mode": "native-guidance",
     "behavioral_proof": {
-      "positive": "Current e1cc method and host translations have source/fixture checks; historical workflow receipts do not certify this update.",
+      "positive": "Adapted method and host translations have source/fixture checks; historical workflow receipts do not certify this update.",
       "missing_tool_or_input": "Unavailable native capabilities remain explicit gaps.",
       "error": "Operator scope, privacy and native refusals remain binding."
     },
@@ -37,7 +37,7 @@
       "path": "pstack/README.md",
       "sha256": "cbe5a826afedbd396d9ee5845d850ccbd0f7f801fca728129fc90153ea70a015",
       "status": "verified_in_supplied_upstream_clone",
-      "url": "https://github.com/cursor/plugins/blob/e1cc03121a0e71129a4fb730d7c5528a0a3e43c8/pstack/README.md"
+      "url": "https://github.com/cursor/plugins/blob/f99500fad55ea7f3fd1e54fc392364c0762321bc/pstack/README.md"
     }
   },
   "codex_note": "",

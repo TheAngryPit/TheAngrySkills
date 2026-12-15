@@ -1,10 +1,10 @@
 # Cursor skill mirror
 
 Source: https://github.com/cursor/plugins.git
-Commit: e1cc03121a0e71129a4fb730d7c5528a0a3e43c8
+Commit: f99500fad55ea7f3fd1e54fc392364c0762321bc
 Physical source path: pstack/skills/statechart/SKILL.md
-Upstream family README: https://github.com/cursor/plugins/blob/e1cc03121a0e71129a4fb730d7c5528a0a3e43c8/pstack/README.md
-Source SHA-256: 010b7b4532406739b1c3a426d1a45f02bb618a42561fc96b3976e064a7f8384d
+Upstream family README: https://github.com/cursor/plugins/blob/f99500fad55ea7f3fd1e54fc392364c0762321bc/pstack/README.md
+Source SHA-256: 2797da48cd8378b4667fca315d535f21340872763934db950b120ebb578f9e47
 Published name: cursor-statechart
 Decision class: adaptação nominal
 Availability: Native adapter preserved for review; not admitted to the public catalog. Reviewed source refresh; prior runtime and fixture evidence predates this refresh.

@@ -295,6 +295,16 @@
       "state": "pending_review",
       "source_commit": "8ecfb19f844b67a4bc7af7f66c366d57bc7b6d2b",
       "sha256": "7a89f702d44ac7a8ad2785f0ee43d60e45ff0c3f9a73343deadfb75ce0222aa5"
+    },
+    "pstack/skills/no-prose/SKILL.md": {
+      "state": "pending_review",
+      "sha256": "95434ab1187858c5f8025a2186d8dbef1b0791d3ea184e246fc1e6b8bbb8d070",
+      "source_commit": "f99500fad55ea7f3fd1e54fc392364c0762321bc"
+    },
+    "pstack/skills/reframe/SKILL.md": {
+      "state": "pending_review",
+      "sha256": "1e2e8a11da838c9169dae6fb71257041cf4e91d58862d1629354648b9bd458f3",
+      "source_commit": "f99500fad55ea7f3fd1e54fc392364c0762321bc"
     }
   }
 }

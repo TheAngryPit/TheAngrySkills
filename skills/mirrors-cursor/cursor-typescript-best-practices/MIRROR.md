@@ -1,9 +1,9 @@
 # Cursor skill mirror
 
 Source: https://github.com/cursor/plugins.git
-Commit: e1cc03121a0e71129a4fb730d7c5528a0a3e43c8
+Commit: f99500fad55ea7f3fd1e54fc392364c0762321bc
 Physical source path: pstack/skills/typescript-best-practices/SKILL.md
-Upstream family README: https://github.com/cursor/plugins/blob/e1cc03121a0e71129a4fb730d7c5528a0a3e43c8/pstack/README.md
+Upstream family README: https://github.com/cursor/plugins/blob/f99500fad55ea7f3fd1e54fc392364c0762321bc/pstack/README.md
 Source SHA-256: ec1dac086d3708e5940d45d250c30a37dd953b4e3cb2ca0692f5851d7a039e27
 Published name: cursor-typescript-best-practices
 Decision class: intacta

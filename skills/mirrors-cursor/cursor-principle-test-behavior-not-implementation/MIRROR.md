@@ -1,9 +1,9 @@
 # Cursor skill mirror
 
 Source: https://github.com/cursor/plugins.git
-Commit: e1cc03121a0e71129a4fb730d7c5528a0a3e43c8
+Commit: f99500fad55ea7f3fd1e54fc392364c0762321bc
 Physical source path: pstack/skills/principle-test-behavior-not-implementation/SKILL.md
-Upstream family README: https://github.com/cursor/plugins/blob/e1cc03121a0e71129a4fb730d7c5528a0a3e43c8/pstack/README.md
+Upstream family README: https://github.com/cursor/plugins/blob/f99500fad55ea7f3fd1e54fc392364c0762321bc/pstack/README.md
 Source SHA-256: 42afc1a2c7176363b6410cfde06a9fd3e96f5022ba86bdb8de4838ad65c2442d
 Published name: cursor-principle-test-behavior-not-implementation
 Decision class: intacta

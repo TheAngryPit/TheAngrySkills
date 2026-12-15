@@ -1,10 +1,10 @@
 # Cursor skill mirror
 
 Source: https://github.com/cursor/plugins.git
-Commit: e1cc03121a0e71129a4fb730d7c5528a0a3e43c8
+Commit: f99500fad55ea7f3fd1e54fc392364c0762321bc
 Physical source path: pstack/skills/poteto-help/SKILL.md
-Upstream family README: https://github.com/cursor/plugins/blob/e1cc03121a0e71129a4fb730d7c5528a0a3e43c8/pstack/README.md
-Source SHA-256: d6d72057e5cdfa5cebeec88ee50d1ebf8f46f2e64788f5580968a73a16aba08d
+Upstream family README: https://github.com/cursor/plugins/blob/f99500fad55ea7f3fd1e54fc392364c0762321bc/pstack/README.md
+Source SHA-256: 6fe8944414549949da1f4ae23935c7b238a24c54a35b77314ce30d1a40614412
 Published name: cursor-poteto-help
 Decision class: adaptação funcional
 Availability: explicit-only Codex guidance; source, deterministic rendering and catalog validation checked; live agent application not proven Reviewed source refresh; prior runtime and fixture evidence predates this refresh.

@@ -43,7 +43,7 @@ def package_plugins(up, mirror, inputs, out):
         ('pstack-extras',names-core,'Additional workflows for Pstack. Install the base plugin first.')]:
         root = out/'plugins'/package
         (root/'.codex-plugin').mkdir(parents=True)
-        manifest = dict(name=package, version='0.1.0',description=description, skills='./skills/',interface=dict(displayName=package.replace('-',' ').title()))
+        manifest = dict(name=package, version='0.1.1',description=description, skills='./skills/',interface=dict(displayName=package.replace('-',' ').title()))
         url = 'https://github.com/TheAngryPit/TheAngrySkills'
         manifest['author'] = dict(name='TheAngryPit',url='https://github.com/TheAngryPit')
         manifest['interface'].update(
@@ -132,6 +132,14 @@ Use Visualize when available. For a project-local diff file, scripts/cursor_canv
                     (dest/'agents'/path.name).write_text(rewrite(path.read_text()))
                 with (dest/'SKILL.md').open('a') as f:
                     f.write('\n## Codex delegation\n\nUse model-capability-router when available for authorized worker selection. Otherwise respect native defaults. Use registered roles when available. For an equivalent authorized native worker, supply the matching instructions from agents/poteto-agent.toml or agents/comment-sicko.toml. These files do not register roles. Keep work local if delegation is unavailable and identify any independent review still needed.\n')
+        casing = {word.lower(): word for word in ('API', 'CI', 'CLI', 'PR', 'TDD', 'TypeScript', 'UI')}
+        for skill in (root/'skills').iterdir():
+            words = skill.name.removeprefix('pstack-').split('-')
+            title = ' '.join(casing.get(word, word.title()) for word in words)
+            metadata = skill/'agents/openai.yaml'
+            metadata.parent.mkdir(exist_ok=True)
+            with metadata.open('a') as f:
+                f.write(f'interface:\n  display_name: "{title}"\n')
         print(package,len(selection))
 
 if __name__=='__main__':

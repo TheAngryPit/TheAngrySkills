@@ -1,16 +1,16 @@
 {
   "source_path": "pstack/skills/statechart/SKILL.md",
-  "source_sha256": "010b7b4532406739b1c3a426d1a45f02bb618a42561fc96b3976e064a7f8384d",
+  "source_sha256": "2797da48cd8378b4667fca315d535f21340872763934db950b120ebb578f9e47",
   "replacements": [
     {
       "file": "SKILL.md",
-      "before": "description: \"Check a TLA+ model of a system that moves between states, such as a product flow, a protocol, or a service, and draw it as a Mermaid statechart. The report gives the shortest path to each state that breaks a rule. Use for /statechart, or to show a bug as a path through states.\"",
+      "before": "description: \"Check a TLA+ model with TLC or a Lean 4 proof and draw it as Mermaid. Report shortest bug paths for TLA+, and plain-English lemma graphs, proof trees, gaps, failing steps, native code, and custom axioms for Lean 4. Use for /statechart.\"",
       "after": "description: \"Use when explicitly requesting $cursor-statechart to check an explicit bounded TLA+ model and explain its statechart and shortest invariant counterexamples.\""
     },
     {
       "file": "SKILL.md",
-      "before": "The first run installs TLC and Java with mise and needs the network.",
-      "after": "Use existing reviewed Java and TLC through JAVA and TLA2TOOLS. Automatic mise installation is a separate environment change requiring authorization; do not run that bootstrap merely because this skill was invoked."
+      "before": "The first TLA+ run installs TLC and Java with mise and needs network access.",
+      "after": "Use existing reviewed Java and TLC through JAVA and TLA2TOOLS. Automatic mise installation is a separate environment change requiring authorization; do not run that bootstrap merely because this skill was invoked. Keep Lean execution disabled pending separate toolchain and runtime review."
     }
   ],
   "reason": "Reviewed new native Codex adaptation with preserved source and bounded runtime authority.",
@@ -44,7 +44,7 @@
     "upstream_readme": {
       "status": "verified_in_pinned_upstream_clone",
       "path": "pstack/README.md",
-      "url": "https://github.com/cursor/plugins/blob/e1cc03121a0e71129a4fb730d7c5528a0a3e43c8/pstack/README.md",
+      "url": "https://github.com/cursor/plugins/blob/f99500fad55ea7f3fd1e54fc392364c0762321bc/pstack/README.md",
       "sha256": "cbe5a826afedbd396d9ee5845d850ccbd0f7f801fca728129fc90153ea70a015",
       "note": "Verified in pinned upstream clone; upstream documentation is reference material, not native runtime authority."
     }

@@ -11,7 +11,7 @@ A curated skill layer for agent fleets: owned workflows, adaptations, preserved 
 | | |
 | --- | --- |
 | What it is | Agent skills (`SKILL.md` folders) for execution discipline, proof, model routing, skill hygiene, engineering and design work |
-| Size | 190 individual skills, including 146 mirrors in 9 families. The Codex marketplace separately offers 63 Pstack skills and 37 Extras. |
+| Size | 186 individual skills, including 142 mirrors in 7 families. The Codex marketplace separately offers 63 Pstack skills and 37 Extras. |
 | Installs with | The Skills CLI (`npx skills add`); the examples target Codex with `-a codex` |
 | Mirrors | Kept under `skills/mirrors-*`, with upstream provenance |
 | Checks | `Skill stack CI` runs the tests, a catalog check and a security gate |
@@ -45,7 +45,7 @@ Install discipline, per-skill notes and companion skills: [docs/install.md](docs
 | [`skills/engineering/openclaw-core/`](skills/engineering/openclaw-core/README.md) | 12 | Adapted OpenClaw core workflows, with upstream provenance |
 | [`skills/design/`](skills/design/) | 2 | Illustrator and Penpot operators |
 | [`skills/founder-gtm/`](skills/founder-gtm/) | 9 | Preserved founder sales and outreach workflows; every outbound action needs human approval |
-| `skills/mirrors-*/` | 146 | Outside skill packs, one folder per source ([docs/mirrors.md](docs/mirrors.md)) |
+| `skills/mirrors-*/` | 142 | Outside skill packs, one folder per source ([docs/mirrors.md](docs/mirrors.md)) |
 
 Category rules: [docs/skill-categories.md](docs/skill-categories.md).
 
@@ -55,7 +55,7 @@ A mirror is a copy of an outside skill pack, kept so it can sit next to the owne
 
 Mirror updates arrive as PRs. A daily sync refreshes eight families and turns on auto-merge, so its PR merges once the required `Codex review gate` check passes ([RULES.md](RULES.md), R4). A second daily workflow checks the other two families and only opens review PRs.
 
-Every family is listed in the install catalog ([`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json)), so `--list` shows all 146 mirrored skills. Nothing is installed until you pick it. Families, prefixes and the refresh process: [docs/mirrors.md](docs/mirrors.md).
+Every family is listed in the install catalog ([`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json)), so `--list` shows all 142 mirrored skills. Nothing is installed until you pick it. Families, prefixes and the refresh process: [docs/mirrors.md](docs/mirrors.md).
 
 ## Security
 

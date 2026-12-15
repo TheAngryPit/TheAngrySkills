@@ -67,12 +67,6 @@
       ]
     },
     {
-      "name": "mirrors-taste",
-      "skills": [
-        "./skills/mirrors-taste/taste-design-taste-frontend"
-      ]
-    },
-    {
       "name": "mirrors-vercel-agent-skills",
       "skills": [
         "./skills/mirrors-vercel-agent-skills/vercel-agent-deploy-to-vercel",
@@ -142,14 +136,6 @@
         "./skills/mirrors-marketing/marketing-sms",
         "./skills/mirrors-marketing/marketing-social",
         "./skills/mirrors-marketing/marketing-video"
-      ]
-    },
-    {
-      "name": "mirrors-looper",
-      "skills": [
-        "./skills/mirrors-looper/looper-looper",
-        "./skills/mirrors-looper/looper-maintainability-review",
-        "./skills/mirrors-looper/looper-pr-takeover"
       ]
     },
     {

@@ -7,16 +7,14 @@ A mirror is a curated copy of skills from an outside source. It is kept so the s
 | Family | Skills | Source | Naming | Upstream check |
 |---|---|---|---|---|
 | [`mirrors-openclaw`](../skills/mirrors-openclaw/) | 9 | OpenClaw | `openclaw-` prefix | `Sync Curated Mirrors` |
-| [`mirrors-taste`](../skills/mirrors-taste/) | 1 | Taste skills | `taste-` prefix | `Sync Curated Mirrors` |
 | [`mirrors-vercel-agent-skills`](../skills/mirrors-vercel-agent-skills/) | 9 | Vercel Agent Skills | `vercel-agent-` prefix | `Sync Curated Mirrors` |
 | [`mirrors-marketing`](../skills/mirrors-marketing/) | 53 | Marketing skills | `marketing-` prefix | `Sync Curated Mirrors` |
-| [`mirrors-looper`](../skills/mirrors-looper/) | 3 | Looper | `looper-` prefix | `Sync Curated Mirrors` |
 | [`mirrors-effective-html`](../skills/mirrors-effective-html/) | 8 | Effective HTML | `effective-` prefix | `Sync Curated Mirrors` |
 | [`mirrors-emilkowalski`](../skills/mirrors-emilkowalski/) | 22 | Emil Kowalski | keeps existing `emil-` names, adds `emil-` to generic ones | `Sync Curated Mirrors` |
 | [`mirrors-hyperframes`](../skills/mirrors-hyperframes/) | 9 | HyperFrames by HeyGen | keeps `hyperframes`, `hyperframes-*` and `remotion-to-hyperframes`, adds `hyperframes-` to generic ones | `Sync Curated Mirrors` |
 | [`mirrors-mattpocock`](../skills/mirrors-mattpocock/) | 32 | Matt Pocock | keeps upstream names (no prefix), with approved overlays | `Review Matt and Cursor pstack upstreams` |
 
-Total: 146 skills in 9 families. Counted with `find skills/mirrors-* -name SKILL.md | wc -l`.
+Total: 142 skills in 7 families. Counted with `find skills/mirrors-* -name SKILL.md | wc -l`.
 
 Every family is listed in [`.claude-plugin/marketplace.json`](../.claude-plugin/marketplace.json) as its own plugin group, so `npx skills add ... --list` shows all of them. Nothing is installed until you select it.
 

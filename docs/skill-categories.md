@@ -105,10 +105,8 @@ coexist safely on one machine.
 Approved mirror prefixes include:
 
 - `openclaw-`
-- `taste-`
 - `vercel-agent-`
 - `marketing-`
-- `looper-`
 - `effective-`
 - `hyperframes-`
 - `emil-`

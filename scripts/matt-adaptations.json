@@ -72,7 +72,7 @@
     "name": "implement",
     "destination": "skills/mirrors-mattpocock/implement",
     "source_path": "skills/engineering/implement",
-    "overlay": "empty"
+    "overlay": "patch"
   },
   {
     "name": "improve-codebase-architecture",

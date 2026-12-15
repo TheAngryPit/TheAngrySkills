@@ -2,19 +2,19 @@
   "name": "implement",
   "repository": "https://github.com/mattpocock/skills.git",
   "source_path": "skills/engineering/implement",
-  "commit": "dc4eb4d7e5e8c7a6720fb10d7823984ad11b49bf",
+  "commit": "295a2de07ad67c3a37665d2784377a030dcffac4",
   "adaptation_patch": "ADAPTATIONS.patch",
-  "overlay": "empty",
+  "overlay": "patch",
   "upstream_sha256": {
-    "SKILL.md": "2012221c05eab3e98073ef075d67e1e9b34c2319082c79f9048fac519925727c",
+    "SKILL.md": "8985000d99a4634448f5c82000ef67e65aee9502355a9b90d0b4bc45207b3edb",
     "agents/openai.yaml": "8970a8596ade0c28ab427f41a4ea242d6bdf6186c59ebf55e1238dbecaab79dc",
     "LICENSE": "0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5"
   },
   "generated_sha256": {
-    "ADAPTATIONS.patch": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "ADAPTATIONS.patch": "d3fb14c9c85b9c826f04cbb662d51cb416db651e43535092e1217a43cb7ee57d",
     "LICENSE": "0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5",
-    "PROVENANCE.md": "17bcd6c336cf096755cf837ee30067bf5e4b01ee5e14332d8ba6dd9e8af2d0e6",
-    "SKILL.md": "2012221c05eab3e98073ef075d67e1e9b34c2319082c79f9048fac519925727c",
+    "PROVENANCE.md": "461248e77c5110e8ea84a6028ee95abdfd63dd2ce31d75cf1175874e77e09fac",
+    "SKILL.md": "87e6bd1a91e4d0694270951a2dc6b8700b841649f33ec57ab3a980d4215c7dd6",
     "agents/openai.yaml": "8970a8596ade0c28ab427f41a4ea242d6bdf6186c59ebf55e1238dbecaab79dc"
   }
 }

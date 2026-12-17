@@ -49,7 +49,6 @@ Verify quota, data scope and billing before switching routes.
 | Long-context analysis, code explanation and multimodal reasoning | Gemini 3.1 Pro | high | Include Pro as a distinct available option; its older benchmarks are not current Argon results. |
 | Fast interactive summaries and structured tool work | Gemini 3.8 Flash | low for simple work; medium for tool work | Prefer shallow, checkable tasks; fast token generation does not establish low complete-task cost. |
 | High-volume classification, extraction and routing | Gemini 3.5 Flash-Lite | minimal or low, when exposed | Inputs must be narrow and outputs independently checkable; not the default for autonomous administration. |
-| Coding within the Cursor/Composer harness | Composer 2.5 | adaptive/provider default | Use through an already-authorized native route that advertises it; do not invent a GPT-style effort value. |
 | X/web-grounded work and an additional coding/review perspective | Grok 4.7 | high; xhigh when justified | Verify search tools and sources. Consider Grok Build Fast for bounded coding only when advertised and authorized. |
 
 These are operator-selected policies informed by published benchmarks, not
@@ -69,7 +68,6 @@ is not evidence that a subscription covers the call.
 |---|---|
 | GPT | gpt-6.3-astra, gpt-6-luna, gpt-6.2-sol, gpt-6.1-terra |
 | Anthropic | Claude Fable 5.2, Claude Opus 5.5, Claude Sonnet 5.5, Claude Haiku 5.5 |
-| Cursor | Composer 2.5 |
 | Grok | Grok 4.7 |
 | Gemini | Gemini 4 Argon, Gemini 3.1 Pro, Gemini 3.8 Flash, Gemini 3.5 Flash-Lite |
 
@@ -79,8 +77,8 @@ catalog may expose Gemini Pro as gemini-3.1-pro-preview and a Grok subscription
 as an ACP route, rather than their direct API IDs. Preserve that account and
 transport identity. Do not use a mutable latest alias as proof of a version.
 
-Use a requested native effort only if the channel actually supports it. Keep
-Composer's adaptive control; map Gemini thinking levels and Claude/Grok effort
+Use a requested native effort only if the channel actually supports it. Map
+Gemini thinking levels and Claude/Grok effort
 through the provider's documented interface. A policy preference does not
 establish that an adapter forwards the parameter. Report any unsupported
 setting rather than silently dropping it or pretending the target accepted it.

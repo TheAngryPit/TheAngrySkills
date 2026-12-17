@@ -53,7 +53,7 @@ or a required host/cloud boundary.
 | Edition | Palette | When to use |
 |---|---|---|
 | [GPT-only](references/gpt-only.md) | GPT-6.3 Astra, GPT-6 Luna, GPT-6.2 Sol and GPT-6.1 Terra | Default for Codex/T3 and any explicit GPT-only request. |
-| [OpenClaw subscriptions](references/openclaw-subscriptions.md) | GPT-6.3 Astra, GPT-6.2 Sol, Luna/Terra and Claude, Composer, Grok, Gemini Argon/Pro/Flash/Flash-Lite | Use in OpenClaw under the operator's standing request for this edition, or when explicitly selected. |
+| [OpenClaw subscriptions](references/openclaw-subscriptions.md) | GPT-6.3 Astra, GPT-6.2 Sol, Luna/Terra and Claude, Grok, Gemini Argon/Pro/Flash/Flash-Lite | Use in OpenClaw under the operator's standing request for this edition, or when explicitly selected. |
 
 Read the selected edition before making a routing decision. Its role table
 replaces the other edition's recommendations; shared execution, authority,
@@ -64,15 +64,16 @@ one canonical skill so their shared rules and installation cannot drift.
 Select them in ordinary language: "use model-capability-router, GPT-only" or
 "use model-capability-router, OpenClaw subscriptions".
 
-Use GPT-6.3 Astra for daily work and coordination in both editions. Start
-at medium for routine work and high for decisions and integration. Reserve
-GPT-6.2 Sol for supervised tasks with clear limits. Preserve fixed bindings.
+Start main agents and coordinators on GPT-6.3 Astra medium at standard speed.
+Use high for difficult decisions. For unbound workers use GPT-6.1 Terra medium,
+high for complex engineering. Use GPT-6 Luna medium for simple checks and high
+for interpretive triage. Keep Sol opt-in. Preserve fixed bindings.
 Use the [cost and context guide](references/routing-20261212.md) when
 choosing a runtime, comparing completed work or evaluating API credits.
 OpenClaw adds subscription choices, including Grok for grounded research
 and independent review. A recommendation grants no access or spending.
 
-Choose directly for the task. Use an Astra → Sol → Luna sequence only when
+Choose directly for the task. Use an Astra → Sol → Luna sequence only when explicitly selected and
 coordination materially helps the outcome; a direct bounded worker or the
 current agent is enough when it does not. There is no mandatory model ladder,
 failed-attempt retry, coordinator stage, automatic planning/review delegation,
@@ -113,7 +114,7 @@ its task-specific roles directly; preserve existing preset and specialist bindin
 
 ## Changing selection during work
 
-Keep the selected edition's recommendation (Astra high for coordination) and choose
+Keep the selected edition's recommendation (Astra medium for coordination) and choose
 task-specific overrides through the native surface that actually supports them.
 Honor an explicit native effort selection, including low; this recommendation
 does not require changing a home configuration or an active thread. In CLI,

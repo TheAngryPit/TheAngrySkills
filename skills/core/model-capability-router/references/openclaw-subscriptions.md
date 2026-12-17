@@ -20,13 +20,21 @@ Keep Grok selectable where authorized. Only add an automatic fallback for
 an approved provider and data boundary. Prefer a verified earlier Astra
 on the same subscription where supported. Never silently demote Home to Sol.
 
+## Scheduled work
+
+Use standard speed. Keep deterministic scripts model-free. For unbound jobs,
+use Luna medium for checks, Luna high for triage, Terra medium for knowledge
+extraction, Terra high for consolidation and Astra medium for strategic synthesis.
+Keep Sol opt-in. Treat CLI, subscription, local and API routes separately.
+Verify quota, data scope and billing before switching routes.
+
 ## Task choices
 
 | Work | Starting choice | Effort / native control | Selection boundary |
 |---|---|---|---|
 | Home, daily work and focused research | GPT-6.3 Astra | medium | Use high for sustained work or decisions. Verify audio and video support on the actual route before relying on them. |
-| Coordination, synthesis and integration | GPT-6.3 Astra | high | Check the result and reject speculative work. |
-| Supervised bounded implementation | GPT-6.2 Sol | medium | Keep the brief narrow and verify the actual change. |
+| Coordination, synthesis and integration | GPT-6.3 Astra | medium | Check the result and reject speculative work. |
+| General worker | GPT-6.1 Terra | medium | Keep the brief narrow and verify the actual change. |
 | Planning, review and difficult judgment | Claude Opus 5.5 or GPT-6.3 Astra | high | Choose directly for the task and existing context. Use Opus xhigh or Astra xhigh only when the problem warrants deeper work. |
 | Hard open-ended technical work and expert consultation | Claude Fable 5.2 or GPT-6.3 Astra | Fable medium/high; Astra medium | Use Fable medium for analysis/consultation and high for demanding technical execution when exposed; xhigh/max only when justified. Live account/adapter availability still needs checking. |
 | Routine implementation and debugging | Claude Sonnet 5.5 | xhigh | A quality-oriented starting point for bounded coding; high suits faster, well-specified changes. |

@@ -19,15 +19,15 @@
     },
     "equilibrado": {
       "label": "Equilibrado",
-      "coordinator": {"model": "gpt-6.3-astra", "effort": "high"},
+      "coordinator": {"model": "gpt-6.3-astra", "effort": "medium"},
       "classes": {
         "execution": {
-          "model": "gpt-6-luna",
-          "effort": "xhigh",
-          "bounded_small_effort": "high"
+          "model": "gpt-6.1-terra",
+          "effort": "medium",
+          "bounded_small_effort": "medium"
         },
         "judgment_planning": {"model": "gpt-6.3-astra", "effort": "medium"},
-        "exploration_tooling": {"model": "gpt-6-luna", "effort": "high"}
+        "exploration_tooling": {"model": "gpt-6-luna", "effort": "medium"}
       }
     },
     "power": {

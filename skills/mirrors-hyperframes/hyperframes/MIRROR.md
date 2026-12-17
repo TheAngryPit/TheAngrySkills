@@ -5,6 +5,6 @@ Published skill: hyperframes
 Source: https://github.com/heygen-com/hyperframes.git
 Source path: skills/hyperframes
 Branch: main
-Commit: c053dda6572c9bc6de224b28956f60b3d0e89695
+Commit: cb2a61c9dd899404b0c847311809d784f41545ca
 
 This skill is vendored from heygen-com/hyperframes. Naturally namespaced `hyperframes*` names are preserved; generic names receive a `hyperframes-` prefix to avoid global skill-name collisions. Only frontmatter names and concrete references to renamed skill directories are adapted so sibling scripts and documentation remain resolvable after installation. Product and CLI commands, internal identifiers, scripts, tests, assets, and workflow behavior remain upstream material. Automatic source updates arrive through this mirror workflow. See `LICENSE` for the preserved Apache-2.0 terms.

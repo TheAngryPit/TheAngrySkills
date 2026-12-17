@@ -12,11 +12,3 @@ This skill is vendored from upstream with a `openclaw-` prefix to avoid global s
 Reviewed local correction (beam/README.md): Keep ordinary sharing read-only (openclaw/agent-skills#444).
 
 Reviewed local correction (beam/SKILL.md): Keep ordinary sharing read-only (openclaw/agent-skills#444).
-
-Reviewed local correction (beam/scripts/beam): Keep ordinary sharing read-only (openclaw/agent-skills#444).
-
-Reviewed local correction (beam/scripts/beam-handoff.js): Keep ordinary sharing read-only (openclaw/agent-skills#444).
-
-Reviewed local correction (beam/scripts/beam-native.js): Keep ordinary sharing read-only (openclaw/agent-skills#444).
-
-Reviewed local correction (beam/scripts/beam.test.mjs): Keep ordinary sharing read-only (openclaw/agent-skills#444).

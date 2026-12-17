@@ -10,6 +10,8 @@ Codex adaptation of the pinned OpenClaw source. Repository-specific commands app
 ## Select proof in the owning checkout
 Read root/scoped instructions and identify the exact changed contract, source trust and host capacity. The packaged source contains focused command routing, package/Docker branches and CI failure diagnosis; use current checkout commands and help when the pinned reference differs.
 
+For update, Doctor, config or state changes, include an upgrade from the latest stable version in the proof plan. For trusted source, inspect `pnpm changed:lanes --json` when useful. Required package and release builds need their own artifact proof.
+
 Start with touched tests, targeted typecheck/lint/format and required build proof. Builds are relevant for lazy imports, package boundaries and public artifacts; SDK changes need representative consumers. Documentation changes need their docs/link/format checks. Broad PR CI can provide broad proof once publication is authorized; this skill does not itself authorize opening a PR.
 
 Use the existing `$openclaw-crabbox` for a deliberate capacity/platform/live-service gap. Do not wait on queues, chain providers or force broad tests onto a busy host. Preserve source-trust, budget, credentials and live Gateway boundaries. Contributor-controlled code must use the repository's approved untrusted-source route, not a credentialed local run.

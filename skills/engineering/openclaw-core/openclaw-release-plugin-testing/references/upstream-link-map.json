@@ -1,14 +1,78 @@
 {
   "checkout_required": true,
-  "source_commit": "aea75db8e4cf3397749cc51011dea696777de02d",
+  "source_commit": "af60880785a557d220efb5ea8179198da2bd4ef7",
   "links": [
     {
       "source_file": "references/upstream/SKILL.source.md",
       "source_repository_file": ".agents/skills/release-openclaw-plugin-testing/SKILL.md",
       "original": "../openclaw-testing/SKILL.md",
       "repository_path": ".agents/skills/openclaw-testing/SKILL.md",
-      "pinned_url": "https://github.com/openclaw/openclaw/blob/aea75db8e4cf3397749cc51011dea696777de02d/.agents/skills/openclaw-testing/SKILL.md",
+      "pinned_url": "https://github.com/openclaw/openclaw/blob/af60880785a557d220efb5ea8179198da2bd4ef7/.agents/skills/openclaw-testing/SKILL.md",
       "bundled_target": null
+    },
+    {
+      "source_file": "references/upstream/SKILL.source.md",
+      "source_repository_file": ".agents/skills/release-openclaw-plugin-testing/SKILL.md",
+      "original": "references/lifecycle-matrix.md",
+      "repository_path": ".agents/skills/release-openclaw-plugin-testing/references/lifecycle-matrix.md",
+      "pinned_url": "https://github.com/openclaw/openclaw/blob/af60880785a557d220efb5ea8179198da2bd4ef7/.agents/skills/release-openclaw-plugin-testing/references/lifecycle-matrix.md",
+      "bundled_target": "references/lifecycle-matrix.md"
+    },
+    {
+      "source_file": "references/upstream/SKILL.source.md",
+      "source_repository_file": ".agents/skills/release-openclaw-plugin-testing/SKILL.md",
+      "original": "references/package-acceptance.md",
+      "repository_path": ".agents/skills/release-openclaw-plugin-testing/references/package-acceptance.md",
+      "pinned_url": "https://github.com/openclaw/openclaw/blob/af60880785a557d220efb5ea8179198da2bd4ef7/.agents/skills/release-openclaw-plugin-testing/references/package-acceptance.md",
+      "bundled_target": "references/package-acceptance.md"
+    },
+    {
+      "source_file": "references/upstream/SKILL.source.md",
+      "source_repository_file": ".agents/skills/release-openclaw-plugin-testing/SKILL.md",
+      "original": "references/plugin-npm-artifacts.md",
+      "repository_path": ".agents/skills/release-openclaw-plugin-testing/references/plugin-npm-artifacts.md",
+      "pinned_url": "https://github.com/openclaw/openclaw/blob/af60880785a557d220efb5ea8179198da2bd4ef7/.agents/skills/release-openclaw-plugin-testing/references/plugin-npm-artifacts.md",
+      "bundled_target": "references/plugin-npm-artifacts.md"
+    },
+    {
+      "source_file": "references/upstream/SKILL.source.md",
+      "source_repository_file": ".agents/skills/release-openclaw-plugin-testing/SKILL.md",
+      "original": "references/lifecycle-matrix.md",
+      "repository_path": ".agents/skills/release-openclaw-plugin-testing/references/lifecycle-matrix.md",
+      "pinned_url": "https://github.com/openclaw/openclaw/blob/af60880785a557d220efb5ea8179198da2bd4ef7/.agents/skills/release-openclaw-plugin-testing/references/lifecycle-matrix.md",
+      "bundled_target": "references/lifecycle-matrix.md"
+    },
+    {
+      "source_file": "references/upstream/SKILL.source.md",
+      "source_repository_file": ".agents/skills/release-openclaw-plugin-testing/SKILL.md",
+      "original": "references/lifecycle-matrix.md",
+      "repository_path": ".agents/skills/release-openclaw-plugin-testing/references/lifecycle-matrix.md",
+      "pinned_url": "https://github.com/openclaw/openclaw/blob/af60880785a557d220efb5ea8179198da2bd4ef7/.agents/skills/release-openclaw-plugin-testing/references/lifecycle-matrix.md",
+      "bundled_target": "references/lifecycle-matrix.md"
+    },
+    {
+      "source_file": "references/upstream/SKILL.source.md",
+      "source_repository_file": ".agents/skills/release-openclaw-plugin-testing/SKILL.md",
+      "original": "references/lifecycle-matrix.md",
+      "repository_path": ".agents/skills/release-openclaw-plugin-testing/references/lifecycle-matrix.md",
+      "pinned_url": "https://github.com/openclaw/openclaw/blob/af60880785a557d220efb5ea8179198da2bd4ef7/.agents/skills/release-openclaw-plugin-testing/references/lifecycle-matrix.md",
+      "bundled_target": "references/lifecycle-matrix.md"
+    },
+    {
+      "source_file": "references/upstream/SKILL.source.md",
+      "source_repository_file": ".agents/skills/release-openclaw-plugin-testing/SKILL.md",
+      "original": "references/lifecycle-matrix.md",
+      "repository_path": ".agents/skills/release-openclaw-plugin-testing/references/lifecycle-matrix.md",
+      "pinned_url": "https://github.com/openclaw/openclaw/blob/af60880785a557d220efb5ea8179198da2bd4ef7/.agents/skills/release-openclaw-plugin-testing/references/lifecycle-matrix.md",
+      "bundled_target": "references/lifecycle-matrix.md"
+    },
+    {
+      "source_file": "references/upstream/SKILL.source.md",
+      "source_repository_file": ".agents/skills/release-openclaw-plugin-testing/SKILL.md",
+      "original": "references/lifecycle-matrix.md",
+      "repository_path": ".agents/skills/release-openclaw-plugin-testing/references/lifecycle-matrix.md",
+      "pinned_url": "https://github.com/openclaw/openclaw/blob/af60880785a557d220efb5ea8179198da2bd4ef7/.agents/skills/release-openclaw-plugin-testing/references/lifecycle-matrix.md",
+      "bundled_target": "references/lifecycle-matrix.md"
     }
   ]
 }

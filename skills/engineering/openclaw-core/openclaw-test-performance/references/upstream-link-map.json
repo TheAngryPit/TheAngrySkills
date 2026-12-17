@@ -1,13 +1,21 @@
 {
   "checkout_required": true,
-  "source_commit": "39d85007e9ba04ca502bf06da2ed51d35cbad491",
+  "source_commit": "af60880785a557d220efb5ea8179198da2bd4ef7",
   "links": [
+    {
+      "source_file": "references/upstream/SKILL.source.md",
+      "source_repository_file": ".agents/skills/openclaw-test-performance/SKILL.md",
+      "original": "references/plugin-suites.md",
+      "repository_path": ".agents/skills/openclaw-test-performance/references/plugin-suites.md",
+      "pinned_url": "https://github.com/openclaw/openclaw/blob/af60880785a557d220efb5ea8179198da2bd4ef7/.agents/skills/openclaw-test-performance/references/plugin-suites.md",
+      "bundled_target": "references/plugin-suites.md"
+    },
     {
       "source_file": "references/upstream/SKILL.source.md",
       "source_repository_file": ".agents/skills/openclaw-test-performance/SKILL.md",
       "original": "../openclaw-testing/SKILL.md",
       "repository_path": ".agents/skills/openclaw-testing/SKILL.md",
-      "pinned_url": "https://github.com/openclaw/openclaw/blob/39d85007e9ba04ca502bf06da2ed51d35cbad491/.agents/skills/openclaw-testing/SKILL.md",
+      "pinned_url": "https://github.com/openclaw/openclaw/blob/af60880785a557d220efb5ea8179198da2bd4ef7/.agents/skills/openclaw-testing/SKILL.md",
       "bundled_target": null
     },
     {
@@ -15,7 +23,7 @@
       "source_repository_file": ".agents/skills/openclaw-test-performance/SKILL.md",
       "original": "../../../CONTRIBUTING.md#source-dependencies",
       "repository_path": "CONTRIBUTING.md#source-dependencies",
-      "pinned_url": "https://github.com/openclaw/openclaw/blob/39d85007e9ba04ca502bf06da2ed51d35cbad491/CONTRIBUTING.md#source-dependencies",
+      "pinned_url": "https://github.com/openclaw/openclaw/blob/af60880785a557d220efb5ea8179198da2bd4ef7/CONTRIBUTING.md#source-dependencies",
       "bundled_target": null
     }
   ]

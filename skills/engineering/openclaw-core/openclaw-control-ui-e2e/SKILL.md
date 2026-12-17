@@ -14,6 +14,8 @@ For substantial UI changes, follow the upstream visual-proof guidance and prepar
 
 Use native Codex file/panel/browser tools for presentation and inspection; OpenClaw tools named in upstream material do not become Codex capabilities. Follow applicable effective-html/Impeccable guidance. Never replace required real interaction with a screenshot of a mock.
 
+For each added or changed error, empty or loading state, capture the real UI, including copy. Use real channels for channel notices when authorized. Mocked cases still need their own clear boundary.
+
 Run focused Vitest/Playwright proof through existing repository commands. Separate mocked-Gateway boundary evidence from real Gateway/product evidence and rendered-client evidence. Creating an isolated test state is different from touching the operator's live Gateway, account or data; preserve the applicable authorization.
 
 Inspect the actual requested output and relevant wide/narrow states through an authorized surface, fix concrete defects and inspect again. If native rendering access is denied, preserve that refusal and report visual proof pending. Do not upload recordings without scoped publication authority and disclosure review.

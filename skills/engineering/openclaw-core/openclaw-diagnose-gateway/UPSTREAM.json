@@ -1,6 +1,6 @@
 {
   "repository": "https://github.com/openclaw/openclaw",
-  "commit": "aea75db8e4cf3397749cc51011dea696777de02d",
+  "commit": "af60880785a557d220efb5ea8179198da2bd4ef7",
   "path": "custodian-skills/diagnose-gateway",
   "original_name": "diagnose-gateway",
   "installed_name": "openclaw-diagnose-gateway",
@@ -8,10 +8,10 @@
   "visibility": "public-promotion-approved",
   "resources": {
     "LICENSE": "9efd316ecf1c4c60f6fd5d26433142fff2b6794d7d328e9bc6179b29bf9c82a4",
-    "SKILL.md": "80f5017d943776caae277e0e68a21c33727516b3e4d0ac3a16fb5a3698b75b8d",
-    "references/upstream-link-map.json": "c4ac30f24f2b4723b1f948cfa1d96829dbe4b0360168cc38571de3671ff3aef6",
+    "SKILL.md": "94d24538d7e87ce38d2f83093ce597e776468de109e72e31353873f8489ae5ee",
+    "references/upstream-link-map.json": "74a225a9a98180ecaa0b7fc4c33ec3fe3f0da15825a8c6a23c5490941cfb643e",
     "agents/openai.yaml": "719b8ab90c756098b2b0efef49435a327b1ae551712af9171fd22423f2f4bef1",
-    "references/upstream/SKILL.source.md": "e0448d96d55cb459ada8a1f475a6f1fb62e6d75dcaa63aee08e15360b8ca1a7d"
+    "references/upstream/SKILL.source.md": "37e6f63b8dca3d7ae9be5e65b1da93669db9a33cb82c8c87dacc4c29c5c01d9e"
   },
   "automatic_refresh": "not enabled; reconcile upstream changes against the adaptations before update",
   "source_backup": "sources/openclaw-core",

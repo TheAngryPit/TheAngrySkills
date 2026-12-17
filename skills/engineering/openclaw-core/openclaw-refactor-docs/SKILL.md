@@ -8,7 +8,7 @@ description: "Use when refactoring an OpenClaw docs page while preserving source
 Codex adaptation of the pinned OpenClaw source. Repository-specific commands apply only to a verified OpenClaw checkout; portable debugger commands apply to their selected process.
 
 ## Preserve the contract before rewriting
-Resolve the requested docs page and read its existing content and scoped instructions. Read the packaged upstream refactor workflow, plus `references/technical-documentation/SKILL.source.md` and the applicable framework references there. Those dependency files are reference material, not additional installable skills or delegation authority.
+Resolve the requested docs page and read its existing content and scoped instructions. The upstream standalone refactor skill moved into [OpenClaw writing](https://github.com/openclaw/openclaw/blob/af60880785a557d220efb5ea8179198da2bd4ef7/.agents/skills/openclaw-writing/references/refactor-docs.md). Read that current workflow and the packaged historical refactor workflow, plus `references/technical-documentation/SKILL.source.md` and the applicable framework references there. Those dependency files are reference material, not additional installable skills or delegation authority.
 
 Classify the intended page as guide/topic/reference/troubleshooting. Inventory behavior-sensitive facts: commands/flags, defaults, precedence, state transitions, limits, auth/approval, compatibility, setup and errors. Give each fact a kept location, explicit moved destination or source-backed retirement reason before shortening.
 

@@ -194,13 +194,19 @@ def finish(result: dict[str, Any]) -> dict[str, Any]:
         "removed_support_files",
     ):
         result[key] = sorted(set(result[key]))
-    # A repository HEAD change is not itself evidence of drift.  Only the
-    # selected source tree, its supporting files, or its inventory can open a
-    # review proposal.  This keeps unrelated upstream work silent.
-    result["changed"] = any(result[key] for key in (
+    paths = (path for key in (
         "changed_skills", "changed_support_files", "changed_licenses",
         "new_skills", "removed_skills", "new_support_files", "removed_support_files",
-    ))
+    ) for path in result[key])
+    if result.get("pstack_family_baseline"):
+        # Keep the full inventory in JSON. Ignore metadata and inventories outside the Codex distribution.
+        inventory_only = ("third_party/", "harness/", ".github/", ".cursor-plugin/", "scripts/")
+        result["changed"] = any(
+            path != "README.md" and not path.startswith(inventory_only)
+            for path in paths
+        )
+    else:
+        result["changed"] = any(paths)
     return result
 
 

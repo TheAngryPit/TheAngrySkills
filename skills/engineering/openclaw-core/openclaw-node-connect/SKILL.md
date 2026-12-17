@@ -14,6 +14,8 @@ Observe a fresh failing attempt and correlate exact timestamps, client/account/d
 
 For browsers, establish route and intended authentication before expecting pairing. For native clients, resolve the exact node setup route and never put password-equivalent setup codes, signed handoff URLs or permanent credentials into chat/tool output. Let the operator handle credential entry through the established trusted surface. No account/auth-policy change is authorized by installation of this skill.
 
+For an iPhone using an existing Cloudflare Access Gateway, first consider the app’s account sign-in and verified address-only `wss://` route. Exclude query strings and fragments. A working chat connection does not establish node-capability access; prove the requested capability separately.
+
 Approve a device only when the task/confirmation authorizes that exact access change, and correlate the current request ID immediately before acting. `devices approve --latest` is a preview, not approval; a verified Tailscale browser can legitimately have no pairing row. Preserve permissions and the existing route after reconnect errors and investigate current evidence.
 
 After an authorized repair, require a new client attempt proving intended route/auth and initial browser requests or native node presence, with no immediate reconnect/auth failure. Report each transition separately. QR creation, ping, approval or a paired-device count alone is not a working connection.

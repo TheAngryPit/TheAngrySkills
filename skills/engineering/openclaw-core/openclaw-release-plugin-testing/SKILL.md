@@ -10,6 +10,8 @@ Codex adaptation of the pinned OpenClaw source. Repository-specific commands app
 ## Prove the shipped composition
 Use the selected OpenClaw checkout, root/scoped instructions and current package scripts. Read the packaged source's confidence matrices and Package Acceptance branches for bundled lifecycle, config discovery, doctor idempotence, bootstrap, artifact capture and external SDK consumers.
 
+Before accepting lifecycle or external SDK proof, read the packaged lifecycle matrix. Use the package acceptance and plugin artifact procedures for those branches. Full release validation owns candidate qualification and publication artifacts; standalone preflights are validation only.
+
 Choose the smallest relevant package/plugin lane using `$openclaw-testing`. Test in a clean task-owned HOME/state root with a free port; install, inspect, enable, disable and uninstall only isolated fixture plugins unless a task explicitly selects another target. Preserve the actual operator config, databases, live Gateway and unrelated processes.
 
 Separate source tests from packed-artifact proof, metadata snapshots from real bootstrap and synthetic channel/provider checks from authorized live probes. A green unit suite does not qualify a release artifact. `doctor` repairs/migrations and package installs require their actual isolated scope or operator approval; the reference is not permission to repair live state.

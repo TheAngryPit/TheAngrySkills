@@ -12,6 +12,8 @@ Resolve the requested host, installation/profile, runtime user, state root and G
 
 Run bounded checks through that installation: `openclaw doctor --lint`, `openclaw gateway status --deep`, `openclaw config validate`, `openclaw channels status`, and `openclaw models status`. Inspect channel logs or the exact listener only when the symptom needs them. Check current help if a command differs from the pinned source.
 
+For a model or media 401/403, inspect the redacted auth source and, when supported, `openclaw models auth list --provider <id>` through the selected owner. A saved profile can take precedence over an environment key. Do not replace credentials during diagnosis. For recent logs use the selected Gateway’s `openclaw logs --limit 100`, or its configured startup log when unreachable.
+
 `doctor --lint` can exit 1 for findings; read the report and continue independent checks. Ordinary `doctor` and `doctor --non-interactive` may migrate state even without `--fix`; they are not substitutes for read-only diagnosis. Report redacted SecretRef owner state, never secret values. Correlate timestamps to identify the first failing boundary.
 
 Use the packaged source playbook for condition signatures and the smallest read-only repeat/probe. Do not change config, approve devices, restart services, kill listeners or run a fix under a diagnostic request. Report observed state, causal evidence, inconclusive checks and the exact next authorized repair. Incidental diagnostic logs/cache bookkeeping are distinct from configuration or state repair.

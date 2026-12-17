@@ -12,6 +12,8 @@ Resolve the selected checkout and scoped agent/plugin/channel/Gateway test instr
 
 Record a like-for-like baseline: command/config, exact commit, worker budget, machine/load, wall time, test/import time and peak RSS. Start with the smallest relevant file or plugin batch; for bundled plugin breadth, prefer the narrowest `pnpm test:extensions:batch <plugin[,plugin...]>` or plugin-inspector command before a full extension sweep. Collect broader ranking only for an explicit performance question that needs it. Distinguish harness noise and shared-worker module retention from a test body hotspot or app-object leak.
 
+For plugin-suite or package-boundary work, read the packaged `references/plugin-suites.md` workflow before choosing benchmark breadth and artifact proof. A successful individual file does not erase a failing grouped lane.
+
 Repair the owning metadata/import/lifecycle/fixture cause, preserve the contract coverage and rerun the same workload. Do not delete expensive proof merely for speed. For growing memory read `$openclaw-test-heap-leaks`; for packaging-sensitive plugin changes read `$openclaw-release-plugin-testing`. Use `$openclaw-testing` and existing `$openclaw-crabbox` for runner choice.
 
 Preserve dependency-install ownership and separate Vitest cache paths across concurrent checkouts. Missing dependencies require the applicable install authorization; upstream pnpm-install examples are not a grant. Do not benchmark a shared live Gateway under source-test authority.

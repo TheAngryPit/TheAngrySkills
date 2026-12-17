@@ -1904,3 +1904,19 @@ def test_prefixed_clean_receipt_carries_only_verified_readiness_parent():
         repository="owner/repo", current_commit=bot_commit, readiness=attestation,
     )
     assert rejected["state"] == "pending" and not rejected["carry_forward"]
+
+
+def test_cursor_report_distinguishes_family_and_historical_inventory():
+    report = detector.blank_result("cursor", "pstack", "https://example.test", "a" * 40, "c" * 40)
+    report["baseline_mode"] = "mixed-inventory-and-pstack-family"
+    report["pstack_family_baseline"] = "b" * 40
+    report["changed_skills"] = ["harness/pstack/claude-code/skills/teach/SKILL.md"]
+    report["changed_support_files"] = ["pstack/README.md"]
+    rendered = detector.render_report(detector.finish(report))
+    assert "mixed-inventory-and-pstack-family" in rendered
+    assert "Pstack family changes (1)" in rendered
+    assert "Other inventory changes (1)" in rendered
+    assert "b" * 40 in rendered
+    assert "a" * 40 in rendered
+    assert "harness/pstack/claude-code/skills/teach/SKILL.md" in rendered
+    assert "pstack/README.md" in rendered

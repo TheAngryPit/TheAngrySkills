@@ -10,73 +10,24 @@ metadata:
 
 Deploy and manage projects on Vercel using the CLI with token-based authentication, without relying on `vercel login`.
 
-## Step 1: Locate the Vercel Token
+## Step 1: Verify access
 
-Before running any Vercel CLI commands, identify where the token is coming from. Work through these scenarios in order:
-
-### A) `VERCEL_TOKEN` is already set in the environment
+Run this check in the shell that will run the CLI. Keep shell tracing off.
 
 ```bash
-printenv VERCEL_TOKEN
+set +x
+if [ -n "${VERCEL_TOKEN:-}" ]; then
+  printf '%s\n' 'Token configured'
+else
+  printf '%s\n' 'Token missing'
+fi
 ```
 
-If this returns a value, you're ready. Skip to Step 2.
-
-### B) Token is in a `.env` file under `VERCEL_TOKEN`
-
-```bash
-grep '^VERCEL_TOKEN=' .env 2>/dev/null
-```
-
-If found, export it:
-
-```bash
-export VERCEL_TOKEN=$(grep '^VERCEL_TOKEN=' .env | cut -d= -f2-)
-```
-
-### C) Token is in a `.env` file under a different name
-
-Look for any variable that looks like a Vercel token (Vercel tokens typically start with `vca_`):
-
-```bash
-grep -i 'vercel' .env 2>/dev/null
-```
-
-Inspect the output to identify which variable holds the token, then export it as `VERCEL_TOKEN`:
-
-```bash
-export VERCEL_TOKEN=$(grep '^<VARIABLE_NAME>=' .env | cut -d= -f2-)
-```
-
-### D) No token found — ask the user
-
-If none of the above yield a token, ask the user to provide one. They can create a Vercel access token at vercel.com/account/tokens.
-
----
-
-**Important:** Once `VERCEL_TOKEN` is exported as an environment variable, the Vercel CLI reads it natively — **do not pass it as a `--token` flag**. Putting secrets in command-line arguments exposes them in shell history and process listings.
-
-```bash
-# Bad — token visible in shell history and process listings
-vercel deploy --token "vca_abc123"
-
-# Good — CLI reads VERCEL_TOKEN from the environment
-export VERCEL_TOKEN="vca_abc123"
-vercel deploy
-```
+If missing, stop and ask the operator to inject VERCEL_TOKEN through their secret manager. Keep the value out of chat, logs and command arguments. Confirm the account with `vercel whoami` before deployment.
 
 ## Step 2: Locate the Project and Team
 
-Similarly, check for the project ID and team scope. These let the CLI target the right project without needing `vercel link`.
-
-```bash
-# Check environment
-printenv VERCEL_PROJECT_ID
-printenv VERCEL_ORG_ID
-
-# Or check .env
-grep -i 'vercel' .env 2>/dev/null
-```
+Confirm the intended project and team against the existing CLI link or the operator's project settings. Avoid printing environment files.
 
 **If you have a project URL** (e.g. `https://vercel.com/my-team/my-project`), extract the team slug:
 
@@ -299,7 +250,8 @@ Full details: https://vercel.com/docs/plans/pro-plan
 ## Working Agreement
 
 - **Never pass `VERCEL_TOKEN` as a `--token` flag.** Export it as an environment variable and let the CLI read it natively.
-- **Check the environment for tokens before asking the user.** Look in the current env and `.env` files first.
+- Use the presence check in Step 1 before making requests.
+
 - **Default to preview deployments.** Only deploy to production when explicitly asked.
 - **Ask before pushing to git.** Never push commits without the user's approval.
 - **Do not modify `.vercel/` files directly.** The CLI manages this directory. Reading them (e.g. to verify `orgId`) is fine.
@@ -311,19 +263,14 @@ Full details: https://vercel.com/docs/plans/pro-plan
 
 ### Token not found
 
-Check the environment and any `.env` files present:
-
-```bash
-printenv | grep -i vercel
-grep -i vercel .env 2>/dev/null
-```
+Repeat Step 1 in the deployment shell.
 
 ### Authentication error
 
 If the CLI fails with `Authentication required`:
 - The token may be expired or invalid.
 - Verify: `vercel whoami` (uses `VERCEL_TOKEN` from environment).
-- Ask the user for a fresh token.
+- Ask the operator to renew access through the secret manager and repeat Step 1.
 
 ### Wrong team
 

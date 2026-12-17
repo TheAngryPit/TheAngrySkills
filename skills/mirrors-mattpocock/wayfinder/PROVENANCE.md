@@ -20,7 +20,9 @@ Historical upstream review: `49dd158d1076134a641b33efb035946536778336` on 2026-1
 
 Historical upstream review: `a496f5513d4a4cf889bc48e189e579f4b0bdf6aa` on 2026-10-31. Per-file source hashes are recorded in UPSTREAM.json.
 
-Current upstream review: `8497ce434abe59d36dc159ef47d46b4f84912c4f` on 2026-12-13. Per-file source hashes are recorded in UPSTREAM.json.
+Historical upstream review: `8497ce434abe59d36dc159ef47d46b4f84912c4f` on 2026-12-13. Per-file source hashes are recorded in UPSTREAM.json.
+
+Current upstream review: `61703f8f71d668e40369940cc95e0d758d02e67b` on 2026-12-17. Per-file source hashes are recorded in UPSTREAM.json.
 
 ## Upstream review
 

@@ -2,19 +2,19 @@
   "name": "wayfinder",
   "repository": "https://github.com/mattpocock/skills.git",
   "source_path": "skills/engineering/wayfinder",
-  "commit": "8497ce434abe59d36dc159ef47d46b4f84912c4f",
+  "commit": "61703f8f71d668e40369940cc95e0d758d02e67b",
   "adaptation_patch": "ADAPTATIONS.patch",
   "overlay": "patch",
   "upstream_sha256": {
-    "SKILL.md": "ef9b0a18d1300f0b5ffbda6c70e6c040b222b5d59deefd433963d34d428cfa5a",
+    "SKILL.md": "b607096a028c2c22e51d332beca34f31ae03c51a52d2e4c6aed3a2e7561ac514",
     "agents/openai.yaml": "88bc81a11a6d52ac67aeaa76b8b619e387020d47c5133a4dd4927fd15c4ad073",
     "LICENSE": "0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5"
   },
   "generated_sha256": {
     "ADAPTATIONS.patch": "09974385ddea94966c8c3bcecd2ff933835607e9ef1d3f4cf3956d09b7fa2b8b",
     "LICENSE": "0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5",
-    "PROVENANCE.md": "c34aa35f41fab2024c466874c80b407439238f69fa7286d7c8ebd87431d5d321",
-    "SKILL.md": "3c64af319de6665b8c1d883a69092f4827abb09d2846d253a5a317a0b30c0f57",
+    "PROVENANCE.md": "7d86651a1aae127b26a91764f0385707c66db8bbc98cae6ec71f2ae85714f1d9",
+    "SKILL.md": "a813e3d2e34315b36061662aadac274aa7b4a0cfd146242c2868992dbe5ee6c9",
     "agents/openai.yaml": "88bc81a11a6d52ac67aeaa76b8b619e387020d47c5133a4dd4927fd15c4ad073"
   }
 }

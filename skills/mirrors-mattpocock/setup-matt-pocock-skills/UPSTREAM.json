@@ -2,11 +2,11 @@
   "name": "setup-matt-pocock-skills",
   "repository": "https://github.com/mattpocock/skills.git",
   "source_path": "skills/engineering/setup-matt-pocock-skills",
-  "commit": "dc4eb4d7e5e8c7a6720fb10d7823984ad11b49bf",
+  "commit": "61703f8f71d668e40369940cc95e0d758d02e67b",
   "adaptation_patch": "ADAPTATIONS.patch",
   "overlay": "patch",
   "upstream_sha256": {
-    "SKILL.md": "bdfbc45bd2fc944ffd0ea11eec9d2fcbe95e0c5448b514a4720ccb357482f91f",
+    "SKILL.md": "f127d9014f637ee69c6544477c81835fa675da82490e06aff6d3e6028092cacd",
     "agents/openai.yaml": "9527de0110541c45712319025155aeab8dc7d77c6ed6e5e83271bab1851ab939",
     "domain.md": "593a7042218689f1d24df89df14eaf0a20e19e0d0a7d479a01947ac78f0784b9",
     "issue-tracker-github.md": "ba87daa828db9353ba130f75a5d116a4cac77cffd0b349bf9ab10db72a9e3eb3",
@@ -16,9 +16,9 @@
     "LICENSE": "0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5"
   },
   "generated_sha256": {
-    "ADAPTATIONS.patch": "9a2f28f45c7261865c2b388fc75259865f35727d14081b699fca2f181f712eea",
+    "ADAPTATIONS.patch": "6d91bf9f7da6c3c599344421a41cbd4ca9824d03d9ee22bf1ec10aada8db0dd3",
     "LICENSE": "0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5",
-    "PROVENANCE.md": "9678387c9681a04efa82e279135d6e79a88baa7c74ef57aecf85dbcfced00052",
+    "PROVENANCE.md": "a391ceb7d70f46dc3a5ddc5e224793bc2f7a4148215a8ca868d2305a908574a4",
     "SKILL.md": "bd0dcf883f76b7ad5d85d19e1f045c278146b2779ac38400a085bd2eef9376e2",
     "agents/openai.yaml": "9527de0110541c45712319025155aeab8dc7d77c6ed6e5e83271bab1851ab939",
     "domain.md": "593a7042218689f1d24df89df14eaf0a20e19e0d0a7d479a01947ac78f0784b9",

@@ -1,69 +1,77 @@
 {
   "checkout_required": true,
-  "source_commit": "39d85007e9ba04ca502bf06da2ed51d35cbad491",
+  "source_commit": "af60880785a557d220efb5ea8179198da2bd4ef7",
   "links": [
+    {
+      "source_file": "references/upstream/SKILL.source.md",
+      "source_repository_file": ".agents/skills/control-ui-e2e/SKILL.md",
+      "original": "../openclaw-pr-maintainer/references/media.md#error-empty-and-loading-states",
+      "repository_path": ".agents/skills/openclaw-pr-maintainer/references/media.md#error-empty-and-loading-states",
+      "pinned_url": "https://github.com/openclaw/openclaw/blob/af60880785a557d220efb5ea8179198da2bd4ef7/.agents/skills/openclaw-pr-maintainer/references/media.md#error-empty-and-loading-states",
+      "bundled_target": null
+    },
     {
       "source_file": "references/upstream/SKILL.source.md",
       "source_repository_file": ".agents/skills/control-ui-e2e/SKILL.md",
       "original": "../openclaw-testing/SKILL.md",
       "repository_path": ".agents/skills/openclaw-testing/SKILL.md",
-      "pinned_url": "https://github.com/openclaw/openclaw/blob/39d85007e9ba04ca502bf06da2ed51d35cbad491/.agents/skills/openclaw-testing/SKILL.md",
+      "pinned_url": "https://github.com/openclaw/openclaw/blob/af60880785a557d220efb5ea8179198da2bd4ef7/.agents/skills/openclaw-testing/SKILL.md",
       "bundled_target": null
     },
     {
       "source_file": "references/upstream/SKILL.source.md",
       "source_repository_file": ".agents/skills/control-ui-e2e/SKILL.md",
       "original": "references/visual-proof.md#ui-stress-test",
-      "repository_path": ".agents/skills/control-ui-e2e/references/visual-proof.md",
-      "pinned_url": "https://github.com/openclaw/openclaw/blob/39d85007e9ba04ca502bf06da2ed51d35cbad491/.agents/skills/control-ui-e2e/references/visual-proof.md#ui-stress-test",
-      "bundled_target": "references/upstream/references/visual-proof.md"
+      "repository_path": ".agents/skills/control-ui-e2e/references/visual-proof.md#ui-stress-test",
+      "pinned_url": "https://github.com/openclaw/openclaw/blob/af60880785a557d220efb5ea8179198da2bd4ef7/.agents/skills/control-ui-e2e/references/visual-proof.md#ui-stress-test",
+      "bundled_target": "references/visual-proof.md#ui-stress-test"
     },
     {
       "source_file": "references/upstream/SKILL.source.md",
       "source_repository_file": ".agents/skills/control-ui-e2e/SKILL.md",
       "original": "references/visual-proof.md",
       "repository_path": ".agents/skills/control-ui-e2e/references/visual-proof.md",
-      "pinned_url": "https://github.com/openclaw/openclaw/blob/39d85007e9ba04ca502bf06da2ed51d35cbad491/.agents/skills/control-ui-e2e/references/visual-proof.md",
-      "bundled_target": "references/upstream/references/visual-proof.md"
+      "pinned_url": "https://github.com/openclaw/openclaw/blob/af60880785a557d220efb5ea8179198da2bd4ef7/.agents/skills/control-ui-e2e/references/visual-proof.md",
+      "bundled_target": "references/visual-proof.md"
     },
     {
       "source_file": "references/upstream/SKILL.source.md",
       "source_repository_file": ".agents/skills/control-ui-e2e/SKILL.md",
       "original": "references/interaction-performance.md",
       "repository_path": ".agents/skills/control-ui-e2e/references/interaction-performance.md",
-      "pinned_url": "https://github.com/openclaw/openclaw/blob/39d85007e9ba04ca502bf06da2ed51d35cbad491/.agents/skills/control-ui-e2e/references/interaction-performance.md",
-      "bundled_target": "references/upstream/references/interaction-performance.md"
+      "pinned_url": "https://github.com/openclaw/openclaw/blob/af60880785a557d220efb5ea8179198da2bd4ef7/.agents/skills/control-ui-e2e/references/interaction-performance.md",
+      "bundled_target": "references/interaction-performance.md"
     },
     {
       "source_file": "references/upstream/SKILL.source.md",
       "source_repository_file": ".agents/skills/control-ui-e2e/SKILL.md",
       "original": "references/run-inspector.md",
       "repository_path": ".agents/skills/control-ui-e2e/references/run-inspector.md",
-      "pinned_url": "https://github.com/openclaw/openclaw/blob/39d85007e9ba04ca502bf06da2ed51d35cbad491/.agents/skills/control-ui-e2e/references/run-inspector.md",
-      "bundled_target": "references/upstream/references/run-inspector.md"
+      "pinned_url": "https://github.com/openclaw/openclaw/blob/af60880785a557d220efb5ea8179198da2bd4ef7/.agents/skills/control-ui-e2e/references/run-inspector.md",
+      "bundled_target": "references/run-inspector.md"
     },
     {
       "source_file": "references/upstream/SKILL.source.md",
       "source_repository_file": ".agents/skills/control-ui-e2e/SKILL.md",
       "original": "../openclaw-testing/SKILL.md",
       "repository_path": ".agents/skills/openclaw-testing/SKILL.md",
-      "pinned_url": "https://github.com/openclaw/openclaw/blob/39d85007e9ba04ca502bf06da2ed51d35cbad491/.agents/skills/openclaw-testing/SKILL.md",
+      "pinned_url": "https://github.com/openclaw/openclaw/blob/af60880785a557d220efb5ea8179198da2bd4ef7/.agents/skills/openclaw-testing/SKILL.md",
       "bundled_target": null
     },
     {
       "source_file": "references/upstream/references/visual-proof.md",
       "source_repository_file": ".agents/skills/control-ui-e2e/references/visual-proof.md",
       "original": "../SKILL.md#artifacts",
-      "repository_path": ".agents/skills/control-ui-e2e/SKILL.md",
-      "pinned_url": "https://github.com/openclaw/openclaw/blob/39d85007e9ba04ca502bf06da2ed51d35cbad491/.agents/skills/control-ui-e2e/SKILL.md#artifacts",
-      "bundled_target": "references/upstream/SKILL.source.md"
+      "repository_path": ".agents/skills/control-ui-e2e/SKILL.md#artifacts",
+      "pinned_url": "https://github.com/openclaw/openclaw/blob/af60880785a557d220efb5ea8179198da2bd4ef7/.agents/skills/control-ui-e2e/SKILL.md#artifacts",
+      "bundled_target": "../SKILL.source.md#artifacts"
     },
     {
       "source_file": "references/upstream/references/visual-proof.md",
       "source_repository_file": ".agents/skills/control-ui-e2e/references/visual-proof.md",
-      "original": "../../proof-video/SKILL.md",
-      "repository_path": ".agents/skills/proof-video/SKILL.md",
-      "pinned_url": "https://github.com/openclaw/openclaw/blob/39d85007e9ba04ca502bf06da2ed51d35cbad491/.agents/skills/proof-video/SKILL.md",
+      "original": "../../openclaw-pr-maintainer/references/media.md#pr-visual-proof",
+      "repository_path": ".agents/skills/openclaw-pr-maintainer/references/media.md#pr-visual-proof",
+      "pinned_url": "https://github.com/openclaw/openclaw/blob/af60880785a557d220efb5ea8179198da2bd4ef7/.agents/skills/openclaw-pr-maintainer/references/media.md#pr-visual-proof",
       "bundled_target": null
     }
   ]

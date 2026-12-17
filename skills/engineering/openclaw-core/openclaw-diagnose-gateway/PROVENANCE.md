@@ -9,3 +9,7 @@ Original relative links resolve through `references/upstream-link-map.json`; on-
 The operator's native boundaries govern publication, landing, dependency installation, authentication homes and execution permissions. No paid route, shared-process mutation or credential access is authorized by installation. Automatic source refresh is not enabled for these authored adaptations; reconcile the pinned source and recorded adjustments before updating.
 
 Verification receipts are maintained at the pack source and task delivery; package checks/discovery do not prove Gateway runtime repair or a fresh model's invocation behavior.
+
+## Source refresh — 2026-12-17
+
+Compared the source at `af60880785a557d220efb5ea8179198da2bd4ef7` with the archived source. Updated the archived and packaged resources, preserving the Codex entrypoint and its authority boundaries. Check the owning checkout before executing version-sensitive instructions.

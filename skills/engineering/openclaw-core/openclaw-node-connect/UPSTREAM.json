@@ -1,6 +1,6 @@
 {
   "repository": "https://github.com/openclaw/openclaw",
-  "commit": "aea75db8e4cf3397749cc51011dea696777de02d",
+  "commit": "af60880785a557d220efb5ea8179198da2bd4ef7",
   "path": "skills/node-connect",
   "original_name": "node-connect",
   "installed_name": "openclaw-node-connect",
@@ -9,9 +9,9 @@
   "resources": {
     "LICENSE": "9efd316ecf1c4c60f6fd5d26433142fff2b6794d7d328e9bc6179b29bf9c82a4",
     "SKILL.md": "8f8e6843fa7dd45e13c6806b1c39847d26fc82a19b725933a25bdad26e33951c",
-    "references/upstream-link-map.json": "c4ac30f24f2b4723b1f948cfa1d96829dbe4b0360168cc38571de3671ff3aef6",
+    "references/upstream-link-map.json": "74a225a9a98180ecaa0b7fc4c33ec3fe3f0da15825a8c6a23c5490941cfb643e",
     "agents/openai.yaml": "c65e6d03bd2f31725762a331b1328fe6190717aecb59c5c0ece6cb1019206205",
-    "references/upstream/SKILL.source.md": "40f47cc3c6922049acb5b9a6871572a1f0d4c5b01eb7abfa9f36d0b933fe91ba"
+    "references/upstream/SKILL.source.md": "021d9a8f57a225f63f219582caff650a36c97a3a0a471eabdb71c0c214bb797f"
   },
   "automatic_refresh": "not enabled; reconcile upstream changes against the adaptations before update",
   "source_backup": "sources/openclaw-core",

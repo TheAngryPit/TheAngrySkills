@@ -1,6 +1,6 @@
 {
   "repository": "https://github.com/openclaw/openclaw",
-  "commit": "aea75db8e4cf3397749cc51011dea696777de02d",
+  "commit": "af60880785a557d220efb5ea8179198da2bd4ef7",
   "path": ".agents/skills/openclaw-test-heap-leaks",
   "original_name": "openclaw-test-heap-leaks",
   "installed_name": "openclaw-test-heap-leaks",
@@ -9,9 +9,9 @@
   "resources": {
     "LICENSE": "9efd316ecf1c4c60f6fd5d26433142fff2b6794d7d328e9bc6179b29bf9c82a4",
     "SKILL.md": "f74f8d1e8f396ad0869df79a460affcae53f87ab745a1ad9d89dc64f783bf9c0",
-    "references/upstream-link-map.json": "c4ac30f24f2b4723b1f948cfa1d96829dbe4b0360168cc38571de3671ff3aef6",
+    "references/upstream-link-map.json": "74a225a9a98180ecaa0b7fc4c33ec3fe3f0da15825a8c6a23c5490941cfb643e",
     "agents/openai.yaml": "019e2318a4f8437fa5e57cd3b6632c8145650237d4052d7ef7740e1b8794bcd5",
-    "references/upstream/SKILL.source.md": "d955a63a222c920a2055df33fda5cf4684f9334f135ac29deb0754178d11f9d5",
+    "references/upstream/SKILL.source.md": "0876e65a1819b6fdfd0f0d2f939705bb9a567aef1db1f4013f8434830f6d5f09",
     "references/upstream/agents/openai.yaml": "962df17a109525d5c1b7273c630b604e4c606f2d3c85d45c3b819cfea33b6955",
     "references/upstream/scripts/heapsnapshot-delta.mjs": "5b39918d616908181f33ecedd16325326d03abda7b810318160d2ca0bd68ddbd"
   },

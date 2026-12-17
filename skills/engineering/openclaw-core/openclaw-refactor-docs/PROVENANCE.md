@@ -15,3 +15,7 @@ The bundled dotskills-derived technical-documentation dependency carries its own
 ## Source refresh — 2026-11-06
 
 Compared original upstream files at the prior recorded commit with 39d85007e9ba04ca502bf06da2ed51d35cbad491. Incorporated only genuine upstream deltas; preserved the Codex root, permissions, companions and safety adaptations. Rebuilt resource hashes and pinned links. Link-rewritten reference bytes were not treated as upstream source changes.
+
+## Upstream successor — 2026-12-17
+
+The standalone source path is absent at af60880785a557d220efb5ea8179198da2bd4ef7. OpenClaw now provides the refactor procedure under `.agents/skills/openclaw-writing/references/refactor-docs.md`. The root links to that procedure; the existing source archive and declared historical pin remain intact.

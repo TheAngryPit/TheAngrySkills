@@ -1,6 +1,6 @@
 ---
 name: openclaw-update
-description: "Route routine updates of an existing local or remote OpenClaw Gateway to its installation owner, with automatic session recovery. Defer to deployment-specific skills when available."
+description: "Update an existing OpenClaw Gateway, including Linux systemd installations: identify the serving installation and follow its update owner. Use the deployment-specific workflow when present."
 ---
 
 # Update OpenClaw
@@ -15,10 +15,10 @@ Read the owner runbook and choose the matching workflow:
 
 | Installation                               | Update path                                                                                                                                                |
 | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Canonical live main checkout and macOS app | [openclaw-live-updater](https://github.com/openclaw/openclaw/blob/39d85007e9ba04ca502bf06da2ed51d35cbad491/.agents/skills/openclaw-live-updater/SKILL.md).                                                                                                |
-| Operator-configured Team server            | [update-team-server](https://github.com/openclaw/openclaw/blob/39d85007e9ba04ca502bf06da2ed51d35cbad491/.agents/skills/update-team-server/SKILL.md).                                                                                                      |
+| Canonical live main checkout and macOS app | [openclaw-live-updater](https://github.com/openclaw/openclaw/blob/af60880785a557d220efb5ea8179198da2bd4ef7/.agents/skills/openclaw-live-updater/SKILL.md).                                                                                                |
+| Operator-configured Team server            | [update-team-server](https://github.com/openclaw/maintainers/blob/main/.agents/skills/update-team-server/SKILL.md).                                        |
 | Other managed deployments                  | Deployment-specific skill/runbook and existing owner, including containers and declarative installations.                                                  |
-| Standard package or single-user source     | [Updating](https://github.com/openclaw/openclaw/blob/39d85007e9ba04ca502bf06da2ed51d35cbad491/docs/install/updating.md) and the [update CLI contract](https://github.com/openclaw/openclaw/blob/39d85007e9ba04ca502bf06da2ed51d35cbad491/docs/cli/update.md), using the owning CLI on the target host/profile. |
+| Standard package or single-user source     | [Updating](https://github.com/openclaw/openclaw/blob/af60880785a557d220efb5ea8179198da2bd4ef7/docs/install/updating.md) and the [update CLI contract](https://github.com/openclaw/openclaw/blob/af60880785a557d220efb5ea8179198da2bd4ef7/docs/cli/update.md), using the owning CLI on the target host/profile. |
 
 Follow the selected workflow's commands, locks, backup/migration requirements, recovery, notification policy, and cleanup. Do not apply standard CLI updates inside a separately managed release or running container, mutate files used by a live Gateway, or overwrite dirty checkouts.
 
@@ -28,7 +28,7 @@ Follow the selected workflow's commands, locks, backup/migration requirements, r
 
 An update request includes routine restart and bounded interruption, subject to deployment policy. **Eligible sessions resume automatically. Do not ask again solely because agents, replies, or tasks are active.** Use the owner's graceful drain and recovery-preserving interruption.
 
-Task cancellation, session aborts, and queue clearing can discard work; do not use them to manufacture idleness or manually replay recovered turns. PTYs do not survive. [Restart recovery](https://github.com/openclaw/openclaw/blob/39d85007e9ba04ca502bf06da2ed51d35cbad491/docs/gateway/restart-recovery.md) owns recovery behavior and limits.
+Task cancellation, session aborts, and queue clearing can discard work; do not use them to manufacture idleness or manually replay recovered turns. PTYs do not survive. [Restart recovery](https://github.com/openclaw/openclaw/blob/af60880785a557d220efb5ea8179198da2bd4ef7/docs/gateway/restart-recovery.md) owns recovery behavior and limits.
 
 If the owner lacks controlled interruption, report or repair that gap within scope. Do not invent force flags, bypass persistence/compatibility gates, or repeat the interruption approval question.
 

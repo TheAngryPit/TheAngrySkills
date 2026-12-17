@@ -1,6 +1,6 @@
 {
   "repository": "https://github.com/openclaw/openclaw",
-  "commit": "39d85007e9ba04ca502bf06da2ed51d35cbad491",
+  "commit": "af60880785a557d220efb5ea8179198da2bd4ef7",
   "path": ".agents/skills/openclaw-test-performance",
   "original_name": "openclaw-test-performance",
   "installed_name": "openclaw-test-performance",
@@ -9,10 +9,11 @@
   "resources": {
     "LICENSE": "9efd316ecf1c4c60f6fd5d26433142fff2b6794d7d328e9bc6179b29bf9c82a4",
     "SKILL.md": "7203d18f936a211b5158203825240f2f7357747eb73355e563608b546c5bdabe",
-    "references/upstream-link-map.json": "db980695312ed0e70376d8e6438197b5b54dc6aeff891f24180d5ba319459f99",
+    "references/upstream-link-map.json": "89962e56137bf86839097f277be64652221d8882c05b1fb713b31dbc3fb8326d",
     "agents/openai.yaml": "2e610b345eaec2056411019dd197e68d6803b45cf4c20611279337f11f15cf4c",
-    "references/upstream/SKILL.source.md": "b094fd7d61e23e536689ea3af73eb6ebb150aa15cf4c6130736f114326c8fc4a",
-    "references/upstream/agents/openai.yaml": "068736f5f68ab510d8b39925892ee8692b3bbdea670a25cc6a725988a3abf2de"
+    "references/upstream/SKILL.source.md": "0f42fa82e135359c55902cb149e207a33bf277509aef9b20de03f3b846f48fde",
+    "references/upstream/agents/openai.yaml": "068736f5f68ab510d8b39925892ee8692b3bbdea670a25cc6a725988a3abf2de",
+    "references/upstream/references/plugin-suites.md": "d44cee3b790dc160b4d8c52e8defa6ecdab87a46ee19dee3edaea5dd38805923"
   },
   "automatic_refresh": "not enabled; reconcile upstream changes against the adaptations before update",
   "source_backup": "sources/openclaw-core",

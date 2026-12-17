@@ -17,3 +17,7 @@ Reviewed `SKILL.md` at `447e14d02460342af4fe2c98dbd5475b15b938d2`; updated the o
 ## Source refresh — 2026-11-06
 
 Compared original upstream files at the prior recorded commit with 39d85007e9ba04ca502bf06da2ed51d35cbad491. Incorporated only genuine upstream deltas; preserved the Codex root, permissions, companions and safety adaptations. Rebuilt resource hashes and pinned links. Link-rewritten reference bytes were not treated as upstream source changes.
+
+## Source refresh — 2026-12-17
+
+Compared the source at `af60880785a557d220efb5ea8179198da2bd4ef7` with the archived source. Updated the archived and packaged resources, preserving the Codex entrypoint and its authority boundaries. Check the owning checkout before executing version-sensitive instructions.

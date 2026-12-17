@@ -8,7 +8,7 @@
   "visibility": "public-promotion-approved",
   "resources": {
     "LICENSE": "9efd316ecf1c4c60f6fd5d26433142fff2b6794d7d328e9bc6179b29bf9c82a4",
-    "SKILL.md": "ad0b18562c726a760d603164e5d95c7228195ac40b0a843ea9694771a48f5495",
+    "SKILL.md": "5018bdad6208a2715eae59962068cebf463dd4ff7ae0199d2302b741ab5680fb",
     "references/upstream-link-map.json": "9b299a604a84d49aa9a73829539537b91a4eed23ba99994e922c12a4819df83b",
     "agents/openai.yaml": "8ed66bb33d0305c36b073b011fcf481e7fd5394db25d3ebb9738479c3372e039",
     "references/technical-documentation/LICENSE": "021abf1cacb291c2b0be92ab078d6c336f859f1bec9a3a3afbc039362971e31e",

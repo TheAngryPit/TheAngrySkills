@@ -419,6 +419,8 @@ def detect_cursor(checkout: Path, root: Path = ROOT) -> dict[str, Any]:
             if family["baseline_commit"] != ledger["commit"]:
                 raise ValueError("pstack family refresh does not match the full-tree baseline")
             expected = cursor_pstack_family.merged_inventory(family_path.parent)
+            result["baseline_mode"] = "mixed-inventory-and-pstack-family"
+            result["pstack_family_baseline"] = family["source_commit"]
         additions_file = root / "sources/cursor-plugins/additions.json"
         if additions_file.is_file():
             additions = json.loads(additions_file.read_text())
@@ -616,6 +618,16 @@ def render_report(report: dict[str, Any]) -> str:
         return "\n".join(f"- {inert_code(value)}" for value in values) or "- None"
 
     head_value = report["latest"]
+    scope = ""
+    if report.get("pstack_family_baseline"):
+        fields = ("changed_skills", "changed_support_files", "new_skills", "removed_skills", "new_support_files", "removed_support_files")
+        pstack = sorted({path for key in fields for path in report[key] if path.startswith("pstack/")})
+        other = sorted({path for key in fields for path in report[key] if not path.startswith("pstack/")})
+        scope = (f"## Scope of changes\n\nPstack family was compared with its reviewed source "
+                 f"`{report['pstack_family_baseline']}`. All other paths use the historical inventory "
+                 f"baseline `{report['baseline']}`. The full lists below include both groups.\n\n"
+                 f"### Pstack family changes ({len(pstack)})\n\n{bullets(pstack)}\n\n"
+                 f"### Other inventory changes ({len(other)})\n\n{bullets(other)}\n\n")
     return f"""{report['marker']}
 # Upstream update proposal: {report['family']} / {report['batch']}
 
@@ -629,7 +641,7 @@ This is a detector report for a reviewable proposal. It does not promote upstrea
 - Candidate content promoted: `false`
 - Existing pins, hashes, provenance, patches, exclusions, global installs and homes: unchanged
 
-## Changed skills
+{scope}## Changed skills (complete inventory)
 
 {bullets(report['changed_skills'])}
 

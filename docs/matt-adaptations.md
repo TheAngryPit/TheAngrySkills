@@ -1,3 +1,9 @@
+## 15 December 2026
+
+Matt renamed `chief-of-staff` to `ea` in [#1612](https://github.com/mattpocock/skills/pull/1612). Select `ea` explicitly. The adaptation keeps delegation and shared notes within the user's authority. Existing local installs can still have the former name.
+
+The upstream [conflict-resolution guide](https://github.com/mattpocock/skills/blob/4cf254eb8ad1036500595515332f8b3030c25cce/docs/engineering/resolving-merge-conflicts.md) records the skill's retirement. Keep the last reviewed executable package pinned to preserve selective staging and conflict review.
+
 ## 14 December 2026
 
 The [manifest](../scripts/matt-adaptations.json) records which skills still need a patch. Writing Beats now uses the original description, which parses as valid YAML. Teach follows the new learning record format and keeps the requirement to check sources. Earlier counts below describe historical reviews.

@@ -198,9 +198,9 @@
     "overlay": "empty"
   },
   {
-    "name": "chief-of-staff",
-    "destination": "skills/mirrors-mattpocock/chief-of-staff",
-    "source_path": "skills/in-progress/chief-of-staff",
+    "name": "ea",
+    "destination": "skills/mirrors-mattpocock/ea",
+    "source_path": "skills/in-progress/ea",
     "overlay": "patch",
     "reviewed_source_revision": "4588b32ecab9ecc9fc8cc6b6c5e7d675b6004b0d",
     "provenance_approval_notice": "Operator authorized first inclusion on 2026-10-06. The bounded host-specific adaptation was approved during the 2026-10-19 refresh. Publication does not authorize installation or activation. MIT attribution is retained in LICENSE.",

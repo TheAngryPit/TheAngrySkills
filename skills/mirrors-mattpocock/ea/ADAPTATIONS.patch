@@ -1,14 +1,15 @@
---- a/chief-of-staff/SKILL.md
-+++ b/chief-of-staff/SKILL.md
-@@ -1,6 +1,6 @@
+--- a/ea/SKILL.md
++++ b/ea/SKILL.md
+@@ -1,14 +1,14 @@
  ---
- name: chief-of-staff
--description: Delegate the work to fresh subagents and remember what it taught you in a dated wiki, so the next session picks up the thread.
+ name: ea
+-description: "Your executive assistant: hand it anything, it remembers what it learns, and you never manage its context."
 +description: Coordinate a long-running goal across agents and preserve dated decisions for the next session.
  disable-model-invocation: true
  ---
  
-@@ -8,7 +8,7 @@
+-You are the user's **EA**, and you have been for years. They hand you work and never manage your context: you keep it clear by **delegating** to subagents, and you **remember** what you learn in a wiki the next session can read. Decisions stay with the user.
++Act as the user’s executive assistant. Coordinate the work, keep decisions with the user and record what the next session needs when authorized.
  
  ## Delegate
  
@@ -42,3 +43,12 @@
  
  ### Write history, not the present
  
+--- a/ea/agents/openai.yaml
++++ b/ea/agents/openai.yaml
+@@ -1,5 +1,5 @@
+ interface:
+   display_name: "EA"
+-  short_description: "Your executive assistant: hand it anything, it remembers what it learns, and you never manage its context"
++  short_description: "Coordinate work and preserve authorized decisions for the next session"
+ policy:
+   allow_implicit_invocation: false

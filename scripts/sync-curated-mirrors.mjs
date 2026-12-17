@@ -182,8 +182,9 @@ function mirrorNote(source, item, sourceCommit) {
     `This skill is vendored from upstream with a \`${source.prefix}\` prefix to avoid ` +
     `global skill-name collisions. ${adaptation} upstream scripts, assets, ` +
     `instructions, licensing, and workflow logic otherwise remain upstream material.\n` +
-    (source.reviewed_patches ?? []).filter(patch => patch.path.startsWith(`${item.directory}/`))
-      .map(patch => `\nReviewed local correction (${patch.path}): ${patch.reason}\n`).join("");
+    [...new Set((source.reviewed_patches ?? [])
+      .filter(patch => patch.path.startsWith(`${item.directory}/`))
+      .map(patch => `\nReviewed local correction (${patch.path}): ${patch.reason}\n`))].join("");
 }
 
 function rootLicense(checkout) {
@@ -298,7 +299,7 @@ function validateFamily(source) {
     const [directory, ...parts] = patch.path.split("/");
     const published = publishedDirectories.get(directory);
     const file = published && path.join(destinationRoot, published, ...parts);
-    if (!file || !existsSync(file) || createHash("sha256").update(readFileSync(file)).digest("hex") !== patch.patched_sha256) {
+    if (!file || !existsSync(file) || createHash("sha256").update(readFileSync(file)).digest("hex") !== (patch.published_sha256 ?? patch.patched_sha256)) {
       failures.push(`${source.id}: reviewed patch missing or modified: ${patch.path}`);
     }
   }

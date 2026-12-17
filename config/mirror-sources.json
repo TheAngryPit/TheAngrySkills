@@ -466,6 +466,39 @@
           "before": "[shared elements inside list items](../SKILL.md#composing-shared-elements-with-list-identity)",
           "after": "[shared elements inside list items](SKILL.md#composing-shared-elements-with-list-identity)",
           "reason": "Point the compiled guide's link copied from references/nextjs.md at this skill's SKILL.md heading; from REFERENCE.md at the skill root, ../SKILL.md names skills/SKILL.md, which does not exist upstream."
+        },
+        {
+          "path": "vercel-cli-with-tokens/SKILL.md",
+          "source_sha256": "c06bea99e75eab07fde4fae26069baa002f82f39b53f07981704c2901551dd4c",
+          "patched_sha256": "db077d0e47592f0ce96d7c329c1a79a8cde4bb98d3c63bf37c3c90ac775beac7",
+          "before": "## Step 1: Locate the Vercel Token\n\nBefore running any Vercel CLI commands, identify where the token is coming from. Work through these scenarios in order:\n\n### A) `VERCEL_TOKEN` is already set in the environment\n\n```bash\nprintenv VERCEL_TOKEN\n```\n\nIf this returns a value, you're ready. Skip to Step 2.\n\n### B) Token is in a `.env` file under `VERCEL_TOKEN`\n\n```bash\ngrep '^VERCEL_TOKEN=' .env 2>/dev/null\n```\n\nIf found, export it:\n\n```bash\nexport VERCEL_TOKEN=$(grep '^VERCEL_TOKEN=' .env | cut -d= -f2-)\n```\n\n### C) Token is in a `.env` file under a different name\n\nLook for any variable that looks like a Vercel token (Vercel tokens typically start with `vca_`):\n\n```bash\ngrep -i 'vercel' .env 2>/dev/null\n```\n\nInspect the output to identify which variable holds the token, then export it as `VERCEL_TOKEN`:\n\n```bash\nexport VERCEL_TOKEN=$(grep '^<VARIABLE_NAME>=' .env | cut -d= -f2-)\n```\n\n### D) No token found — ask the user\n\nIf none of the above yield a token, ask the user to provide one. They can create a Vercel access token at vercel.com/account/tokens.\n\n---\n\n**Important:** Once `VERCEL_TOKEN` is exported as an environment variable, the Vercel CLI reads it natively — **do not pass it as a `--token` flag**. Putting secrets in command-line arguments exposes them in shell history and process listings.\n\n```bash\n# Bad — token visible in shell history and process listings\nvercel deploy --token \"vca_abc123\"\n\n# Good — CLI reads VERCEL_TOKEN from the environment\nexport VERCEL_TOKEN=\"vca_abc123\"\nvercel deploy\n```\n\n## Step 2: Locate the Project and Team\n\nSimilarly, check for the project ID and team scope. These let the CLI target the right project without needing `vercel link`.\n\n```bash\n# Check environment\nprintenv VERCEL_PROJECT_ID\nprintenv VERCEL_ORG_ID\n\n# Or check .env\ngrep -i 'vercel' .env 2>/dev/null\n```\n\n",
+          "after": "## Step 1: Verify access\n\nRun this check in the shell that will run the CLI. Keep shell tracing off.\n\n```bash\nset +x\nif [ -n \"${VERCEL_TOKEN:-}\" ]; then\n  printf '%s\\n' 'Token configured'\nelse\n  printf '%s\\n' 'Token missing'\nfi\n```\n\nIf missing, stop and ask the operator to inject VERCEL_TOKEN through their secret manager. Keep the value out of chat, logs and command arguments. Confirm the account with `vercel whoami` before deployment.\n\n## Step 2: Locate the Project and Team\n\nConfirm the intended project and team against the existing CLI link or the operator's project settings. Avoid printing environment files.\n\n",
+          "reason": "Check token presence without displaying credentials."
+        },
+        {
+          "path": "vercel-cli-with-tokens/SKILL.md",
+          "source_sha256": "db077d0e47592f0ce96d7c329c1a79a8cde4bb98d3c63bf37c3c90ac775beac7",
+          "patched_sha256": "337eb50f35f3c44882226f67658636373f434f6d725d8cf09e82344a8032f7c4",
+          "before": "- **Check the environment for tokens before asking the user.** Look in the current env and `.env` files first.\n",
+          "after": "- Use the presence check in Step 1 before making requests.\n\n",
+          "reason": "Keep credential checks consistent."
+        },
+        {
+          "path": "vercel-cli-with-tokens/SKILL.md",
+          "source_sha256": "337eb50f35f3c44882226f67658636373f434f6d725d8cf09e82344a8032f7c4",
+          "patched_sha256": "9186b003bd55171e408527834e88f1d9a4755b734ba34db2199e4590ab7e30c1",
+          "before": "Check the environment and any `.env` files present:\n\n```bash\nprintenv | grep -i vercel\ngrep -i vercel .env 2>/dev/null\n```\n\n",
+          "after": "Repeat Step 1 in the deployment shell.\n\n",
+          "reason": "Avoid dumping environment values during diagnosis."
+        },
+        {
+          "path": "vercel-cli-with-tokens/SKILL.md",
+          "source_sha256": "9186b003bd55171e408527834e88f1d9a4755b734ba34db2199e4590ab7e30c1",
+          "patched_sha256": "516b1dd8417ac0d2c059c82ad9f093f28009aa6608828fc004ee3ba4e2d75709",
+          "before": "- Ask the user for a fresh token.\n\n",
+          "after": "- Ask the operator to renew access through the secret manager and repeat Step 1.\n\n",
+          "reason": "Keep replacement tokens out of chat.",
+          "published_sha256": "ad3f8c23cf312c24e9964ac7fa7efef5caf0212fcb64a1899bd9e784bd0d3e51"
         }
       ],
       "license_notice": {

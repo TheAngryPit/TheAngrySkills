@@ -5,6 +5,6 @@ Published skill: hyperframes-slideshow
 Source: https://github.com/heygen-com/hyperframes.git
 Source path: skills/slideshow
 Branch: main
-Commit: cb2a61c9dd899404b0c847311809d784f41545ca
+Commit: 08a9f3fa509f39db5f663b2936d4cfcf23c2a87c
 
 This skill is vendored from heygen-com/hyperframes. Naturally namespaced `hyperframes*` names are preserved; generic names receive a `hyperframes-` prefix to avoid global skill-name collisions. Only frontmatter names and concrete references to renamed skill directories are adapted so sibling scripts and documentation remain resolvable after installation. Product and CLI commands, internal identifiers, scripts, tests, assets, and workflow behavior remain upstream material. Automatic source updates arrive through this mirror workflow. See `LICENSE` for the preserved Apache-2.0 terms.

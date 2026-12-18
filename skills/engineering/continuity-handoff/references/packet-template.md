@@ -25,7 +25,7 @@ continuity:
 
 # Mission
 
-<One paragraph describing the current outcome, not the whole project history.>
+<What the next session should accomplish and the decision it needs to make.>
 
 # Work
 
@@ -36,6 +36,7 @@ continuity:
 
 - Active goal: <goal or explicitly none>.
 - Completed checkpoint: <last proven checkpoint>.
+- Evidence as of: <ISO-8601 with timezone>. Recheck <volatile facts and where to verify them>.
 - Resume point: <one exact next action>.
 - Authorization boundary: <what this packet does and does not authorize>.
 - Inherited goal lineage: <source goal ID/state/usage, or explicitly none>.
@@ -132,7 +133,7 @@ the smallest relevant implementation surface. Stop on contradiction.
 
 # Suggested Skills
 
-- <Only capabilities relevant to the next bounded action.>
+- <Skill name> — <the next action it helps with>. Omit entries when none apply.
 
 # Required Acknowledgement
 

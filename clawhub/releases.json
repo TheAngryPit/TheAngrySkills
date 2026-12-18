@@ -1,8 +1,8 @@
 {
   "model-capability-router": {
-    "version": "1.3.1",
+    "version": "1.4.1",
     "name": "Model Capability Router",
-    "changelog": "Verify capabilities on the active agent and channel before recommending a route."
+    "changelog": "Run live skill regression checks on Luna 6 Medium without inheriting the main model or falling back."
   },
   "model-routing-preset-builder": {
     "version": "1.1.1",

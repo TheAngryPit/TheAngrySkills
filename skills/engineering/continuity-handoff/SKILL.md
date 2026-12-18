@@ -36,6 +36,12 @@ proves that the destination does not inherit material transcript weight.
    Canonical Repo Root, and Operational CWD separately. Never identify the task
    by ID alone or assume that the saved project root is itself a Git repository.
 3. Capture the current goal or explicitly state that no active goal exists.
+   Lead with what the next session should decide or do. If the user gave
+   a narrower focus, select evidence for that focus. Date the observations
+   with a timezone and mark volatile facts to verify before relying on them.
+   Under Suggested Skills, pair each useful skill with its next step.
+   Leave the list empty when none helps. Verify availability at the destination
+   before invocation.
 4. Reference existing commits, specs, ledgers, issues, and proof artefacts. Do
    not paste their full contents.
 5. Record accepted decisions, rejected directions with reasons, protected

@@ -1,9 +1,11 @@
 ---
 name: model-capability-router
-description: "Use when the operator asks for model or reasoning-effort routing using a GPT-only or OpenClaw subscription palette, including a standing request."
+description: "Use when the operator asks for model or reasoning-effort routing using a GPT-only or OpenClaw subscription palette, including a standing request, or before running live skill and workflow regression tests."
 ---
 
 # Model Capability Routing
+
+For skill activation, routing and workflow regression tests, run deterministic checks first. If a live turn is needed, explicitly select GPT-6 Luna Medium for the test only, with no model fallback. Never inherit the main agent’s model or retry on Astra. If Luna cannot be pinned, stop the live test and report the gap. Verify the actual model before counting the result. Leave normal work and agent defaults unchanged.
 
 Check the capability the task actually needs before ranking candidates.
 For example, if the task requires listening to an interview, inspect the

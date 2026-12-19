@@ -364,6 +364,7 @@ def run_skillspector(skill_path: Path, report_dir: Path, command: str, timeout: 
                 capture_output=True,
                 text=True,
                 timeout=timeout,
+                errors="replace",
                 env={"PATH": os.environ.get("PATH", "/usr/bin:/bin")},
                 check=False,
             )
@@ -371,14 +372,17 @@ def run_skillspector(skill_path: Path, report_dir: Path, command: str, timeout: 
             stderr_path.write_text(result.stderr, encoding="utf-8")
             external.update({
                 "used": True,
-                "status": "passed" if result.returncode == 0 else "failed",
+                "status": "unverified" if result.returncode == 0 else "failed",
                 "returncode": result.returncode,
                 "stdout_path": str(stdout_path),
                 "stderr_path": str(stderr_path),
+                "note": "Exit zero alone does not establish a clean audit" if result.returncode == 0 else None,
             })
+        except OSError as exc:
+            external.update({"status": "failed", "note": str(exc)})
         except subprocess.TimeoutExpired as exc:
-            stdout_path.write_text(exc.stdout or "", encoding="utf-8")
-            stderr_path.write_text(exc.stderr or "", encoding="utf-8")
+            stdout_path.write_bytes(exc.stdout or b"")
+            stderr_path.write_bytes(exc.stderr or b"")
             external.update({
                 "used": True,
                 "status": "timeout",
@@ -389,7 +393,7 @@ def run_skillspector(skill_path: Path, report_dir: Path, command: str, timeout: 
             })
 
     verdict = deterministic_report["verdict"]
-    if external["used"] and external["status"] != "passed" and verdict in SAFE_VERDICTS:
+    if external["status"] != "passed" and verdict in SAFE_VERDICTS:
         verdict = "needs_human_review"
 
     return {
@@ -472,6 +476,8 @@ def main() -> int:
         return 2
 
     print(render_json_or_human(report, getattr(args, "json", False)))
+    if report.get("report_type") == "skillspector_evidence" and report["skillspector"]["status"] != "passed":
+        return 1
     if report.get("verdict") in BLOCKING_VERDICTS:
         return 1
     return 0

@@ -23,17 +23,21 @@ def npm_view(package: str) -> ToolCheck:
         result = subprocess.run(
             ["npm", "view", package, "version", "time", "--json"],
             check=True,
+            timeout=30,
             capture_output=True,
             text=True,
         )
         payload = json.loads(result.stdout)
-        return ToolCheck(
-            package=package,
-            version=payload.get("version"),
-            modified=(payload.get("time") or {}).get("modified"),
-            ok=True,
-        )
-    except Exception as exc:  # noqa: BLE001 - report tool failure, do not hide it.
+        if not isinstance(payload, dict) or not isinstance(payload.get("version"), str) or not payload["version"].strip():
+            raise ValueError("npm response is missing a valid version")
+        times = payload.get("time")
+        if times is not None and not isinstance(times, dict):
+            raise ValueError("npm response has malformed time metadata")
+        modified = (times or {}).get("modified")
+        if modified is not None and not isinstance(modified, str):
+            raise ValueError("npm response has malformed modified timestamp")
+        return ToolCheck(package=package, version=payload["version"], modified=modified, ok=True)
+    except (OSError, ValueError, subprocess.SubprocessError) as exc:
         return ToolCheck(package=package, version=None, modified=None, ok=False, error=str(exc))
 
 

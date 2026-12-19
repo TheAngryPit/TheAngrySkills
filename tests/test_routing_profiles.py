@@ -1,0 +1,66 @@
+import importlib.util
+import json
+from pathlib import Path
+import tempfile
+import subprocess
+import sys
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1] / 'skills/core/model-capability-router'
+spec = importlib.util.spec_from_file_location('router', ROOT / 'scripts/check-routing-profiles.py')
+router = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(router)
+
+class RoutingProfiles(unittest.TestCase):
+    def setUp(self):
+        self.policy = json.loads((ROOT / 'references/routing-profiles.json').read_text())
+
+    def test_existing_tables_match(self):
+        router.check(ROOT, self.policy)
+        actual = json.loads((ROOT / "references/pstack-role-presets.json").read_text())
+        self.assertEqual(self.policy["preset_projections"]["codex"], actual)
+
+    def test_drift_fails_and_write_repairs_only_table(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'references').mkdir()
+            for name in ('gpt-only', 'openclaw-subscriptions'):
+                source = (ROOT / 'references' / (name + '.md')).read_text()
+                (root / 'references' / (name + '.md')).write_text(source)
+            path = root / 'references/gpt-only.md'
+            original = path.read_text()
+            path.write_text(original.replace('`gpt-6.3-astra`', '`wrong`', 1))
+            with self.assertRaisesRegex(ValueError, 'drift'):
+                router.check(root, self.policy)
+            router.check(root, self.policy, write=True)
+            self.assertEqual(path.read_text(), original)
+
+    def test_preset_projection_valid_unknown_and_drift(self):
+        script = ROOT / 'scripts/check-routing-profiles.py'
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'preset.json'
+            projection = self.policy['preset_projections']['codex']
+            path.write_text(json.dumps(projection))
+            cmd = [sys.executable, str(script), '--preset', str(path), '--variant', 'codex']
+            self.assertEqual(subprocess.run(cmd, capture_output=True).returncode, 0)
+            projection['presets']['equilibrado']['coordinator']['effort'] = 'wrong'
+            path.write_text(json.dumps(projection))
+            self.assertNotEqual(subprocess.run(cmd, capture_output=True).returncode, 0)
+            projection = self.policy['preset_projections']['openclaw-authoring']
+            projection['unexpected'] = True
+            path.write_text(json.dumps(projection))
+            cmd[-1] = 'openclaw-authoring'
+            self.assertNotEqual(subprocess.run(cmd, capture_output=True).returncode, 0)
+
+    def test_duplicate_or_empty_configuration_rejected(self):
+        rows = self.policy['gpt-only']['profiles']
+        rows.append(rows[0].copy())
+        with self.assertRaises(ValueError):
+            router.render(self.policy['gpt-only'])
+        rows.pop()
+        rows[0]['effort'] = ''
+        with self.assertRaises(ValueError):
+            router.render(self.policy['gpt-only'])
+
+if __name__ == '__main__':
+    unittest.main()

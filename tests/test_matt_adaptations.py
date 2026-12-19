@@ -357,3 +357,22 @@ def test_two_refreshes_preserve_history_and_one_current_revision(tmp_path):
     before = matt.file_map(dest)
     matt.refresh(checkout, item, dest)
     assert matt.file_map(dest) == before
+
+
+def test_ask_routes_follow_the_staged_skill_and_existing_guide(tmp_path):
+    matt.check_ask_routes()
+    candidate = tmp_path / "grilling"
+    candidate.mkdir()
+    with pytest.raises(ValueError, match="grilling"):
+        matt.check_ask_routes({"grilling": candidate})
+    (candidate / "SKILL.md").write_text("---\nname: something-else\n---\n")
+    with pytest.raises(ValueError, match="grilling"):
+        matt.check_ask_routes({"grilling": candidate})
+    guide = tmp_path / "ask-pit"
+    guide.mkdir()
+    (guide / "SKILL.md").write_text("[phase](absent.md)")
+    with pytest.raises(ValueError, match="absent.md"):
+        matt.check_ask_routes({"ask-pit": guide})
+    (guide / "SKILL.md").write_text("Use `/handoff`")
+    with pytest.raises(ValueError, match="ambiguous"):
+        matt.check_ask_routes({"ask-pit": guide})

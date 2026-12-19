@@ -238,6 +238,33 @@ def stage_package(checkout, item, destination, work, proposal_root=None):
     return stage
 
 
+def check_ask_routes(staged=None):
+    staged = staged or {}
+    routes = {item["name"]: ROOT / item["destination"] for item in json.loads(CONFIG.read_text())}
+    routes.update({"writing-for-astra": ROOT / "skills/engineering/writing-for-astra",
+                   "continuity-handoff": ROOT / "skills/engineering/continuity-handoff"})
+    routes.update(staged)
+    if "ask-pit" not in routes:
+        return
+    ask = routes["ask-pit"]
+    for doc in (ask / "SKILL.md", ask / "PHASE-BOUNDARIES.md"):
+        text = doc.read_text()
+        for link in re.findall(r"\]\(([^)#]+)", text):
+            if "://" not in link and not (ask / link).resolve().is_relative_to(ask.resolve()):
+                raise ValueError(f"AskPit link escapes package: {link}")
+            if "://" not in link and not (ask / link).is_file():
+                raise ValueError(f"Missing AskPit reference: {link}")
+        for command in set(re.findall(r"`/([a-z0-9-]+)`", text)) - {"clear", "compact"}:
+            if command == "handoff" or command not in routes:
+                raise ValueError(f"Unknown or ambiguous AskPit route: /{command}")
+            target = routes[command] / "SKILL.md"
+            header = target.read_text().split("---", 2) if target.is_file() else []
+            if len(header) != 3 or header[0].strip() or not re.search(
+                rf"^name: *{re.escape(command)} *$", header[1], re.M
+            ):
+                raise ValueError(f"Missing or mismatched AskPit route: /{command}")
+
+
 def refresh_packages(checkout, items, destinations=None, proposal_root=None):
     """Stage every package first; swap them in only when all of them validated."""
     targets = [(item, Path(destination or ROOT / item['destination']))
@@ -247,6 +274,7 @@ def refresh_packages(checkout, items, destinations=None, proposal_root=None):
         for item, destination in targets:
             work = Path(stack.enter_context(tempfile.TemporaryDirectory(prefix='.matt-', dir=destination.parent)))
             staged.append((destination, work, stage_package(checkout, item, destination, work, proposal_root)))
+        check_ask_routes({built.name: built for _, _, built in staged})
         swapped = []
         try:
             for destination, work, built in staged:
@@ -291,6 +319,7 @@ def main(single=None):
     if not items: p.error('Unknown adapted skill')
     if args.check:
         for item in items: validate(ROOT/item['destination'])
+        check_ask_routes()
     elif args.upstream:
         legacy = [item for item in items if item.get('refresh_policy') == 'pinned_legacy']
         if selected and legacy:

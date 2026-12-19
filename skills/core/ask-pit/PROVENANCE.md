@@ -6,7 +6,7 @@ Operator approved batch 01 on 2026-09-12. MIT attribution is retained in LICENSE
 
 ## What changed and why
 
-Retain the AskPit identity and Writing for Astra route. Replace fixed context limits, mandatory context clearing and zero-cost claims with native context decisions. Preserve the workflow map and intentional orchestration.
+Retain the AskPit identity and Writing for Astra route. Route fresh-session continuity to Continuity Handoff and keep drafts separate from execution. Replace fixed context limits, mandatory context clearing and zero-cost claims with native context decisions. Preserve the workflow map and intentional orchestration.
 
 The exact approved difference is [ADAPTATIONS.patch](ADAPTATIONS.patch).
 Basis: [OpenAI Astra guidance](https://developers.openai.com/blog/rethinking-skills-and-prompts-for-gpt-6-astra).

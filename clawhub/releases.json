@@ -15,9 +15,9 @@
     "changelog": "Check the source revision and distinguish missing coverage from missing features."
   },
   "continuity-handoff": {
-    "version": "1.0.5",
+    "version": "1.1.0",
     "name": "Continuity Handoff",
-    "changelog": "Give the next session a first check it can run before retrying an uncertain action."
+    "changelog": "Check the ISA digest on transfer and carry pending operations to the receiver."
   },
   "custom-build-validation": {
     "version": "1.0.5",
@@ -30,9 +30,9 @@
     "changelog": "Report what changed since the last update and show how a blocker cleared."
   },
   "aegis-html-ledger": {
-    "version": "1.0.4",
-    "name": "Aegis HTML Ledger",
-    "changelog": "Refresh the ledger from its source and flag stale views after a failed refresh."
+    "version": "1.1.0",
+    "name": "Aegis Ledger",
+    "changelog": "Generate the local view from ISA.md and check interrupted work before retrying."
   },
   "aegis-structured-execution": {
     "version": "1.0.4",

@@ -43,7 +43,13 @@ proves that the destination does not inherit material transcript weight.
    Leave the list empty when none helps. Verify availability at the destination
    before invocation.
 4. Reference existing commits, specs, ledgers, issues, and proof artefacts. Do
-   not paste their full contents.
+   not paste their full contents. For an Aegis project, run `aegis-html-ledger`
+   with `--check` and read `--json`. Use the ISA as the source even if the
+   HTML is stale. Put the permitted ISA path, revision and SHA-256 in the
+   packet. Add `--isa-sha256 <digest>` to the writer when ISA.md is at the
+   project root. For an unfinished operation include its identity, target and
+   read-only check as the resume point. If access is restricted, use the
+   permitted reference only.
 5. Record accepted decisions, rejected directions with reasons, protected
    state, open gates, known historical gaps, and the exact resume point.
 6. Resolve the source `CODEX_HOME` and `rollout_path` while Codex remains open.
@@ -80,6 +86,19 @@ node scripts/write-continuity-packet.mjs \
 The packet must remain compact. A large transcript summary is a failed handoff.
 
 ## Acknowledge
+
+For an ISA handoff, run the Ledger's `--resume <packet-sha256>` on the receiving
+project before acting. A changed digest means reread the source and reconcile
+the plan. An unresolved operation means inspect its real outcome first, even
+if the sender never received a result. If the tool is unavailable, compare
+the complete ISA.md digest and check pending work directly. A matching
+digest proves file identity only. Never infer permission, completion or a
+safe retry from it.
+
+For an ISA-backed handoff, compare the packet digest with the current
+authorized ISA before resuming. On mismatch, reconcile the new checkpoint.
+A matching snapshot confirms content only. It cannot grant access or prove
+that a pending action completed.
 
 Before changing anything, state:
 

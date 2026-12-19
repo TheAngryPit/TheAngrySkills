@@ -1,0 +1,69 @@
+#!/usr/bin/env python3
+"""Render or check profile tables from the reviewed policy; never edits runtime config."""
+import argparse
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+TABLE = re.compile(r'(?m)^\| (?:Profile|Work) \|.*(?:\n\|.*)+')
+
+def render(edition):
+    columns = edition['columns']
+    if len(columns) != 4:
+        raise ValueError('expected four columns')
+    profiles = edition['profiles']
+    if not profiles or len({p['task'] for p in profiles}) != len(profiles):
+        raise ValueError('empty or duplicate profiles')
+    lines = ['| ' + ' | '.join(columns) + ' |', '|---|---|---|---|']
+    for profile in profiles:
+        if set(profile) != {'task', 'model', 'effort', 'boundary'} or any(not isinstance(v, str) or not v.strip() or '|' in v or '\n' in v for v in profile.values()):
+            raise ValueError('invalid profile')
+        lines.append('| ' + ' | '.join(profile[k] for k in ('task', 'model', 'effort', 'boundary')) + ' |')
+    return '\n'.join(lines)
+
+def check(root, policy, write=False):
+    for name in ('gpt-only', 'openclaw-subscriptions'):
+        path = root / 'references' / (name + '.md')
+        text = path.read_text()
+        matches = list(TABLE.finditer(text))
+        if len(matches) != 1:
+            raise ValueError(f'{path}: expected one profile table')
+        expected = TABLE.sub(lambda _: render(policy[name]), text, count=1)
+        if text != expected:
+            if not write:
+                raise ValueError(f'{path}: profile table drift')
+            path.write_text(expected)
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--target', type=Path, default=ROOT, help='skill root to validate')
+    parser.add_argument('--preset', type=Path, help='read-only preset projection to validate')
+    parser.add_argument('--variant', choices=('codex', 'openclaw-authoring'), help='existing preset projection')
+    parser.add_argument('--print-preset', action='store_true', help='print the selected projection; never writes configuration')
+    parser.add_argument('--write', action='store_true', help='update documentation tables only')
+    args = parser.parse_args()
+    try:
+        policy = json.loads((ROOT / 'references/routing-profiles.json').read_text())
+        if set(policy) != {'gpt-only', 'openclaw-subscriptions', 'preset_projections'}:
+            raise ValueError('unexpected editions')
+        if bool(args.preset or args.print_preset) != bool(args.variant):
+            raise ValueError('--variant requires --preset or --print-preset and vice versa')
+        projections = policy['preset_projections']
+        if set(projections) != {'codex', 'openclaw-authoring'}:
+            raise ValueError('unexpected preset projections')
+        if args.preset and json.loads(args.preset.read_text()) != projections[args.variant]:
+            raise ValueError(f'{args.preset}: preset projection drift or unknown data')
+        check(args.target, policy, args.write)
+        if args.print_preset:
+            print(json.dumps(projections[args.variant], indent=2, ensure_ascii=False))
+            return 0
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        print(f'routing profiles: {exc}', file=sys.stderr)
+        return 1
+    print('routing profile tables: PASS')
+    return 0
+
+if __name__ == '__main__':
+    raise SystemExit(main())

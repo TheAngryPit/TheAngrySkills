@@ -35,10 +35,23 @@ class AuditTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         return json.loads(manifest.read_text())
 
+    def test_playlist_disguised_as_video_is_rejected(self):
+        clip = self.clip('sample')
+        playlist = self.root / 'playlist.mp4'
+        playlist.write_text(f"ffconcat version 1.0\nfile '{clip.name}'\nduration 3\n")
+        for script in (AUDIT, AUDIT.with_name('video_frame_review.py')):
+            with self.subTest(script=script.name):
+                out = self.root / script.stem
+                result = subprocess.run([sys.executable, str(script), str(playlist),
+                                         '--output', str(out)], capture_output=True, text=True)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertFalse(out.exists())
+
     def test_isolated_and_double_pulses(self):
         report = self.audit(self.clip('source', [8, 41, 42]))
         self.assertEqual(report['decoded'], 75)
         self.assertFalse(report['audio_reviewed'])
+        self.assertFalse(report['motion_reviewed'])
         self.assertEqual([(e['frame'], e['width'], e['pts']) for e in report['signals']],
                          [(8, 1, .32), (41, 2, 1.64)])
         from PIL import Image

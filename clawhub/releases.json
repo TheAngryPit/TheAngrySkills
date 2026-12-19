@@ -1,18 +1,18 @@
 {
   "model-capability-router": {
-    "version": "1.4.1",
+    "version": "1.4.2",
     "name": "Model Capability Router",
-    "changelog": "Run live skill regression checks on Luna 6 Medium without inheriting the main model or falling back."
+    "changelog": "Clarify the OpenClaw subscription table and exclude Carbon from automatic routing while preserving explicit choices."
   },
   "model-routing-preset-builder": {
-    "version": "1.1.1",
+    "version": "1.2.0",
     "name": "Model Routing Preset Builder",
-    "changelog": "Check for redundant edits and preserve inherited settings during rollback."
+    "changelog": "Preview a policy against a local snapshot without changing settings. Reject empty comparisons and preserve explicit bindings."
   },
   "docs-skill-builder": {
-    "version": "1.0.9",
+    "version": "1.0.10",
     "name": "Docs Skill Builder",
-    "changelog": "Check the source revision and distinguish missing coverage from missing features."
+    "changelog": "Validate generated files and preserve the previous output when a build fails."
   },
   "continuity-handoff": {
     "version": "1.1.0",
@@ -20,14 +20,14 @@
     "changelog": "Check the ISA digest on transfer and carry pending operations to the receiver."
   },
   "custom-build-validation": {
-    "version": "1.0.5",
+    "version": "1.1.0",
     "name": "OpenClaw Custom Build Validation",
-    "changelog": "Verify which build served the test and distinguish review, validation and adoption."
+    "changelog": "Match each tested binary to its digest, platform, version and runtime or human check. Keep legacy reports readable."
   },
   "aegis-communication-discipline": {
-    "version": "1.0.3",
+    "version": "1.0.4",
     "name": "Aegis Communication Discipline",
-    "changelog": "Report what changed since the last update and show how a blocker cleared."
+    "changelog": "Report meaningful changes once and answer explicit status requests even when a blocker is unchanged."
   },
   "aegis-html-ledger": {
     "version": "1.1.0",
@@ -50,8 +50,8 @@
     "changelog": "Compare unlabeled outputs and check which account performed each action."
   },
   "video-frame-review": {
-    "version": "1.1.1",
+    "version": "1.2.0",
     "name": "Video Frame Review",
-    "changelog": "Include the icon referenced by the agent metadata. Video analysis is unchanged."
+    "changelog": "Link each sample to its sheet and cell, count unique frames and distinguish still images from motion and audio checks."
   }
 }

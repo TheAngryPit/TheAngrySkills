@@ -23,6 +23,7 @@ that account, task and data. For costs, context and optional credits, see the
 | Routine implementation and debugging | Claude Sonnet 5.5 | xhigh | A quality-oriented starting point for bounded coding; high suits faster, well-specified changes. |
 | Complex coding and repository-wide integration | GPT-6.3 Astra or Claude Opus 5.5 | high | Preserve a suitable existing worker; max is exceptional and justified by the work. |
 | Small, well-specified execution | Claude Haiku 5.5 or GPT-6 Luna | high | Haiku is the added general execution candidate; Luna remains useful for suitable narrow work and available allowance. |
+| Substantial bounded execution | Claude Haiku 5.5 or GPT-6 Luna | xhigh | Choose Sonnet/Astra directly when ambiguity or integration risk needs stronger coding; do not require a failed cheap attempt. |
 | Difficult implementation | GPT-6.1 Terra | high | Escalate unresolved design decisions to the coordinator. |
 | Visual detection and identification | GPT-6.1 Terra | low | Fast, economical visual location; use a stronger setting only when it helps the acceptance check. |
 | General screenshot/chart interpretation | GPT-6.1 Terra | medium | Use Argon when the task specifically needs more demanding visual interpretation. |
@@ -69,6 +70,7 @@ subscription. When access, quota or a tool is missing, keep independent work
 moving and identify the gap. Do not reconnect accounts or switch to API
 billing, another subscription or an aggregator without authorization.
 
+Carbon is excluded from automatic routing; preserve explicit bindings.
 Keep Argon distinct from Carbon and Fable distinct from Mythos. Their names
 do not establish entitlement. Check each route before recommending it.
 The [November comparison](gpt62-20261117.md) and

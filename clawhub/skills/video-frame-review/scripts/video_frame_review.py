@@ -14,6 +14,7 @@ import subprocess
 import sys
 import tempfile
 
+LOCAL = ['-protocol_whitelist', 'file', '-format_whitelist', 'mov,matroska,avi,mpegts,flv,ogg,mpeg,webm']
 MAX_FRAMES = 240
 MAX_PAGES = 12
 MAX_FULL_FRAMES = 24
@@ -99,7 +100,7 @@ def dependencies():
 
 
 def probe(path: Path, timeout: float) -> tuple[float, int, int, bool]:
-    raw = run(["ffprobe", "-v", "error", "-show_entries", "format=duration:stream=index,codec_type,width,height", "-of", "json", str(path)], timeout)
+    raw = run(["ffprobe", "-v", "error", *LOCAL, "-show_entries", "format=duration:stream=index,codec_type,width,height", "-of", "json", str(path)], timeout)
     data = json.loads(raw)
     video = next((stream for stream in data.get("streams", []) if stream.get("codec_type") == "video"), None)
     if not video:
@@ -154,7 +155,7 @@ def targets(args: argparse.Namespace, duration: float) -> tuple[float, list[dict
 
 
 def locate_frames(path: Path, requested: list[dict], timeout: float) -> list[dict]:
-    command = ["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_frames", "-show_entries", "frame=best_effort_timestamp_time", "-of", "csv=p=0", str(path)]
+    command = ["ffprobe", "-v", "error", *LOCAL, "-select_streams", "v:0", "-show_frames", "-show_entries", "frame=best_effort_timestamp_time", "-of", "csv=p=0", str(path)]
     with tempfile.TemporaryFile(mode="w+t", encoding="utf-8") as timestamps:
         run(command, timeout, stdout=timestamps)
         timestamps.seek(0)
@@ -190,7 +191,7 @@ def locate_frames(path: Path, requested: list[dict], timeout: float) -> list[dic
 def extract(path: Path, indices: list[int], directory: Path, timeout: float) -> None:
     # Escaped commas are required inside FFmpeg filter expressions.
     expression = "+".join(f"eq(n\\,{index})" for index in indices)
-    run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-nostdin", "-i", str(path), "-map", "0:v:0", "-vf", f"select={expression}", "-fps_mode", "passthrough", "-frames:v", str(len(indices)), "-start_number", "0", str(directory / "%06d.png")], timeout)
+    run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-nostdin", *LOCAL, "-i", str(path), "-map", "0:v:0", "-vf", f"select={expression}", "-fps_mode", "passthrough", "-frames:v", str(len(indices)), "-start_number", "0", str(directory / "%06d.png")], timeout)
     actual = sorted(directory.glob("*.png"))
     if len(actual) != len(indices):
         raise ReviewError(f"expected {len(indices)} extracted frames, found {len(actual)}; inspect FFmpeg stream/filter compatibility")
@@ -252,6 +253,8 @@ def main() -> int:
         input_path = args.input.expanduser().resolve(strict=True)
         if not input_path.is_file():
             raise ReviewError("input must be a local file")
+        if args.output.expanduser().is_symlink():
+            raise ReviewError("output must not be a symlink")
         output = args.output.expanduser().resolve()
         if output.exists():
             raise ReviewError(f"output already exists: {output}; choose a new directory")
@@ -269,11 +272,18 @@ def main() -> int:
             with pil[0].open(frames[unique_indices[0]]) as first_frame:
                 displayed_size = first_frame.size
             sheets, full = render(args, output, requested, frames, displayed_size, pil)
+        by_time = {item["requested_seconds"]: item for item in requested}
+        for sheet in sheets:
+            for index, seconds in enumerate(sheet["requested_times"], 1):
+                by_time[seconds].update(sheet=sheet["file"], cell=index)
+        for selection in full:
+            by_time[selection["requested_seconds"]]["full"] = selection["file"]
         manifest = {
             "input": str(input_path), "duration_seconds": duration, "video_dimensions": list(displayed_size),
             "probed_stream_dimensions": [width, height],
             "coverage": {"start_seconds": args.start, "end_seconds_exclusive": end, "regular_interval_seconds": args.interval, "dense_intervals": [{"start_seconds": a, "end_seconds_exclusive": b, "step_seconds": c} for a, b, c in args.dense]},
-            "audio_stream_present": has_audio, "audio_reviewed": False,
+            "audio_stream_present": has_audio, "audio_reviewed": False, "motion_reviewed": False,
+            "unique_frames": len(unique_indices),
             "limits": {"max_frames": args.max_frames, "page_size": args.page_size, "max_pages": MAX_PAGES, "max_full_frames": MAX_FULL_FRAMES},
             "samples": requested, "contact_sheets": sheets, "full_frames": full,
             "limitations": ["Visual samples do not prove events between frames or outside the coverage window.", "Timestamps are decoded-frame presentation timestamps; requested times may map to later frames or the last available frame.", "Audio was not analyzed; use a separate authorized audio workflow if needed.", "Full frames preserve decoded pixel dimensions, not the source's compressed bitstream or exact color metadata."],

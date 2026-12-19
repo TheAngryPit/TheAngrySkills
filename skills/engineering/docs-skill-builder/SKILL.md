@@ -29,6 +29,12 @@ Default behavior is repo/latest. If the operator gives a repository or tool name
 
 For arbitrary repositories, the only intended difference from Hindsight is a required mapping step before generation. Hindsight has a known docs tree; other tools do not. Inspect the latest repo tree, identify the real docs/site/API/example paths, then pass those paths explicitly to the scaffold.
 
+
+Treat the scaffold as unfinished until generation succeeds. Report only
+the selected coverage. Review unselected roots. On a missing, empty,
+overlapping or colliding selection, fix the selection and regenerate.
+Keep the previous output intact if verification or replacement fails.
+
 ## Use When
 
 - The user wants external docs available locally as a Codex skill.

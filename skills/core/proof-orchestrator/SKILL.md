@@ -18,9 +18,9 @@ Map the claim to the weakest proof level that would still be honest. If the user
 
 - `implemented`: files/config/docs changed and inspected.
 - `code_proven`: current source inspection supports the claim.
-- `test_proven`: fresh automated tests support the claim.
-- `runtime_proven`: fresh evidence on the supported runtime path supports the claim.
-- `end_to_end_proven`: fresh evidence across the real user-visible path supports the claim.
+- `test_proven`: applicable automated tests support the claim.
+- `runtime_proven`: applicable evidence on the supported runtime path supports the claim.
+- `end_to_end_proven`: applicable evidence across the real user-visible path supports the claim.
 
 Never upgrade one level into another. Say `not_proven_yet` when the available evidence is weaker than the claim.
 
@@ -29,8 +29,9 @@ Never upgrade one level into another. Say `not_proven_yet` when the available ev
 1. Restate the claim as a falsifiable sentence.
 2. Identify the required proof level and why.
 3. Route to the smallest existing skill or proof surface that can falsify it.
-4. Run or request the proof. Do not summarize stale proof as current proof.
-5. Report the strongest safe truth, proof gaps, and next proof step.
+4. Reuse existing proof only after matching the relevant source revision, runtime environment and claim scope, including the actual artifact identity where applicable. If any relevant input changed or is unknown, rerun the affected proof or report the gap. A passing result on another path or environment is not current proof.
+5. Run or request the missing proof; do not summarize stale proof as current proof.
+6. Report the strongest safe truth, proof gaps, and next proof step.
 
 ## Proof Paths
 
@@ -49,7 +50,7 @@ Never upgrade one level into another. Say `not_proven_yet` when the available ev
 Use these words precisely:
 
 - Say `implemented` only for changed files or configs.
-- Say `test_proven` only when the relevant fresh test actually ran and passed.
+- Say `test_proven` only when the relevant test ran, passed and remains applicable.
 - Say `runtime_proven` only when the supported runtime path was exercised.
 - Say `end_to_end_proven` only when the real user-visible flow was exercised.
 - Say `inconclusive` when the proof surface failed, was blocked, or measured the wrong thing.

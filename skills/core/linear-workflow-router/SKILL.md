@@ -11,6 +11,20 @@ is only for status, read the authoritative record and leave both untouched.
 
 Use this skill before creating, reading, or relying on Linear issues, PR workflows, or Linear-shaped local slice/task artifacts.
 
+## Read or change?
+
+“Is ENG-42 done?” reads the linked issue. “Finish the code for ENG-42” changes
+the code. Neither request moves the issue. For “Move ENG-42 to Done”, check
+the team, issue ID and team-specific state. If already there, report that and
+skip the write.
+
+For an authorized change, match the returned ID and changed fields to the
+request. If the reply is incomplete, ambiguous or timed out, read the target
+again before retrying. For creation, reconcile against the original request
+and existing links first. Report an unverified outcome if you cannot establish
+what happened. An accepted request or local checkbox alone proves no change
+in Linear.
+
 ## Core rule
 
 First classify the work mode. Then choose the tracking surface.

@@ -1,6 +1,6 @@
 ---
 name: gtm-get-better
-description: Weekly compound learning loop for the founder-gtm plugin. Reads outreach logs across all channels (X DMs, LinkedIn, cold email), classifies replies using the standard rubric (positive / objection / neutral / OOO / negative) on the first inbound message per thread, tallies metrics per-person-enrolled (not per-email) and sliced by play / channel / touch number, identifies winning hooks/subjects/openers, and writes timestamped updates to sales-pack.md plus per-channel learned-*.md files so the next campaign produces sharper messages. Includes a retirement rule (N>=15 sends, 0 positive replies, 2+ cycles → retire). Use weekly, after any campaign has had 7+ days to collect replies, when the founder runs /gtm-get-better, asks to learn from past outreach, or asks what's working.
+description: Weekly compound learning loop for the founder-gtm plugin. Reads outreach logs across all channels (X DMs, LinkedIn, cold email), classifies replies using the standard rubric (positive / objection / neutral / OOO / negative) on the first inbound message per thread, tallies metrics per-person-enrolled (not per-email) and sliced by play / channel / touch number, identifies winning hooks/subjects/openers, and writes timestamped updates to sales-pack.md plus per-channel learned-*.md files so the next campaign produces sharper messages. Includes a retirement rule (N>=15 enrolled people, 0 positive replies, 2+ cycles → retire). Use weekly, after any campaign has had 7+ days to collect replies, when the founder runs /gtm-get-better, asks to learn from past outreach, or asks what's working.
 ---
 
 # Get Better, compound learning loop
@@ -79,31 +79,31 @@ If yes, show each unreplied prospect one at a time and ask: positive / objection
 
 ### Step 3: Compute metrics
 
-For the lookback window, compute per channel **and** per play (using the `campaign` field in each log row, which matches a play name):
+Run the read-only calculator on the selected window before comparing channels.
+Use ISO timestamps with offsets. The end is exclusive. For all time, start at
+the earliest recorded send.
 
-**The denominator is unique people enrolled, not messages sent.** A 4-touch sequence inflates message counts and makes plays incomparable. Always divide by people who got at least one message.
-
-```
-For each (channel, play):
-  enrolled              = count(unique prospects with at least one outbound sent)
-  total_sent            = sum of all outbound messages
-  any_reply             = count(unique prospects with at least one reply of any kind)
-  positive_replies      = count(unique prospects whose first reply was positive)
-  objection_replies     = count(unique prospects whose first reply was objection)
-  neutral_replies       = count(unique prospects whose first reply was neutral)
-  ooo_replies           = count(unique prospects whose first reply was OOO)
-  negative_replies      = count(unique prospects whose first reply was negative)
-
-  reply_rate            = any_reply / enrolled
-  positive_rate         = positive_replies / enrolled
-  pos_plus_obj_rate     = (positive + objection) / enrolled
-  ooo_filtered_rate     = positive_replies / max(1, enrolled - ooo_replies)
+```sh
+python3 -B <skill-dir>/scripts/cohorts.py outreach-log --start 2026-05-13T17:30:00Z --end 2026-05-27T17:30:00Z
 ```
 
-Also compute **per touch** within the cold-email channel:
-- `positives_attributable_to_touch_N` (which touch produced the first reply, by touch number)
+Use the send logs from the three outreach skills. For manual replies record
+`timestamp`, `campaign`, `channel` (`x-dms` or `linkedin`), the same
+`prospect.user_id` or `prospect.linkedin_url` and `classification`.
+Only confirmed sends count. Queued contacts and drafts stay out.
 
-This tells the founder which follow-up is actually working. The common finding: touch 3 often produces more positives than touch 1.
+Read each campaign and channel separately. Count people once per cohort,
+using their earliest first reply. One reply from two people is 1/2 (50%),
+even after four touches. Report `total_sent` separately. The reply, positive
+and positive-plus-objection rates use enrolled people. The OOO-filtered rate
+excludes OOO recipients and is unavailable when nobody remains eligible.
+For email, attribute positives by recorded touch, keeping unknowns separate.
+
+Inspect `coverage` before drawing conclusions. A missing reply log, unmatched
+reply or ambiguous identity needs reconciliation before judging the affected
+cohort. Never treat missing data as zero replies or sum cohort sizes as unique
+people without verifying overlap. On calculator failure, report the gap before
+writing results, retiring a play or recommending a winner.
 
 ### Step 4: Classify what's working
 
@@ -125,7 +125,7 @@ The N≥15 threshold is intentionally lower than enterprise growth teams use (N�
 For each play that meets the retirement bar (0 positive, N≥15, ≥2 cycles run):
 
 ```
-Question: "Play '{name}' has {N} sends, 0 positive replies, {X} OOO. This is the second cycle with these numbers. Retire?"
+Question: "Play '{name}' has {N} enrolled people, 0 positive replies, {X} OOO. This is the second cycle with these numbers. Retire?"
 Options:
 - Retire it (mark status: retired in plays/{name}.md)
 - Iterate the messaging (run /gtm-design-play in iteration mode on this play)
@@ -143,7 +143,7 @@ Append a timestamped block to the `## Update log` section at the bottom of `sale
 ### Update — 2026-05-27 (from /gtm-get-better)
 
 **Window:** since 2026-05-13 (14 days)
-**Total enrolled across plays:** 87
+**Total enrolled across plays:** 87 (verified disjoint cohorts)
 **First replies:** 14 (6 positive, 3 objections, 2 neutral, 3 OOO)
 **Positive rate (people enrolled):** 6.9%
 **OOO-filtered positive rate:** 7.1%
@@ -151,16 +151,16 @@ Append a timestamped block to the `## Update log` section at the bottom of `sale
 **By play:**
 | Play | Channel | Enrolled | Reply | Positive | Pos+Obj | Status |
 |---|---|---|---|---|---|---|
-| seed-funded-vp-eng-2026-01 | email | 38 | 18% | 10.5% | 13.2% | winner — double down |
-| x-shipped-evals-2026-01    | x-dms | 24 | 16% | 8.3%  | 8.3%  | winner — double down |
-| linkedin-ai-pms-2026-01    | li    | 25 | 8%  | 0%    | 4%    | retire after this cycle |
+| seed-funded-vp-eng-2026-01 | email | 38 | 18.4% | 10.5% | 13.2% | winner — double down |
+| x-shipped-evals-2026-01    | x-dms | 24 | 16.7% | 8.3%  | 8.3%  | winner — double down |
+| linkedin-ai-pms-2026-01    | li    | 25 | 12% | 0%    | 8%    | retirement candidate after two cycles |
 
 **By touch (cold email):**
 | Touch | Sent | Positive | % of positives |
 |---|---|---|---|
-| 1 | 38 | 2 | 33% |
-| 2 | 32 | 3 | 50% |
-| 3 | 24 | 1 | 17% |
+| 1 | 38 | 2 | 50% |
+| 2 | 32 | 1 | 25% |
+| 3 | 24 | 1 | 25% |
 | 4 | (not run yet) | — | — |
 
 **What worked:**

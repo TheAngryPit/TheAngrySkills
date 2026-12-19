@@ -25,6 +25,10 @@ When this policy is used inside T3 Code, read the conditional
 existing role choices to host capabilities; it does not replace the native
 Codex policy or authorize another model, provider or spending route.
 
+## Profile policy validation
+
+`references/routing-profiles.json` supplies the two edition tables and preserves the existing Codex and OpenClaw authoring preset projections. These projections differ; do not treat either as a live setting or overwrite an explicit binding. Run `python3 scripts/check-routing-profiles.py` to check the packaged tables. Use `--preset PATH --variant codex` or `--variant openclaw-authoring` to compare an existing preset read-only; `--print-preset --variant ...` outputs the selected projection. `--write` updates documentation tables only. Check actual channel support, permissions and billing separately.
+
 ## Execution arrangement
 
 Keep small, tightly coupled work and immediate follow-ups with the agent that

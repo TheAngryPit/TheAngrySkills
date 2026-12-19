@@ -95,7 +95,13 @@ function parseAuditJson(paths, profile) {
   const result = run("python3", pythonArgs(paths, profile, true));
   if (result.status !== 0) printResult(result);
   if (result.status !== 0) process.exit(result.status ?? 1);
-  return JSON.parse(result.stdout);
+  const payload = JSON.parse(result.stdout);
+  const valid = (value) => Number.isSafeInteger(value) && value >= 0;
+  if (payload?.profile !== profile || !Array.isArray(payload.results) || !payload.results.length ||
+      payload.results.some((item) => !valid(item?.counts?.error) || !valid(item?.counts?.warning))) {
+    throw new Error("Missing or invalid skill audit results");
+  }
+  return payload;
 }
 
 function hasWarningsOrErrors(payload) {
@@ -104,7 +110,10 @@ function hasWarningsOrErrors(payload) {
 
 function writeProof(paths, profile, proofPath) {
   const result = run("python3", pythonArgs(paths, profile, false));
-  if (result.status !== 0 && !result.stdout) printResult(result);
+  if (result.status !== 0 || !result.stdout.trim()) {
+    printResult(result);
+    process.exit(result.status || 1);
+  }
   fs.mkdirSync(path.dirname(proofPath), { recursive: true });
   fs.writeFileSync(proofPath, result.stdout);
   return result;
@@ -114,7 +123,11 @@ function commandScore(argv) {
   const profile = takeFlag(argv, "--profile") || "shared";
   const json = hasFlag(argv, "--json");
   if (argv.length !== 1) usage();
-  const result = run("python3", pythonArgs([argv[0]], profile, json));
+  if (json) {
+    process.stdout.write(JSON.stringify(parseAuditJson([argv[0]], profile), null, 2) + "\n");
+    return;
+  }
+  const result = run("python3", pythonArgs([argv[0]], profile, false));
   printResult(result);
   process.exit(result.status ?? 1);
 }
@@ -132,32 +145,32 @@ function commandCheck(argv) {
       ? path.join(REPO_ROOT, "reports", `skill-audit-${profile}.md`)
       : emitProof || null;
 
+  const payload = strict || json || proofPath ? parseAuditJson([root], profile) : null;
   if (proofPath) {
-    const proof = writeProof([root], profile, path.resolve(REPO_ROOT, proofPath));
+    writeProof([root], profile, path.resolve(REPO_ROOT, proofPath));
     if (!json) process.stdout.write(`wrote_proof: ${path.resolve(REPO_ROOT, proofPath)}\n`);
-    if (proof.status !== 0 && !strict) process.exit(proof.status ?? 1);
   }
-
-  if (strict) {
-    const payload = parseAuditJson([root], profile);
-    if (json) process.stdout.write(`${JSON.stringify(payload, null, 2)}\n`);
-    else if (!proofPath) {
-      const result = run("python3", pythonArgs([root], profile, false));
-      printResult(result);
-    }
-    process.exit(hasWarningsOrErrors(payload) ? 1 : 0);
-  }
-
-  if (!proofPath || json) {
-    const result = run("python3", pythonArgs([root], profile, json));
+  if (json) {
+    process.stdout.write(JSON.stringify(payload, null, 2) + "\n");
+  } else if (!proofPath) {
+    const result = run("python3", pythonArgs([root], profile, false));
     printResult(result);
-    process.exit(result.status ?? 1);
+    if (result.status !== 0) process.exit(result.status ?? 1);
   }
+  if (strict && hasWarningsOrErrors(payload)) process.exitCode = 1;
 }
 
 function commandExternal(argv) {
   const json = hasFlag(argv, "--json");
   const result = run("python3", [EXTERNAL_AUDITORS]);
+  if (result.status === 0) {
+    const { checks } = JSON.parse(result.stdout);
+    if (!Array.isArray(checks) || !checks.length ||
+        checks.some((item) => item?.ok !== true || typeof item.package !== "string" || !item.package.trim() ||
+          typeof item.version !== "string" || !item.version.trim())) {
+      throw new Error("Missing or unsuccessful external auditor checks");
+    }
+  }
   if (json) {
     printResult(result);
   } else if (result.status === 0) {

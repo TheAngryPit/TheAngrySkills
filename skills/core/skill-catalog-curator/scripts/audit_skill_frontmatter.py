@@ -345,7 +345,10 @@ def main() -> int:
 
     skill_dirs: list[Path] = []
     for raw in args.paths:
-        skill_dirs.extend(find_skill_dirs(Path(raw).expanduser().resolve()))
+        matches = find_skill_dirs(Path(raw).expanduser().resolve())
+        if not matches:
+            parser.error(f"No skills found under {raw}")
+        skill_dirs.extend(matches)
 
     results = [audit_skill(skill_dir, args.profile) for skill_dir in sorted(set(skill_dirs))]
     if args.json:

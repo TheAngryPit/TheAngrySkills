@@ -204,7 +204,7 @@ Security verdicts are separate from quality scores:
 - `blocked_unscannable`
 
 SkillSpector or other external scanners may be used later as evidence adapters,
-but they do not replace local deterministic deny rules.
+but they do not replace local deterministic deny rules. The SkillSpector adapter has no validated clean-result schema: unavailable, failed, or exit-zero unverified output requires human review and a nonzero command exit. Its deterministic verdict remains separately reported; blocked verdicts remain blocked.
 
 To manually check whether the external Sensei comparator changed:
 

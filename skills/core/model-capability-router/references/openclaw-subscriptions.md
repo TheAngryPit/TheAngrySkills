@@ -41,6 +41,7 @@ Verify quota, data scope and billing before switching routes.
 | Complex coding and repository-wide integration | GPT-6.3 Astra or Claude Opus 5.5 | high | Preserve a suitable existing worker; max is exceptional and justified by the work. |
 | Small, well-specified execution | Claude Haiku 5.5 or GPT-6 Luna | high | Haiku is the added general execution candidate; Luna remains useful for suitable narrow work and available allowance. |
 | Substantial bounded execution | Claude Haiku 5.5 or GPT-6 Luna | xhigh | Choose Sonnet/Astra directly when ambiguity or integration risk needs stronger coding; do not require a failed cheap attempt. |
+| Difficult implementation | GPT-6.1 Terra | high | Escalate unresolved design decisions to the coordinator. |
 | Visual detection and identification | GPT-6.1 Terra | low | Fast, economical visual location; use a stronger setting only when it helps the acceptance check. |
 | General screenshot/chart interpretation | GPT-6.1 Terra | medium | Use Argon when the task specifically needs more demanding visual interpretation. |
 | Difficult OCR, counting and multimodal analysis | Gemini 4 Argon | high | Terra high remains a useful extraction choice; select for workload, latency and allowance. |

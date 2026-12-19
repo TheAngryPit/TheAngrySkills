@@ -119,7 +119,7 @@ class SecurityAdmissionPipelineTests(unittest.TestCase):
             self.assertTrue((quarantine_path / "SKILL.md").exists())
             self.assertTrue((quarantine_path / "quarantine-meta.json").exists())
 
-    def test_skillspector_unavailable_does_not_override_deterministic_verdict(self) -> None:
+    def test_skillspector_unavailable_requires_review(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             report = self.pipeline.run_skillspector(
                 self.fixtures / "safe-basic",
@@ -132,7 +132,7 @@ class SecurityAdmissionPipelineTests(unittest.TestCase):
         self.assertFalse(report["skillspector"]["available"])
         self.assertFalse(report["skillspector"]["used"])
         self.assertEqual(report["deterministic_verdict"], "safe_to_install")
-        self.assertEqual(report["verdict"], "safe_to_install")
+        self.assertEqual(report["verdict"], "needs_human_review")
 
     def test_skillspector_failure_marks_safe_candidate_for_review(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

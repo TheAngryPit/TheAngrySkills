@@ -1,0 +1,466 @@
+{
+  "gpt-only": {
+    "columns": [
+      "Profile",
+      "Model",
+      "Effort",
+      "Use"
+    ],
+    "profiles": [
+      {
+        "task": "Daily work, coordination and focused research",
+        "model": "`gpt-6.3-astra`",
+        "effort": "`medium`",
+        "boundary": "Preserve useful context across follow-ups."
+      },
+      {
+        "task": "Difficult decisions and complex integration",
+        "model": "`gpt-6.3-astra`",
+        "effort": "`high`",
+        "boundary": "Own the decision, review the actual diff and verify the outcome."
+      },
+      {
+        "task": "Exceptional reasoning",
+        "model": "`gpt-6.3-astra`",
+        "effort": "`xhigh`",
+        "boundary": "Use when deeper reasoning materially changes a difficult decision."
+      },
+      {
+        "task": "General worker",
+        "model": "`gpt-6.1-terra`",
+        "effort": "`medium`",
+        "boundary": "Define the scope and acceptance check. Leave scope changes to the coordinator."
+      },
+      {
+        "task": "Visual detection and identification",
+        "model": "`gpt-6.1-terra`",
+        "effort": "`low`",
+        "boundary": "Locate or identify elements in an image when additional reasoning does not improve the required result."
+      },
+      {
+        "task": "Visual interpretation",
+        "model": "`gpt-6.1-terra`",
+        "effort": "`medium`",
+        "boundary": "Interpret images, charts, drawings and screenshots."
+      },
+      {
+        "task": "Demanding visual extraction",
+        "model": "`gpt-6.1-terra`",
+        "effort": "`high`",
+        "boundary": "Difficult OCR, structured fields, text localization and demanding counting."
+      },
+      {
+        "task": "Multistep computer use",
+        "model": "`gpt-6.1-terra`",
+        "effort": "`high`",
+        "boundary": "Complete desktop or browser operations with several steps and verify the resulting state; use `xhigh` when the quality gain justifies the added cost and wait."
+      },
+      {
+        "task": "Professional work with tools",
+        "model": "`gpt-6.1-terra`",
+        "effort": "`high`",
+        "boundary": "Starting point for tool-based work with documents, spreadsheets, forms and applications that produces a verifiable deliverable."
+      },
+      {
+        "task": "Exceptional Terra execution",
+        "model": "`gpt-6.1-terra`",
+        "effort": "`max`",
+        "boundary": "Use when demonstrated quality gains justify the additional consumption and latency; not a habitual default."
+      },
+      {
+        "task": "Bounded subtask",
+        "model": "`gpt-6-luna`",
+        "effort": "`high`",
+        "boundary": "Narrow, well-specified work with clear ownership and acceptance checks."
+      },
+      {
+        "task": "Complex engineering",
+        "model": "`gpt-6.1-terra`",
+        "effort": "`high`",
+        "boundary": "Implementation or transformation with a concrete outcome and verification."
+      },
+      {
+        "task": "Routine checks",
+        "model": "`gpt-6-luna`",
+        "effort": "`medium`",
+        "boundary": "Verify a concrete result."
+      }
+    ]
+  },
+  "openclaw-subscriptions": {
+    "columns": [
+      "Work",
+      "Starting choice",
+      "Effort / native control",
+      "Selection boundary"
+    ],
+    "profiles": [
+      {
+        "task": "Home, daily work and focused research",
+        "model": "GPT-6.3 Astra",
+        "effort": "medium",
+        "boundary": "Use high for sustained work or decisions. Verify audio and video support on the actual route before relying on them."
+      },
+      {
+        "task": "Coordination, synthesis and integration",
+        "model": "GPT-6.3 Astra",
+        "effort": "medium",
+        "boundary": "Check the result and reject speculative work."
+      },
+      {
+        "task": "General worker",
+        "model": "GPT-6.1 Terra",
+        "effort": "medium",
+        "boundary": "Keep the brief narrow and verify the actual change."
+      },
+      {
+        "task": "Planning, review and difficult judgment",
+        "model": "Claude Opus 5.5 or GPT-6.3 Astra",
+        "effort": "high",
+        "boundary": "Choose directly for the task and existing context. Use Opus xhigh or Astra xhigh only when the problem warrants deeper work."
+      },
+      {
+        "task": "Hard open-ended technical work and expert consultation",
+        "model": "Claude Fable 5.2 or GPT-6.3 Astra",
+        "effort": "Fable medium/high; Astra medium",
+        "boundary": "Use Fable medium for analysis/consultation and high for demanding technical execution when exposed; xhigh/max only when justified. Live account/adapter availability still needs checking."
+      },
+      {
+        "task": "Routine implementation and debugging",
+        "model": "Claude Sonnet 5.5",
+        "effort": "xhigh",
+        "boundary": "A quality-oriented starting point for bounded coding; high suits faster, well-specified changes."
+      },
+      {
+        "task": "Complex coding and repository-wide integration",
+        "model": "GPT-6.3 Astra or Claude Opus 5.5",
+        "effort": "high",
+        "boundary": "Preserve a suitable existing worker; max is exceptional and justified by the work."
+      },
+      {
+        "task": "Small, well-specified execution",
+        "model": "Claude Haiku 5.5 or GPT-6 Luna",
+        "effort": "high",
+        "boundary": "Haiku is the added general execution candidate; Luna remains useful for suitable narrow work and available allowance."
+      },
+      {
+        "task": "Substantial bounded execution",
+        "model": "Claude Haiku 5.5 or GPT-6 Luna",
+        "effort": "xhigh",
+        "boundary": "Choose Sonnet/Astra directly when ambiguity or integration risk needs stronger coding; do not require a failed cheap attempt."
+      },
+      {
+        "task": "Difficult implementation",
+        "model": "GPT-6.1 Terra",
+        "effort": "high",
+        "boundary": "Escalate unresolved design decisions to the coordinator."
+      },
+      {
+        "task": "Visual detection and identification",
+        "model": "GPT-6.1 Terra",
+        "effort": "low",
+        "boundary": "Fast, economical visual location; use a stronger setting only when it helps the acceptance check."
+      },
+      {
+        "task": "General screenshot/chart interpretation",
+        "model": "GPT-6.1 Terra",
+        "effort": "medium",
+        "boundary": "Use Argon when the task specifically needs more demanding visual interpretation."
+      },
+      {
+        "task": "Difficult OCR, counting and multimodal analysis",
+        "model": "Gemini 4 Argon",
+        "effort": "high",
+        "boundary": "Terra high remains a useful extraction choice; select for workload, latency and allowance."
+      },
+      {
+        "task": "Multistep browser/desktop operation",
+        "model": "GPT-6.1 Terra",
+        "effort": "high",
+        "boundary": "Opus/Sonnet or Argon are alternatives when the actual provider exposes the required image and computer-use tools. Vision accuracy alone is not GUI proof."
+      },
+      {
+        "task": "Professional work across documents and applications",
+        "model": "Gemini 4 Argon",
+        "effort": "high",
+        "boundary": "Terra high is the faster general tool-work choice; compare the required deliverable and account allowance."
+      },
+      {
+        "task": "Long-context analysis, code explanation and multimodal reasoning",
+        "model": "Gemini 3.1 Pro",
+        "effort": "high",
+        "boundary": "Include Pro as a distinct available option; its older benchmarks are not current Argon results."
+      },
+      {
+        "task": "Fast interactive summaries and structured tool work",
+        "model": "Gemini 3.8 Flash",
+        "effort": "low for simple work; medium for tool work",
+        "boundary": "Prefer shallow, checkable tasks; fast token generation does not establish low complete-task cost."
+      },
+      {
+        "task": "High-volume classification, extraction and routing",
+        "model": "Gemini 3.5 Flash-Lite",
+        "effort": "minimal or low, when exposed",
+        "boundary": "Inputs must be narrow and outputs independently checkable; not the default for autonomous administration."
+      },
+      {
+        "task": "X/web-grounded work and an additional coding/review perspective",
+        "model": "Grok 4.7",
+        "effort": "high; xhigh when justified",
+        "boundary": "Verify search tools and sources. Consider Grok Build Fast for bounded coding only when advertised and authorized."
+      }
+    ]
+  },
+  "preset_projections": {
+    "codex": {
+      "schema_version": 1,
+      "default_preset": "equilibrado",
+      "selection_rule": "A preset recommends defaults only for unbound pstack roles. Equilibrado is the default for a new setup with no existing role choices when no preset is named; it never rewrites existing role choices. Show any preserved binding that differs from a selected preset as an explicit override. Preserve explicit role model/effort values, panel lists, aliases, named-specialist bindings, and the operator's selected main model and effort. A missing required model or effort remains unchanged and needs a choice; do not silently substitute. Choose one mode: a role-aware preset or one upstream global budget, never both.",
+      "classes": {
+        "execution": "Roles that implement, repair, tune, or run candidate software changes.",
+        "judgment_planning": "Roles that plan, explain, design, synthesize, cross-judge, or review.",
+        "exploration_tooling": "Narrow discovery, investigation, or tool-oriented roles."
+      },
+      "presets": {
+        "economia": {
+          "label": "Economia",
+          "coordinator": {
+            "model": "gpt-6.3-astra",
+            "effort": "high"
+          },
+          "classes": {
+            "execution": {
+              "model": "gpt-6-luna",
+              "effort": "high"
+            },
+            "judgment_planning": {
+              "model": "gpt-6.3-astra",
+              "effort": "medium"
+            },
+            "exploration_tooling": {
+              "model": "gpt-6-luna",
+              "effort": "high"
+            }
+          }
+        },
+        "equilibrado": {
+          "label": "Equilibrado",
+          "coordinator": {
+            "model": "gpt-6.3-astra",
+            "effort": "medium"
+          },
+          "classes": {
+            "execution": {
+              "model": "gpt-6.1-terra",
+              "effort": "medium",
+              "bounded_small_effort": "medium"
+            },
+            "judgment_planning": {
+              "model": "gpt-6.3-astra",
+              "effort": "medium"
+            },
+            "exploration_tooling": {
+              "model": "gpt-6-luna",
+              "effort": "medium"
+            }
+          }
+        },
+        "power": {
+          "label": "Power",
+          "coordinator": {
+            "model": "gpt-6.3-astra",
+            "effort": "high",
+            "when": "demanding coordination; preserve an explicit operator selection"
+          },
+          "classes": {
+            "execution": {
+              "model": "gpt-6.2-sol",
+              "effort": "medium"
+            },
+            "judgment_planning": {
+              "model": "gpt-6.3-astra",
+              "effort": "high",
+              "exceptional_effort": "xhigh"
+            },
+            "exploration_tooling": {
+              "model": "gpt-6.2-sol",
+              "effort": "medium"
+            }
+          }
+        }
+      },
+      "roles": [
+        {
+          "label": "feature, refactoring",
+          "class": "execution",
+          "panel": false
+        },
+        {
+          "label": "bug-fix",
+          "class": "execution",
+          "panel": false
+        },
+        {
+          "label": "perf-issue",
+          "class": "execution",
+          "panel": false
+        },
+        {
+          "label": "hillclimb",
+          "class": "execution",
+          "panel": false
+        },
+        {
+          "label": "judgment and prose",
+          "class": "judgment_planning",
+          "panel": false
+        },
+        {
+          "label": "arena runners",
+          "class": "execution",
+          "panel": true
+        },
+        {
+          "label": "arena cross-judge pool",
+          "class": "judgment_planning",
+          "panel": true
+        },
+        {
+          "label": "swarm workers",
+          "class": "execution",
+          "panel": false
+        },
+        {
+          "label": "interrogate reviewers",
+          "class": "judgment_planning",
+          "panel": true
+        }
+      ]
+    },
+    "openclaw-authoring": {
+      "schema_version": 1,
+      "default_preset": "equilibrado",
+      "selection_rule": "A preset recommends defaults only for unbound pstack roles. Equilibrado is the default for a new setup with no existing role choices when no preset is named; it never rewrites existing role choices. Show any preserved binding that differs from a selected preset as an explicit override. Preserve explicit role model/effort values, panel lists, aliases, named-specialist bindings, and the operator's selected main model and effort. A missing required model or effort remains unchanged and needs a choice; do not silently substitute. Choose one mode: a role-aware preset or one upstream global budget, never both.",
+      "classes": {
+        "execution": "Roles that implement, repair, tune, or run candidate software changes.",
+        "judgment_planning": "Roles that plan, explain, design, synthesize, cross-judge, or review.",
+        "exploration_tooling": "Narrow discovery, investigation, or tool-oriented roles."
+      },
+      "presets": {
+        "economia": {
+          "label": "Economia",
+          "coordinator": {
+            "model": "gpt-6.3-astra",
+            "effort": "high"
+          },
+          "classes": {
+            "execution": {
+              "model": "gpt-6-luna",
+              "effort": "high"
+            },
+            "judgment_planning": {
+              "model": "gpt-6.3-astra",
+              "effort": "medium"
+            },
+            "exploration_tooling": {
+              "model": "gpt-6-luna",
+              "effort": "high"
+            }
+          }
+        },
+        "equilibrado": {
+          "label": "Equilibrado",
+          "coordinator": {
+            "model": "gpt-6.3-astra",
+            "effort": "high"
+          },
+          "classes": {
+            "execution": {
+              "model": "gpt-6-luna",
+              "effort": "xhigh",
+              "bounded_small_effort": "high"
+            },
+            "judgment_planning": {
+              "model": "gpt-6.3-astra",
+              "effort": "medium"
+            },
+            "exploration_tooling": {
+              "model": "gpt-6-luna",
+              "effort": "high"
+            }
+          }
+        },
+        "power": {
+          "label": "Power",
+          "coordinator": {
+            "model": "gpt-6.3-astra",
+            "effort": "high",
+            "when": "demanding coordination; preserve an explicit operator selection"
+          },
+          "classes": {
+            "execution": {
+              "model": "gpt-6.2-sol",
+              "effort": "medium"
+            },
+            "judgment_planning": {
+              "model": "gpt-6.3-astra",
+              "effort": "high",
+              "exceptional_effort": "xhigh"
+            },
+            "exploration_tooling": {
+              "model": "gpt-6.2-sol",
+              "effort": "medium"
+            }
+          }
+        }
+      },
+      "roles": [
+        {
+          "label": "feature, refactoring",
+          "class": "execution",
+          "panel": false
+        },
+        {
+          "label": "bug-fix",
+          "class": "execution",
+          "panel": false
+        },
+        {
+          "label": "perf-issue",
+          "class": "execution",
+          "panel": false
+        },
+        {
+          "label": "hillclimb",
+          "class": "execution",
+          "panel": false
+        },
+        {
+          "label": "judgment and prose",
+          "class": "judgment_planning",
+          "panel": false
+        },
+        {
+          "label": "arena runners",
+          "class": "execution",
+          "panel": true
+        },
+        {
+          "label": "arena cross-judge pool",
+          "class": "judgment_planning",
+          "panel": true
+        },
+        {
+          "label": "swarm workers",
+          "class": "execution",
+          "panel": false
+        },
+        {
+          "label": "interrogate reviewers",
+          "class": "judgment_planning",
+          "panel": true
+        }
+      ]
+    }
+  }
+}

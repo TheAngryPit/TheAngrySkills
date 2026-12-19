@@ -37,6 +37,7 @@ continuity:
 - Active goal: <goal or explicitly none>.
 - Completed checkpoint: <last proven checkpoint>.
 - Evidence as of: <ISO-8601 with timezone>. Recheck <volatile facts and where to verify them>.
+- ISA when applicable: <permitted source, full SHA-256 and pending operation check>.
 - Resume point: <one exact next action>.
 - Authorization boundary: <what this packet does and does not authorize>.
 - Inherited goal lineage: <source goal ID/state/usage, or explicitly none>.

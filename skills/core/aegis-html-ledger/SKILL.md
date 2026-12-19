@@ -1,46 +1,58 @@
 ---
 name: aegis-html-ledger
-description: 'Use when project execution needs a durable, current local HTML record that another agent can resume from, with optional authorized cloud copies.'
-disable-model-invocation: true
+description: Use when a project needs an ISA.md, verifiable success criteria, a local progress dashboard, recovery after interruption or a report on why the plan changed. Skip unrelated Markdown edits and one-off answers.
 ---
 
-# Aegis HTML Ledger
+# Aegis Ledger
 
-If an issue or checkpoint already owns the facts, build the view from that
-record. Link back to its revision. When the owner or next action changes,
-refresh the view and compare those fields with the source. If refresh
-fails, mark the view stale. For a standalone ledger, keep the facts here.
+Use one ISA.md as the project record. Generate a local ledger.html beside it.
+For a new ISA, an extension, an interruption or a close, follow the
+[authoring and recovery guide](references/isa.md). Keep a quick fix small.
+If it changes an existing criterion, update that criterion once after verification.
 
-Maintain a current execution record so another agent can resume the work if the
-active session fails or becomes unavailable.
+## Refresh the view
+
+Resolve scripts from this skill. PROJECT is the directory containing ISA.md.
+Record meaningful changes in the source and refresh after each checkpoint.
+For a risky operation, record its identity and read-only check before dispatch.
+
+```sh
+python3 -B scripts/ledger.py PROJECT
+python3 -B scripts/ledger.py PROJECT --check
+python3 -B scripts/ledger.py PROJECT --audit
+```
+
+The check compares the view with the current source. The audit flags conflicts
+and pending operations. Investigate them before reporting completion. For
+repeated edits, use `--watch` during the session and stop it when done. If a
+refresh fails, keep the old view unverified and read the ISA. Never overwrite
+a manual view or replace an unfamiliar source.
+
+## Resume
+
+Use `--json` for the local record, full-file SHA-256 and verified Git reference
+when available. Include the authorized ISA reference and digest in
+`continuity-handoff`. On receipt run `python3 -B scripts/ledger.py PROJECT --resume SHA256`
+with that digest. Reconcile a changed source or pending operation on the actual
+target before proceeding. No command in the ISA executes automatically.
 
 ## Location and ownership
 
-- Keep the primary HTML ledger in the project. Local-only operation is complete and supported.
+- Keep the HTML view in the project. Local-only operation is complete and supported.
 - Make an iCloud or other cloud copy only when the operator's authorization covers this project's records, the destination account and folder, and the content being copied. Reuse that authorization while its scope still applies; choosing this skill alone does not authorize a cloud transfer.
 - If that authorization is absent, keep the ledger local and record cloud sync as not enabled. A missing optional cloud copy must not block ordinary project work or a local handoff.
 - Keep credentials, tokens, private conversations, personal records, and restricted project content out of cloud copies. Use authorized summaries and artifact references; do not copy referenced files or full transcripts by implication. Project disclosure restrictions take precedence over sync convenience.
 - Reuse the active project or work-slice ledger. Do not create another ledger for every turn, command, or helper session.
-- Update the project ledger first, then refresh an authorized cloud copy from that checkpoint. Identify the project ledger as the primary record.
+- Refresh an authorized cloud copy only from the verified local view. Preserve the source revision.
 - When cloud sync is enabled, keep the destination, authorized content scope, checkpoint, and freshness explicit. If copying fails or lags, preserve the project record and report the gap. A local copy does not prove propagation to other devices.
 - Keep the ledger dependency-light. Treat it as execution and handoff state, not project canon unless explicitly promoted.
 
-## Current work and resume state
+## Evidence
 
-Keep the ledger current throughout execution, not only at turn completion or
-handoff. Before starting a work unit or an action that changes project state,
-record what is about to run, its scope, and the last confirmed state. Update
-immediately when the active work, result, status, or plan changes.
+Include references to the work and its evidence. Distinguish the last
+confirmed result from pending checks, plan conflicts and work in progress.
 
-The active checkpoint must make clear:
-
-- what is being worked on now and what is still in progress;
-- the last confirmed result, validation, and current state;
-- changes made or needed to the plan, including contradictions and unresolved proof gaps;
-- what remains and the exact next safe action for a replacement agent;
-- references needed to locate the work and its existing artifacts.
-
-Distinguish intended, in-progress, completed, failed, and unverified actions.
+Label actions as intended, in progress, completed, failed or unverified.
 If a session fails during an action, a replacement agent must recheck its
 actual outcome before repeating it. Do not mark an intended result as achieved.
 
@@ -50,10 +62,9 @@ Use the current ledger as an input to the selected handoff skill. Reference
 existing artifacts rather than duplicating their contents. Keep that skill's
 output location, disclosure rules, delivery, and acceptance checks:
 
-- `handoff` (Matt): the compact handoff document stays in the OS temporary directory; the project ledger remains durable in the project.
-- `openclaw-handoff`: retain portable context and its path restrictions; include filesystem paths only when that skill's operator-requested exception applies.
-- `continuity-handoff`: reference the ledger in the continuity packet and preserve its identity, acknowledgement, Recall, Project Binding, and acceptance requirements. A current ledger alone does not satisfy those gates.
-- When `openclaw-team-handoff` is selected, local files are not assumed reachable from the Gateway; use its authorized transport and handoff contract.
+- For a fresh session, reference the ledger in `continuity-handoff`. Preserve identity, acknowledgement, Recall, Project Binding and acceptance checks. A current ledger alone cannot satisfy them.
+- For a draft prompt, use OpenClaw’s native `handoff` or `openclaw-handoff` elsewhere. Respect its portability and path restrictions.
+- For a shared Gateway session, use `team-handoff` or `openclaw-team-handoff` elsewhere. Verify the destination can access the references through the authorized transport.
 
 ## Completion criteria
 

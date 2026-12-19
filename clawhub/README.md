@@ -17,18 +17,21 @@ openclaw skills check --agent main --json
 
 In a fresh session, try `/skill model-capability-router Which model would you use to review this PR?`
 The recommendation leaves the active model unchanged. To draft a reusable
-policy, install the preset builder too and invoke it explicitly. The three
-Aegis skills also require an explicit command.
+policy, install the preset builder too and invoke it explicitly. Aegis Structured Execution and
+Communication Discipline require explicit commands. Aegis Ledger also supports
+automatic selection and keeps the existing `aegis-html-ledger` install name.
+Its local renderer requires Python 3.10+. To check the shared files before
+packaging, run `python3 scripts/sync-isa-edition.py /path/to/authoring-checkout --check`.
 
 | Skill | Version | When to use it |
 | --- | --- | --- |
 | [Model Capability Router](skills/model-capability-router/SKILL.md) | 1.3.1 | Verify capabilities on the active agent and channel before recommending a route. |
 | [Model Routing Preset Builder](skills/model-routing-preset-builder/SKILL.md) | 1.1.1 | Check for redundant edits and preserve inherited settings during rollback. |
 | [Docs Skill Builder](skills/docs-skill-builder/SKILL.md) | 1.0.9 | Check the source revision and distinguish missing coverage from missing features. |
-| [Continuity Handoff](skills/continuity-handoff/SKILL.md) | 1.0.5 | Give the next session a first check it can run before retrying an uncertain action. |
+| [Continuity Handoff](skills/continuity-handoff/SKILL.md) | 1.1.0 | Check the ISA digest on transfer and carry pending operations to the receiver. |
 | [OpenClaw Custom Build Validation](skills/custom-build-validation/SKILL.md) | 1.0.5 | Verify which build served the test and distinguish review, validation and adoption. |
 | [Aegis Communication Discipline](skills/aegis-communication-discipline/SKILL.md) | 1.0.3 | Report what changed since the last update and show how a blocker cleared. |
-| [Aegis HTML Ledger](skills/aegis-html-ledger/SKILL.md) | 1.0.4 | Refresh the ledger from its source and flag stale views after a failed refresh. |
+| [Aegis Ledger](skills/aegis-html-ledger/SKILL.md) | 1.1.0 | Generate the local view from ISA.md and check interrupted work before retrying. |
 | [Aegis Structured Execution](skills/aegis-structured-execution/SKILL.md) | 1.0.4 | Keep failed checks visible across interruptions and verify uncertain outcomes before repeating work. |
 | [Writing for Astra](skills/writing-for-astra/SKILL.md) | 1.0.6 | Compare unlabeled outputs and check which account performed each action. |
 | [Zoom Out](skills/zoom-out/SKILL.md) | 1.0.1 | Stop exploring when options repeat the same trade-off. |

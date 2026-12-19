@@ -27,7 +27,7 @@ def test_releases_have_matching_names_and_categories():
 
 
 def test_manual_skills_remain_invocable_in_openclaw():
-    for slug in ['aegis-html-ledger', 'aegis-structured-execution',
+    for slug in ['aegis-structured-execution',
                  'aegis-communication-discipline', 'model-routing-preset-builder', 'zoom-out']:
         _, header, body = (DIST / slug / 'SKILL.md').read_text().split('---\n', 2)
         assert 'disable-model-invocation: true' in header.splitlines()
@@ -85,3 +85,33 @@ def test_generated_docs_are_navigable_without_the_source_bundle(tmp_path):
     assert list(skill.rglob('SKILL.md')) == [skill / 'SKILL.md']
     assert (skill / 'references/docs/guide one.md').read_bytes() == b'Example\n'
     assert (skill / 'references/docs/SKILL.source.md').read_bytes() == b'Archived example\n'
+
+
+def test_native_ledger_is_discoverable_and_receives_interrupted_work(tmp_path):
+    import hashlib
+    import sys
+
+    package = DIST / "aegis-html-ledger"
+    header = (package / "SKILL.md").read_text().split("---\n", 2)[1]
+    assert "disable-model-invocation: true" not in header and "user-invocable: false" not in header
+    assert "allow_implicit_invocation: true" in (package / "agents/openai.yaml").read_text()
+    source = tmp_path / "ISA.md"
+    source.write_text("---\ntask: Import\nphase: climbing\nprogress: 0/1\noperation: import-9\n"
+                      "operation_state: interrupted\ninspect: Read receipt 9\n---\n"
+                      "## Criteria\n- [ ] ISC-1: Import once\n")
+    cli = [sys.executable, "-B", package / "scripts/ledger.py", tmp_path]
+    subprocess.run(cli, check=True)
+    subprocess.run(cli + ["--check"], check=True)
+    digest = hashlib.sha256(source.read_bytes()).hexdigest()
+    packet = tmp_path / "packet.md"
+    draft = tmp_path / "draft.md"
+    draft.write_text("Read receipt 9. ISA.md " + digest)
+    writer = DIST / "continuity-handoff/scripts/write-continuity-packet.mjs"
+    cmd = ["node", writer, "--project-root", tmp_path, "--packet-file", draft,
+           "--isa-sha256", digest, "--output", packet]
+    subprocess.run(cmd, check=True)
+    result = subprocess.run(cli + ["--resume", digest], capture_output=True, text=True)
+    assert result.returncode and json.loads(result.stdout)["next_action"].endswith("Read receipt 9")
+    source.write_text(source.read_text().replace("climbing", "complete"))
+    assert subprocess.run(cmd, capture_output=True).returncode
+    assert packet.read_text() == draft.read_text()

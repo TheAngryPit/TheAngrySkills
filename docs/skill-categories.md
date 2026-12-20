@@ -27,8 +27,8 @@ useful workflow knowledge becomes durable:
 
 `skills/core/` contains the public-safe TheAngryPit workflow layer. These skills structure long execution, manage proof, keep communication disciplined, preserve install hygiene, and route models or capabilities through explicit presets.
 
-`model-capability-router` has two selectable editions in one canonical skill:
-GPT-only and OpenClaw subscriptions. Both preserve explicit model choices without
+`model-capability-router` has three selectable editions in one canonical skill:
+GPT-only, OpenClaw subscriptions and Claude subscription. All preserve explicit model choices without
 a mandatory resolver or topology wrapper. `model-routing-preset-builder`
 customises that single policy. Both use the normal repository as their sole
 install source; Workbench must not publish duplicate routing skills.

@@ -69,7 +69,7 @@ the running agent or rewrites an explicit binding. When the edition is unclear,
 retain an existing edition. Otherwise the host selects it: Claude Code or another
 Claude harness on a Claude subscription uses the Claude subscription edition,
 OpenClaw uses the OpenClaw subscriptions edition under the operator's standing
-request, and Codex, T3 or an unknown host uses GPT-only. Keep every edition in
+request (GPT-only without one), and Codex, T3 or an unknown host uses GPT-only. Keep every edition in
 this one canonical skill so their shared rules and installation cannot drift.
 An operator can also name one in ordinary language, for example "use
 model-capability-router, Claude subscription".

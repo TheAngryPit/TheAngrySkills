@@ -48,6 +48,8 @@ choosing a runtime, comparing completed work or evaluating API credits.
 OpenClaw adds subscription choices, including Grok for grounded research
 and independent review. A recommendation grants no access or spending.
 
+Importance alone does not justify XHigh.
+
 Use an Astra → Sol → Luna sequence only when explicitly selected and coordination materially helps the outcome. A read-only task can still need Astra. Patch size alone does not prove that Luna suits autonomous systems administration.
 
 Luna Max is available when justified by the work; it requires no repeated

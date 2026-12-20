@@ -12,6 +12,7 @@ RUNGS = ('max', 'high', 'medium', 'low')
 EFFORTS = {'low', 'medium', 'high', 'xhigh', 'max'}
 CLAUDE_MODELS = {'opus', 'sonnet', 'haiku', 'fable'}
 CLAUDE_EXPLICIT_ONLY = {'fable'}
+EXPLICIT_BOUNDARY = 'Only when the operator names it'
 TABLE = re.compile(r'(?m)^\| (?:Profile|Work) \|.*(?:\n\|.*)+')
 
 def render(edition):
@@ -36,12 +37,18 @@ def check_ladder(edition):
         raise ValueError('claude-subscription: effort must give a known effort for every rung')
     if not isinstance(explicit, list) or not all(isinstance(m, str) and m for m in explicit):
         raise ValueError('claude-subscription: explicit_only must be a list of model names')
-    unknown = sorted({m for models in ladder.values() if isinstance(models, list) for m in models} | set(explicit)) 
+    unknown = sorted({m for models in ladder.values() if isinstance(models, list) for m in models} | set(explicit))
     unknown = [m for m in unknown if m not in CLAUDE_MODELS]
     if unknown:
         raise ValueError(f'claude-subscription: not a canonical Claude model id: {", ".join(map(str, unknown))}')
     if not CLAUDE_EXPLICIT_ONLY <= set(explicit):
         raise ValueError('claude-subscription: explicit_only must keep ' + ", ".join(sorted(CLAUDE_EXPLICIT_ONLY)))
+    for profile in edition.get('profiles', []):
+        model = profile.get('model', '').strip('`')
+        if model not in CLAUDE_MODELS:
+            raise ValueError(f'claude-subscription: profile {profile.get("task")!r} needs a canonical Claude model id, not {model!r}')
+        if model in explicit and not profile.get('boundary', '').startswith(EXPLICIT_BOUNDARY):
+            raise ValueError(f'claude-subscription: explicit-only {model} in profile {profile.get("task")!r} must start its use with "{EXPLICIT_BOUNDARY}"')
     for rung, models in ladder.items():
         if not isinstance(models, list) or not models or not all(isinstance(m, str) and m for m in models):
             raise ValueError(f'claude-subscription: rung {rung} needs at least one model')
@@ -72,7 +79,7 @@ def main():
     parser.add_argument('--write', action='store_true', help='update documentation tables only')
     args = parser.parse_args()
     try:
-        policy = json.loads((ROOT / 'references/routing-profiles.json').read_text())
+        policy = json.loads((args.target / 'references/routing-profiles.json').read_text())
         if set(policy) != {*EDITIONS, 'preset_projections'}:
             raise ValueError('unexpected editions')
         if bool(args.preset or args.print_preset) != bool(args.variant):

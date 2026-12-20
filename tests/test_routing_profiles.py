@@ -106,5 +106,47 @@ class RoutingProfiles(unittest.TestCase):
         with self.assertRaises(ValueError):
             router.render(self.policy['gpt-only'])
 
+    def test_consumers_can_read_each_checked_edition(self):
+        for edition in router.EDITIONS:
+            cmd = [sys.executable, str(ROOT / 'scripts/check-routing-profiles.py'),
+                   '--target', str(ROOT), '--print-contract', '--edition', edition]
+            doc = json.loads(subprocess.check_output(cmd))
+            self.assertEqual((doc['version'], doc['transport'], doc['edition']), (1, 'subscription', edition))
+            self.assertEqual(set(doc['routes']), set(router.CAPABILITIES))
+            self.assertEqual(len(doc['routes']['verification']), 1)
+            for name, candidates in doc['routes'].items():
+                for c in candidates:
+                    self.assertEqual(set(c), {'provider', 'model', 'effort', 'capabilities'})
+                    self.assertEqual(c['capabilities'], router.CAPABILITIES[name])
+                    self.assertNotIn(c['model'], doc['explicit_only'])
+            self.assertEqual([x['provider'] for x in doc['routes']['main']],
+                             {'claude-subscription': ['anthropic'], 'gpt-only': ['openai'],
+                              'openclaw-subscriptions': ['openai', 'google']}[edition])
+
+    def test_projected_workloads_follow_shared_profile(self):
+        edition = self.policy['gpt-only']
+        for target in ('gpt-only', 'openclaw-subscriptions'):
+            routes = router.contract(self.policy, target)['routes']
+            self.assertEqual(routes['utility'][0]['model'], 'gpt-6-luna')
+            self.assertEqual(routes['knowledge'][0]['effort'], 'medium')
+            self.assertEqual(routes['consolidation'][0]['effort'], 'high')
+            self.assertEqual(routes['maintenance'][0]['effort'], 'medium')
+        edition['routes']['utility'] = edition['routes']['knowledge']
+        self.assertEqual(router.contract(self.policy, 'gpt-only')['routes']['utility'][0]['model'], 'gpt-6.1-terra')
+
+    def test_contract_rejects_bad_routes_and_unsafe_fallback(self):
+        for change in (
+            lambda p: p['gpt-only']['routes'].pop('utility'),
+            lambda p: p['gpt-only']['routes'].update(verification='General worker'),
+            lambda p: p['gpt-only']['profiles'][0].update(model='gpt-6.2-sol'),
+            lambda p: p['gpt-only']['profiles'][0].update(effort='invalid'),
+            lambda p: p['openclaw-subscriptions']['alternates']['google']['purposes'].append('verification'),
+            lambda p: p['openclaw-subscriptions']['alternates']['google'].update(api_key='fixture'),
+        ):
+            policy = json.loads(json.dumps(self.policy))
+            change(policy)
+            with self.assertRaises(ValueError):
+                router.check(ROOT, policy)
+
 if __name__ == '__main__':
     unittest.main()

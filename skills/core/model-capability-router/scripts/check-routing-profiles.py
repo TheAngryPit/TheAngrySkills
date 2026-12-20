@@ -10,6 +10,8 @@ ROOT = Path(__file__).resolve().parents[1]
 EDITIONS = ('gpt-only', 'openclaw-subscriptions', 'claude-subscription')
 RUNGS = ('max', 'high', 'medium', 'low')
 EFFORTS = {'low', 'medium', 'high', 'xhigh', 'max'}
+CLAUDE_MODELS = {'opus', 'sonnet', 'haiku', 'fable'}
+CLAUDE_EXPLICIT_ONLY = {'fable'}
 TABLE = re.compile(r'(?m)^\| (?:Profile|Work) \|.*(?:\n\|.*)+')
 
 def render(edition):
@@ -34,6 +36,12 @@ def check_ladder(edition):
         raise ValueError('claude-subscription: effort must give a known effort for every rung')
     if not isinstance(explicit, list) or not all(isinstance(m, str) and m for m in explicit):
         raise ValueError('claude-subscription: explicit_only must be a list of model names')
+    unknown = sorted({m for models in ladder.values() if isinstance(models, list) for m in models} | set(explicit)) 
+    unknown = [m for m in unknown if m not in CLAUDE_MODELS]
+    if unknown:
+        raise ValueError(f'claude-subscription: not a canonical Claude model id: {", ".join(map(str, unknown))}')
+    if not CLAUDE_EXPLICIT_ONLY <= set(explicit):
+        raise ValueError('claude-subscription: explicit_only must keep ' + ", ".join(sorted(CLAUDE_EXPLICIT_ONLY)))
     for rung, models in ladder.items():
         if not isinstance(models, list) or not models or not all(isinstance(m, str) and m for m in models):
             raise ValueError(f'claude-subscription: rung {rung} needs at least one model')

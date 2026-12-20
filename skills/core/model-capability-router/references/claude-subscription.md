@@ -22,3 +22,5 @@ budget or a judge.
 
 These profiles do not override the operator's selected main model and
 effort or a fixed specialist binding.
+
+For a live routing or skill regression turn, the test model is `haiku` at `high`, pinned for the test only.

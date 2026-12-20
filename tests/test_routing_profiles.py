@@ -64,6 +64,18 @@ class RoutingProfiles(unittest.TestCase):
         with self.assertRaises(ValueError):
             router.check_ladder(edition)
 
+    def test_fable_stays_explicit_only_whatever_the_config_says(self):
+        def broken(change):
+            edition = json.loads(json.dumps(self.policy['claude-subscription']))
+            change(edition)
+            with self.assertRaises(ValueError):
+                router.check_ladder(edition)
+        broken(lambda e: e['ladder']['max'].insert(0, 'Fable'))
+        broken(lambda e: e['ladder']['high'].append('gpt-9-imaginary'))
+        broken(lambda e: (e.update(explicit_only=[]), e['ladder']['max'].insert(0, 'fable')))
+        broken(lambda e: e.update(explicit_only=[]))
+        broken(lambda e: e['effort'].update(max='ultra'))
+
     def test_duplicate_or_empty_configuration_rejected(self):
         rows = self.policy['gpt-only']['profiles']
         rows.append(rows[0].copy())

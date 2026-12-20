@@ -56,9 +56,72 @@ def check_ladder(edition):
         if leaked:
             raise ValueError(f'claude-subscription: explicit-only model on rung {rung}: {", ".join(leaked)}')
 
+CAPABILITIES = {
+    'main': ['conversation', 'tools'], 'delegation': ['instructions', 'tools'],
+    'code': ['coding', 'tools'], 'research': ['analysis', 'tools'],
+    'judgment': ['reasoning'], 'verification': ['instructions', 'tools'],
+    'utility': ['classification'], 'triage': ['classification', 'reasoning'],
+    'knowledge': ['extraction'], 'consolidation': ['synthesis'],
+    'maintenance': ['editing'],
+}
+
+
+def contract(policy, edition):
+    if edition not in EDITIONS:
+        raise ValueError('unknown edition')
+    claude = edition == 'claude-subscription'
+    source = policy['claude-subscription' if claude else 'gpt-only']
+    explicit = source['explicit_only']
+    if not isinstance(explicit, list) or not all(isinstance(m, str) and re.fullmatch(r'[a-z0-9.-]+', m) for m in explicit):
+        raise ValueError('invalid explicit-only list')
+    if not claude and not {'gpt-6.1-sol', 'gpt-6.2-sol'} <= set(explicit):
+        raise ValueError('keep Sol explicit-only')
+    if set(source['routes']) != set(CAPABILITIES):
+        raise ValueError('missing or unknown purpose')
+    profiles = {p['task']: p for p in source['profiles']}
+    routes = {}
+    for purpose, ref in source['routes'].items():
+        if claude:
+            models = source['ladder'][ref]
+            effort = source['effort'][ref]
+            provider = 'anthropic'
+        else:
+            models = [profiles[ref]['model'].strip('`')]
+            effort = profiles[ref]['effort'].strip('`')
+            provider = 'openai'
+        if purpose == 'verification' and len(models) != 1:
+            raise ValueError('verification must have exactly one candidate')
+        routes[purpose] = [{'provider': provider, 'model': model, 'effort': effort,
+                            'capabilities': CAPABILITIES[purpose]} for model in models]
+    if edition == 'openclaw-subscriptions':
+        for provider, option in policy[edition]['alternates'].items():
+            if provider != 'google' or set(option) != {'model', 'effort', 'purposes'}:
+                raise ValueError('unsupported alternate')
+            purposes = option['purposes']
+            if 'verification' in purposes or len(set(purposes)) != len(purposes):
+                raise ValueError('invalid fallback')
+            for purpose in purposes:
+                routes[purpose].append({'provider': provider, 'model': option['model'],
+                                        'effort': option['effort'], 'capabilities': CAPABILITIES[purpose]})
+    for purpose, candidates in routes.items():
+        for item in candidates:
+            model = item['model']
+            if purpose == 'verification' and source['routes'][purpose] != ('low' if claude else 'Routine checks'):
+                raise ValueError('unsupported regression binding')
+            if item['effort'] not in EFFORTS or model in explicit:
+                raise ValueError('invalid effort or explicit-only candidate')
+            if item['provider'] == 'openai' and model not in {'gpt-6.3-astra', 'gpt-6.1-terra', 'gpt-6-luna'}:
+                raise ValueError('unknown automatic GPT model')
+            if item['provider'] == 'google' and model != 'gemini-4-neon':
+                raise ValueError('unknown automatic Google model')
+    return {'version': 1, 'edition': edition, 'routes': routes, 'explicit_only': explicit,
+            'transport': 'subscription', 'speed': 'standard'}
+
+
 def check(root, policy, write=False):
     check_ladder(policy['claude-subscription'])
     for name in EDITIONS:
+        contract(policy, name)
         path = root / 'references' / (name + '.md')
         text = path.read_text()
         matches = list(TABLE.finditer(text))
@@ -77,7 +140,12 @@ def main():
     parser.add_argument('--variant', choices=('codex', 'openclaw-authoring'), help='existing preset projection')
     parser.add_argument('--print-preset', action='store_true', help='print the selected projection; never writes configuration')
     parser.add_argument('--write', action='store_true', help='update documentation tables only')
+    parser.add_argument('--print-contract', action='store_true', help='emit the validated subscription routes')
+    parser.add_argument('--edition', choices=EDITIONS, help='contract edition (default gpt-only)')
     args = parser.parse_args()
+    if (args.edition and not args.print_contract) or (args.print_contract and any(
+            (args.write, args.variant, args.preset, args.print_preset))):
+        parser.error('use --print-contract alone or with --edition and --target')
     try:
         policy = json.loads((args.target / 'references/routing-profiles.json').read_text())
         if set(policy) != {*EDITIONS, 'preset_projections'}:
@@ -90,6 +158,9 @@ def main():
         if args.preset and json.loads(args.preset.read_text()) != projections[args.variant]:
             raise ValueError(f'{args.preset}: preset projection drift or unknown data')
         check(args.target, policy, args.write)
+        if args.print_contract:
+            print(json.dumps(contract(policy, args.edition or 'gpt-only'), indent=2))
+            return 0
         if args.print_preset:
             print(json.dumps(projections[args.variant], indent=2, ensure_ascii=False))
             return 0

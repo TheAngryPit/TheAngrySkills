@@ -85,7 +85,24 @@
         "effort": "`medium`",
         "boundary": "Verify a concrete result."
       }
-    ]
+    ],
+    "explicit_only": [
+      "gpt-6.1-sol",
+      "gpt-6.2-sol"
+    ],
+    "routes": {
+      "main": "Daily work, coordination and focused research",
+      "delegation": "General worker",
+      "code": "Complex engineering",
+      "research": "Daily work, coordination and focused research",
+      "judgment": "Difficult decisions and complex integration",
+      "verification": "Routine checks",
+      "utility": "Routine checks",
+      "triage": "Bounded subtask",
+      "knowledge": "General worker",
+      "consolidation": "Complex engineering",
+      "maintenance": "Routine checks"
+    }
   },
   "openclaw-subscriptions": {
     "columns": [
@@ -209,7 +226,21 @@
         "effort": "high; xhigh when justified",
         "boundary": "Verify search tools and sources. Consider Grok Build Fast for bounded coding only when advertised and authorized."
       }
-    ]
+    ],
+    "alternates": {
+      "google": {
+        "model": "gemini-4-neon",
+        "effort": "medium",
+        "purposes": [
+          "main",
+          "research",
+          "delegation",
+          "knowledge",
+          "maintenance",
+          "utility"
+        ]
+      }
+    }
   },
   "claude-subscription": {
     "columns": [
@@ -279,7 +310,20 @@
     },
     "explicit_only": [
       "fable"
-    ]
+    ],
+    "routes": {
+      "main": "max",
+      "delegation": "medium",
+      "code": "high",
+      "research": "max",
+      "judgment": "max",
+      "verification": "low",
+      "utility": "low",
+      "triage": "medium",
+      "knowledge": "medium",
+      "consolidation": "high",
+      "maintenance": "low"
+    }
   },
   "preset_projections": {
     "codex": {

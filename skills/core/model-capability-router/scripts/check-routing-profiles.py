@@ -7,6 +7,9 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+EDITIONS = ('gpt-only', 'openclaw-subscriptions', 'claude-subscription')
+RUNGS = ('max', 'high', 'medium', 'low')
+EFFORTS = {'low', 'medium', 'high', 'xhigh', 'max'}
 TABLE = re.compile(r'(?m)^\| (?:Profile|Work) \|.*(?:\n\|.*)+')
 
 def render(edition):
@@ -23,8 +26,24 @@ def render(edition):
         lines.append('| ' + ' | '.join(profile[k] for k in ('task', 'model', 'effort', 'boundary')) + ' |')
     return '\n'.join(lines)
 
+def check_ladder(edition):
+    ladder, effort, explicit = edition.get('ladder'), edition.get('effort'), edition.get('explicit_only')
+    if not isinstance(ladder, dict) or tuple(ladder) != RUNGS:
+        raise ValueError('claude-subscription: ladder must list the rungs max, high, medium, low')
+    if not isinstance(effort, dict) or tuple(effort) != RUNGS or not set(effort.values()) <= EFFORTS:
+        raise ValueError('claude-subscription: effort must give a known effort for every rung')
+    if not isinstance(explicit, list) or not all(isinstance(m, str) and m for m in explicit):
+        raise ValueError('claude-subscription: explicit_only must be a list of model names')
+    for rung, models in ladder.items():
+        if not isinstance(models, list) or not models or not all(isinstance(m, str) and m for m in models):
+            raise ValueError(f'claude-subscription: rung {rung} needs at least one model')
+        leaked = sorted(set(models) & set(explicit))
+        if leaked:
+            raise ValueError(f'claude-subscription: explicit-only model on rung {rung}: {", ".join(leaked)}')
+
 def check(root, policy, write=False):
-    for name in ('gpt-only', 'openclaw-subscriptions'):
+    check_ladder(policy['claude-subscription'])
+    for name in EDITIONS:
         path = root / 'references' / (name + '.md')
         text = path.read_text()
         matches = list(TABLE.finditer(text))
@@ -46,7 +65,7 @@ def main():
     args = parser.parse_args()
     try:
         policy = json.loads((ROOT / 'references/routing-profiles.json').read_text())
-        if set(policy) != {'gpt-only', 'openclaw-subscriptions', 'preset_projections'}:
+        if set(policy) != {*EDITIONS, 'preset_projections'}:
             raise ValueError('unexpected editions')
         if bool(args.preset or args.print_preset) != bool(args.variant):
             raise ValueError('--variant requires --preset or --print-preset and vice versa')

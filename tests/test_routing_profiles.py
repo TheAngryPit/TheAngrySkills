@@ -24,7 +24,7 @@ class RoutingProfiles(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root / 'references').mkdir()
-            for name in ('gpt-only', 'openclaw-subscriptions'):
+            for name in router.EDITIONS:
                 source = (ROOT / 'references' / (name + '.md')).read_text()
                 (root / 'references' / (name + '.md')).write_text(source)
             path = root / 'references/gpt-only.md'
@@ -51,6 +51,18 @@ class RoutingProfiles(unittest.TestCase):
             path.write_text(json.dumps(projection))
             cmd[-1] = 'openclaw-authoring'
             self.assertNotEqual(subprocess.run(cmd, capture_output=True).returncode, 0)
+
+    def test_claude_ladder_keeps_explicit_only_models_off_every_rung(self):
+        router.check_ladder(self.policy['claude-subscription'])
+        for rung in router.RUNGS:
+            edition = json.loads(json.dumps(self.policy['claude-subscription']))
+            edition['ladder'][rung] = edition['explicit_only'] + edition['ladder'][rung]
+            with self.assertRaisesRegex(ValueError, 'explicit-only'):
+                router.check_ladder(edition)
+        edition = json.loads(json.dumps(self.policy['claude-subscription']))
+        del edition['ladder']['low']
+        with self.assertRaises(ValueError):
+            router.check_ladder(edition)
 
     def test_duplicate_or_empty_configuration_rejected(self):
         rows = self.policy['gpt-only']['profiles']

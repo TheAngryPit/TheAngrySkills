@@ -27,7 +27,7 @@ Codex policy or authorize another model, provider or spending route.
 
 ## Profile policy validation
 
-`references/routing-profiles.json` supplies the two edition tables and preserves the existing Codex and OpenClaw authoring preset projections. These projections differ; do not treat either as a live setting or overwrite an explicit binding. Run `python3 scripts/check-routing-profiles.py` to check the packaged tables. Use `--preset PATH --variant codex` or `--variant openclaw-authoring` to compare an existing preset read-only; `--print-preset --variant ...` outputs the selected projection. `--write` updates documentation tables only. Check actual channel support, permissions and billing separately.
+`references/routing-profiles.json` supplies the three edition tables and preserves the existing Codex and OpenClaw authoring preset projections. These projections differ; do not treat either as a live setting or overwrite an explicit binding. Run `python3 scripts/check-routing-profiles.py` to check the packaged tables. Use `--preset PATH --variant codex` or `--variant openclaw-authoring` to compare an existing preset read-only; `--print-preset --variant ...` outputs the selected projection. `--write` updates documentation tables only. Check actual channel support, permissions and billing separately.
 
 ## Execution arrangement
 
@@ -60,6 +60,7 @@ or a required host/cloud boundary.
 |---|---|---|
 | [GPT-only](references/gpt-only.md) | GPT-6.3 Astra, GPT-6 Luna, GPT-6.2 Sol and GPT-6.1 Terra | Default for Codex/T3 and any explicit GPT-only request. |
 | [OpenClaw subscriptions](references/openclaw-subscriptions.md) | GPT-6.3 Astra, GPT-6.2 Sol, Luna/Terra and Claude, Grok, Gemini Argon/Pro/Flash/Flash-Lite | Use in OpenClaw under the operator's standing request for this edition, or when explicitly selected. |
+| [Claude subscription](references/claude-subscription.md) | Claude Opus, Sonnet and Haiku; Fable only when named | Use in Claude Code or another Claude harness on a Claude subscription. Hosts read its machine-readable `ladder`, `effort` and `explicit_only`. |
 
 Read the selected edition before making a routing decision. Its role table
 replaces the other edition's recommendations; shared execution, authority,

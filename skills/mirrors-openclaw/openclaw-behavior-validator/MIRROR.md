@@ -5,6 +5,6 @@ Published skill: openclaw-behavior-validator
 Source: https://github.com/openclaw/agent-skills.git
 Source path: skills/behavior-validator
 Branch: main
-Commit: 8eef30da0266413ba917f5c266548fb17c567c1f
+Commit: f0ca4b2932f59fe0c130ab435b151df7b16b2777
 
 This skill is vendored from upstream with a `openclaw-` prefix to avoid global skill-name collisions. The mirrored frontmatter name and references to sibling skill paths are adapted to the published names; upstream scripts, assets, instructions, licensing, and workflow logic otherwise remain upstream material.

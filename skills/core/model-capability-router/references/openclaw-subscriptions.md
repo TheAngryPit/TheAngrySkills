@@ -20,6 +20,10 @@ Keep Grok selectable where authorized. Only add an automatic fallback for
 an approved provider and data boundary. Prefer a verified earlier Astra
 on the same subscription where supported. Never silently demote Home to Sol.
 
+## Live regression tests
+
+For a live routing or skill regression turn, pin GPT-6 Luna Medium for the test only, with no model fallback. Never retry on Astra.
+
 ## Scheduled work
 
 Use standard speed. Keep deterministic scripts model-free. For unbound jobs,

@@ -1,11 +1,11 @@
 ---
 name: model-capability-router
-description: "Use when the operator asks for model or reasoning-effort routing using a GPT-only or OpenClaw subscription palette, including a standing request, or before running live skill and workflow regression tests."
+description: "Use when the operator asks for model or reasoning-effort routing with any of its editions (GPT-only, OpenClaw subscriptions or Claude subscription), including a standing request, or before running live skill and workflow regression tests."
 ---
 
 # Model Capability Routing
 
-For skill activation, routing and workflow regression tests, run deterministic checks first. If a live turn is needed, explicitly select GPT-6 Luna Medium for the test only, with no model fallback. Never inherit the main agent’s model or retry on Astra. If Luna cannot be pinned, stop the live test and report the gap. Verify the actual model before counting the result. Leave normal work and agent defaults unchanged.
+For skill activation, routing and workflow regression tests, run deterministic checks first. If a live turn is needed, pin the selected edition's live-test model and effort for the test only, with no model fallback. Never inherit the main agent's model or retry on a stronger one. If the test model cannot be pinned, stop the live test and report the gap. Verify the actual model before counting the result. Leave normal work and agent defaults unchanged.
 
 Check the capability the task actually needs before ranking candidates.
 For example, if the task requires listening to an interview, inspect the
@@ -27,7 +27,7 @@ Codex policy or authorize another model, provider or spending route.
 
 ## Profile policy validation
 
-`references/routing-profiles.json` supplies the two edition tables and preserves the existing Codex and OpenClaw authoring preset projections. These projections differ; do not treat either as a live setting or overwrite an explicit binding. Run `python3 scripts/check-routing-profiles.py` to check the packaged tables. Use `--preset PATH --variant codex` or `--variant openclaw-authoring` to compare an existing preset read-only; `--print-preset --variant ...` outputs the selected projection. `--write` updates documentation tables only. Check actual channel support, permissions and billing separately.
+`references/routing-profiles.json` supplies the three edition tables and preserves the existing Codex and OpenClaw authoring preset projections. These projections differ; do not treat either as a live setting or overwrite an explicit binding. Run `python3 scripts/check-routing-profiles.py` to check the packaged tables. Use `--preset PATH --variant codex` or `--variant openclaw-authoring` to compare an existing preset read-only; `--print-preset --variant ...` outputs the selected projection. `--write` updates documentation tables only. Check actual channel support, permissions and billing separately.
 
 ## Execution arrangement
 
@@ -60,67 +60,35 @@ or a required host/cloud boundary.
 |---|---|---|
 | [GPT-only](references/gpt-only.md) | GPT-6.3 Astra, GPT-6 Luna, GPT-6.2 Sol and GPT-6.1 Terra | Default for Codex/T3 and any explicit GPT-only request. |
 | [OpenClaw subscriptions](references/openclaw-subscriptions.md) | GPT-6.3 Astra, GPT-6.2 Sol, Luna/Terra and Claude, Grok, Gemini Argon/Pro/Flash/Flash-Lite | Use in OpenClaw under the operator's standing request for this edition, or when explicitly selected. |
+| [Claude subscription](references/claude-subscription.md) | Claude Opus, Sonnet and Haiku; Fable only when named | Use in Claude Code or another Claude harness on a Claude subscription. Hosts read its machine-readable `ladder`, `effort` and `explicit_only`. |
 
 Read the selected edition before making a routing decision. Its role table
-replaces the other edition's recommendations; shared execution, authority,
-verification and specialist rules below still apply. Neither edition switches
+replaces the other editions' recommendations; shared execution, authority,
+verification and specialist rules below still apply. No edition switches
 the running agent or rewrites an explicit binding. When the edition is unclear,
-retain an existing edition; otherwise use GPT-only. Keep both editions in this
-one canonical skill so their shared rules and installation cannot drift.
-Select them in ordinary language: "use model-capability-router, GPT-only" or
-"use model-capability-router, OpenClaw subscriptions".
+retain an existing edition. Otherwise the host selects it: Claude Code or another
+Claude harness on a Claude subscription uses the Claude subscription edition,
+OpenClaw uses the OpenClaw subscriptions edition under the operator's standing
+request (GPT-only without one), and Codex, T3 or an unknown host uses GPT-only. Keep every edition in
+this one canonical skill so their shared rules and installation cannot drift.
+An operator can also name one in ordinary language, for example "use
+model-capability-router, Claude subscription".
 
-Start main agents and coordinators on GPT-6.3 Astra medium at standard speed.
-Use high for difficult decisions. For unbound workers use GPT-6.1 Terra medium,
-high for complex engineering. Use GPT-6 Luna medium for simple checks and high
-for interpretive triage. Keep Sol opt-in. Preserve fixed bindings.
-Use the [cost and context guide](references/routing-20261212.md) when
-choosing a runtime, comparing completed work or evaluating API credits.
-OpenClaw adds subscription choices, including Grok for grounded research
-and independent review. A recommendation grants no access or spending.
-
-Choose directly for the task. Use an Astra → Sol → Luna sequence only when explicitly selected and
-coordination materially helps the outcome; a direct bounded worker or the
-current agent is enough when it does not. There is no mandatory model ladder,
+Choose directly for the task; a direct bounded worker or the current agent is
+enough when coordination does not materially help. There is no mandatory model ladder,
 failed-attempt retry, coordinator stage, automatic planning/review delegation,
 CLI resolver, receipt workflow or mandatory preset wrapper. Requested planning
 or review delegation remains available when suitable. Importance alone does
-not justify XHigh. A read-only task can still need Astra. Patch size alone does not prove
-that Luna suits autonomous systems administration.
+not justify the highest effort. Choose effort for the workload; higher effort
+does not guarantee better results. A recommendation grants no access or
+spending. Honour explicit selections and fixed bindings, including those
+outside an edition's palette.
 
-Luna Max is available when justified by the work; it requires no repeated
-approval merely for that effort. Choose effort for the workload; higher effort does not guarantee better results.
-GPT-6 supports cache-preserving effort updates through its documented mechanism;
-do not assume every client uses it or that cache is shared across models or tasks.
-For the Terra workload and effort tradeoffs behind these profiles, consult
-[references/gpt61-terra-20261028.md](references/gpt61-terra-20261028.md).
-The GPT-6.1 Sol launch evidence is in
-[references/gpt61-sol-20260929.md](references/gpt61-sol-20260929.md). The
-historical GPT-6 evidence remains in
-[references/gpt6-20260922.md](references/gpt6-20260922.md). These profiles do
-not authorise new spending routes, external actions or additional access. Astra
-Max and Ultra are outside the habitual GPT-only palette. Other supported models remain
-available when selected by the operator or bound to a specialist.
-Honour explicit selections and fixed bindings, including those outside this
-palette.
 
-For GPT-only pstack's three role-aware presets, use the single canonical mapping in
-[references/pstack-role-presets.json](references/pstack-role-presets.json).
-Equilibrado is the default for unbound roles in a new setup with no existing
-role choices. Economia, Equilibrado and Power preserve explicit model/effort
-choices, panel lists, aliases, named specialists and the operator's selected
-main model/effort. Show a preserved binding that differs from a preset as an
-explicit override. If a requested model or effort is unavailable on its
-channel, keep it unchanged and mark it as needing a choice. Select either a
-role-aware preset or one upstream global budget; never apply the global effort
-target over a role-aware preset.
-
-The OpenClaw edition does not rewrite these GPT-only pstack presets. Select
-its task-specific roles directly; preserve existing preset and specialist bindings.
 
 ## Changing selection during work
 
-Keep the selected edition's recommendation (Astra medium for coordination) and choose
+Keep the selected edition's recommendation (for example its coordination profile) and choose
 task-specific overrides through the native surface that actually supports them.
 Honor an explicit native effort selection, including low; this recommendation
 does not require changing a home configuration or an active thread. In CLI,

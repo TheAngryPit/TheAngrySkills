@@ -42,7 +42,7 @@ Category rules live in [`skill-categories.md`](skill-categories.md). Mirror fami
 
 ### Model routing
 
-`model-capability-router` applies the operator's recommended model and effort palette. It has two editions in one skill: GPT-only and OpenClaw subscriptions. The current palette is written in the skill itself ([`skills/core/model-capability-router/`](../skills/core/model-capability-router/)).
+`model-capability-router` applies the operator's recommended model and effort palette. It has three editions in one skill: GPT-only, OpenClaw subscriptions and Claude subscription. The current palette is written in the skill itself ([`skills/core/model-capability-router/`](../skills/core/model-capability-router/)).
 
 - An explicit model selection is preserved. The recommendation does not change a home configuration or an active thread.
 - Choose directly for the task. Use one visible task per coherent outcome and native subagents for useful bounded work.

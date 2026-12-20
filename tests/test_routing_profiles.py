@@ -1,6 +1,7 @@
 import importlib.util
 import json
 from pathlib import Path
+import shutil
 import tempfile
 import subprocess
 import sys
@@ -24,7 +25,7 @@ class RoutingProfiles(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root / 'references').mkdir()
-            for name in ('gpt-only', 'openclaw-subscriptions'):
+            for name in router.EDITIONS:
                 source = (ROOT / 'references' / (name + '.md')).read_text()
                 (root / 'references' / (name + '.md')).write_text(source)
             path = root / 'references/gpt-only.md'
@@ -51,6 +52,49 @@ class RoutingProfiles(unittest.TestCase):
             path.write_text(json.dumps(projection))
             cmd[-1] = 'openclaw-authoring'
             self.assertNotEqual(subprocess.run(cmd, capture_output=True).returncode, 0)
+
+    def test_claude_ladder_keeps_explicit_only_models_off_every_rung(self):
+        router.check_ladder(self.policy['claude-subscription'])
+        for rung in router.RUNGS:
+            edition = json.loads(json.dumps(self.policy['claude-subscription']))
+            edition['ladder'][rung] = edition['explicit_only'] + edition['ladder'][rung]
+            with self.assertRaisesRegex(ValueError, 'explicit-only'):
+                router.check_ladder(edition)
+        edition = json.loads(json.dumps(self.policy['claude-subscription']))
+        del edition['ladder']['low']
+        with self.assertRaises(ValueError):
+            router.check_ladder(edition)
+
+    def test_fable_stays_explicit_only_whatever_the_config_says(self):
+        def broken(change):
+            edition = json.loads(json.dumps(self.policy['claude-subscription']))
+            change(edition)
+            with self.assertRaises(ValueError):
+                router.check_ladder(edition)
+        broken(lambda e: e['ladder']['max'].insert(0, 'Fable'))
+        broken(lambda e: e['ladder']['high'].append('gpt-9-imaginary'))
+        broken(lambda e: (e.update(explicit_only=[]), e['ladder']['max'].insert(0, 'fable')))
+        broken(lambda e: e.update(explicit_only=[]))
+        broken(lambda e: e['effort'].update(max='ultra'))
+
+    def test_claude_profiles_need_canonical_models_and_fable_only_when_named(self):
+        for model in ('`fable`', '`Fable`', '`gpt-9-imaginary`', '`Opus`'):
+            edition = json.loads(json.dumps(self.policy['claude-subscription']))
+            edition['profiles'][0]['model'] = model
+            with self.assertRaises(ValueError):
+                router.check_ladder(edition)
+
+    def test_target_policy_is_validated_not_the_bundled_one(self):
+        script = ROOT / 'scripts/check-routing-profiles.py'
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp)
+            shutil.copytree(ROOT / 'references', target / 'references')
+            policy = json.loads((target / 'references/routing-profiles.json').read_text())
+            policy['claude-subscription']['ladder']['low'].append('fable')
+            (target / 'references/routing-profiles.json').write_text(json.dumps(policy))
+            run = subprocess.run([sys.executable, str(script), '--target', str(target)], capture_output=True, text=True)
+            self.assertNotEqual(run.returncode, 0)
+            self.assertIn('explicit-only', run.stderr)
 
     def test_duplicate_or_empty_configuration_rejected(self):
         rows = self.policy['gpt-only']['profiles']

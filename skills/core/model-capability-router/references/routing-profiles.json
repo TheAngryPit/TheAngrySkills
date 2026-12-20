@@ -211,6 +211,76 @@
       }
     ]
   },
+  "claude-subscription": {
+    "columns": [
+      "Profile",
+      "Model",
+      "Effort",
+      "Use"
+    ],
+    "profiles": [
+      {
+        "task": "Principal session, judgment and design",
+        "model": "`opus`",
+        "effort": "`xhigh`",
+        "boundary": "Own the decision, the plan and the final verification."
+      },
+      {
+        "task": "Difficult execution and review",
+        "model": "`opus`",
+        "effort": "`high`",
+        "boundary": "Bounded work with a named acceptance check."
+      },
+      {
+        "task": "Routine execution",
+        "model": "`sonnet`",
+        "effort": "`high`",
+        "boundary": "Implementation and sweeps with a clear scope; drop to `medium` for simple edits."
+      },
+      {
+        "task": "Simple edits and lookups",
+        "model": "`sonnet`",
+        "effort": "`medium`",
+        "boundary": "Changes whose result one check confirms."
+      },
+      {
+        "task": "Near-mechanical work",
+        "model": "`haiku`",
+        "effort": "`high`",
+        "boundary": "Formatting, extraction and other work with a deterministic check."
+      },
+      {
+        "task": "Explicit top model",
+        "model": "`fable`",
+        "effort": "`high`",
+        "boundary": "Only when the operator names it for the task; never selected automatically, never a fallback."
+      }
+    ],
+    "ladder": {
+      "max": [
+        "opus"
+      ],
+      "high": [
+        "opus",
+        "sonnet"
+      ],
+      "medium": [
+        "sonnet"
+      ],
+      "low": [
+        "haiku"
+      ]
+    },
+    "effort": {
+      "max": "xhigh",
+      "high": "high",
+      "medium": "medium",
+      "low": "high"
+    },
+    "explicit_only": [
+      "fable"
+    ]
+  },
   "preset_projections": {
     "codex": {
       "schema_version": 1,

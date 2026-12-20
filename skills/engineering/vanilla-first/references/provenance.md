@@ -1,6 +1,6 @@
 # Provenance
 
-This skill is an original, general-purpose adaptation authored by TheAngryPit. It consolidates the reusable supported-path, ownership, and evidence practices from earlier Hermes Agent and OpenClaw-specific workflows, while leaving their product-specific commands and runtime procedures out of this package.
+This skill is an original, general-purpose adaptation authored by TheAngryPit. It consolidates the reusable supported-path, ownership, and evidence practices from earlier Hermes Agent and OpenClaw-specific workflows, with separate, conditional references for Gateway discovery and profile diagnostics. The Hermes probe is version-dependent. Confirm the launcher signature before use.
 
 The product references below are starting points for checking current documentation and source when applying the skill. They are not copied skill sources or evidence that a particular command or behavior is supported.
 

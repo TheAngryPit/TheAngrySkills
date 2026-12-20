@@ -1,0 +1,4 @@
+interface:
+  display_name: "TheAngry Maintainer"
+  short_description: "Handle incoming issues, reviews, merges and release credits"
+  default_prompt: "Use $theangry-maintainer to handle this incoming report, check the fix and preserve credit through release."

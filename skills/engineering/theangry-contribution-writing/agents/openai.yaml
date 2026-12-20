@@ -1,0 +1,4 @@
+interface:
+  display_name: "TheAngry Contribution Writing"
+  short_description: "Issues and PRs in an evidence-led style"
+  default_prompt: "Use $theangry-contribution-writing to draft or improve this issue or PR in the repository's style."

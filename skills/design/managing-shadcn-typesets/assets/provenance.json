@@ -1,0 +1,12 @@
+{
+  "registry_version": "2026.12.04.1",
+  "upstream": {
+    "repository": "https://github.com/shadcn-ui/ui",
+    "css_path": "apps/v4/app/(app)/(typeset)/typeset.css",
+    "css_commit": "4233ed1caded8c38f4bc14b14afe1f93ebcaf966",
+    "css_sha256": "47e2af83b960d10cfa3196c9527bb0c143a71883f78e7da709cfca8de9576288",
+    "docs_path": "apps/v4/content/docs/(root)/typeset.mdx",
+    "docs_commit": "3cdaa6eb2f0da27aca8598cb752c32d840e06940",
+    "retrieved_at": "2026-12-04"
+  }
+}

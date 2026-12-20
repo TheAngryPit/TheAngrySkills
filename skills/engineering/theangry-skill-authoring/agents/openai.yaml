@@ -1,0 +1,4 @@
+interface:
+  display_name: "Skill Authoring"
+  short_description: "Author, test and package a reusable skill"
+  default_prompt: "Use $theangry-skill-authoring to turn this workflow into a skill and check when it should stay out of the way."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Repository Workspace Reuse"
+  short_description: "Find the right checkout before creating another"
+  default_prompt: "Use $repository-workspace-reuse to identify the right checkout for this task and verify its branch and local changes."

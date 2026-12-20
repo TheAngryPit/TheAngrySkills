@@ -1,0 +1,6 @@
+interface:
+  display_name: "Release Safety Review"
+  short_description: "Check the actual package before public distribution."
+  default_prompt: "Use $release-safety-review to assess this candidate for each intended channel without publishing."
+policy:
+  allow_implicit_invocation: true

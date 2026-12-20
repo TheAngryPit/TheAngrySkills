@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "registry_version": "2026.12.04.1",
+  "presets": [
+    {"name":"docs","status":"approved","surface":"documentation","size":"15px","leading":"1.75","flow":"1.5em"},
+    {"name":"article","status":"approved","surface":"long-form reading","size":"17px","leading":"1.85","flow":"1.75em"},
+    {"name":"chat","status":"approved","surface":"streaming chat","size":"14px","leading":"1.6","flow":"1em"},
+    {"name":"dense","status":"approved","surface":"compact panels and changelogs","size":"13px","leading":"1.5","flow":"0.875em"},
+    {"name":"reader","status":"approved","surface":"accessible roomy reading","size":"18px","leading":"1.95","flow":"2em"}
+  ]
+}

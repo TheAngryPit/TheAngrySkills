@@ -13,7 +13,8 @@
         "./skills/core/model-routing-preset-builder",
         "./skills/core/proof-orchestrator",
         "./skills/core/skill-catalog-curator",
-        "./skills/core/ask-pit"
+        "./skills/core/ask-pit",
+        "./skills/core/task-storage-closeout"
       ]
     },
     {
@@ -28,14 +29,21 @@
         "./skills/engineering/writing-ticks",
         "./skills/engineering/writing-for-astra",
         "./skills/engineering/aim-higher",
-        "./skills/engineering/zoom-out"
+        "./skills/engineering/zoom-out",
+        "./skills/engineering/release-safety-review",
+        "./skills/engineering/repository-workspace-reuse",
+        "./skills/engineering/theangry-contribution-writing",
+        "./skills/engineering/theangry-maintainer",
+        "./skills/engineering/theangry-skill-authoring",
+        "./skills/engineering/theangrypit-goal-authoring"
       ]
     },
     {
       "name": "the-angry-design",
       "skills": [
         "./skills/design/adobe-illustrator-operator",
-        "./skills/design/penpot-mcp-operator"
+        "./skills/design/penpot-mcp-operator",
+        "./skills/design/managing-shadcn-typesets"
       ]
     },
     {

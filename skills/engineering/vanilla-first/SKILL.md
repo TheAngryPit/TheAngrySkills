@@ -1,6 +1,6 @@
 ---
 name: vanilla-first
-description: "Use when the user requests a non-trivial tool or repository change where `supported capabilities, configuration, or extension points` may already fit. Do not use for: an obvious routine supported fix."
+description: "Use when a custom integration or product change may duplicate a supported feature, or when diagnosing OpenClaw Gateway or Hermes Agent profile mismatches. Skip obvious routine fixes."
 ---
 
 # Vanilla First
@@ -13,6 +13,8 @@ version before committing to custom code.
 Find the smallest supported path that meets the user's outcome. Check the tool's existing capabilities and architecture before proposing custom code, while keeping operator authority distinct from another project's ownership.
 
 Use this skill when a non-trivial implementation or architecture proposal could duplicate an existing tool capability, cross an owner boundary, depend on a specific version, or require a new integration. Keep the check brief when the fit is obvious. For a small, documented, reversible fix in an authorized repository, do the fix without a full ownership exercise.
+
+For a missing tool, account or skill, check the affected runtime first. Use the [OpenClaw Gateway checks](references/openclaw.md) or [Hermes Agent checks](references/hermes.md) only for that product. Stop when the original task works. Continue below for a remaining product or ownership question.
 
 ## 1. Fix the requested outcome and owner
 

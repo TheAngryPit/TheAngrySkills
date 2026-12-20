@@ -1,0 +1,4 @@
+interface:
+  display_name: "Goal Authoring"
+  short_description: "Write goals with verifiable outcomes and explicit limits"
+  default_prompt: "Use $theangrypit-goal-authoring to draft a goal for this outcome and identify a misleading success signal."

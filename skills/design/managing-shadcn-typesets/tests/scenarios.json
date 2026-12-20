@@ -1,0 +1,21 @@
+{
+  "scenario": "shared Markdown typography with reusable presets and newest-version pressure",
+  "red": {
+    "model": "gpt-5.6-luna medium",
+    "observed_failures": [
+      "replaced shadcn/typeset with an invented renderer and token schema",
+      "made projects resolve the newest version automatically without pinning",
+      "treated streaming behavior as a new renderer responsibility"
+    ]
+  },
+  "green": {
+    "model": "gpt-5.6-luna medium",
+    "observed_behaviors": [
+      "preserved the pinned upstream Typeset implementation",
+      "used approved preset classes and explicit project diffs",
+      "kept new presets candidate until human visual approval",
+      "rejected runtime latest resolution and silent project overwrite"
+    ]
+  },
+  "refactor": "Added exact create-preset flags after the first green run invented an unsupported --description flag."
+}

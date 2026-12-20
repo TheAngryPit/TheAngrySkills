@@ -1,0 +1,4 @@
+interface:
+  display_name: "Task Storage Closeout"
+  short_description: "Check generated files and preserve unique work"
+  default_prompt: "Use $task-storage-closeout to check which files this task can safely retire without deleting anything."

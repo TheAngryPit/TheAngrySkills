@@ -1,0 +1,58 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Typeset component boundary</title>
+<link rel="stylesheet" href="typeset.css">
+<link rel="stylesheet" href="typeset-presets.css">
+<main class="typeset typeset-docs">
+  <h2 id="docs">Docs heading</h2>
+  <div data-slot="card" id="card">
+    <header data-slot="card-header">
+      <h2 id="card-title" data-slot="card-title">Card title</h2>
+    </header>
+    <div data-slot="card-content">
+      <section class="typeset typeset-chat">
+        <h2 id="nested">Chat heading</h2>
+        <p id="nested-copy">Chat with <a id="nested-link" href="#nested">a link</a>.</p>
+        <div data-slot="card" id="inner-card"><h2 id="inner-title">Inner card title</h2></div>
+        <div class="not-typeset"><h2 id="opt-out">Opted-out heading</h2></div>
+        <div data-not-typeset><h2 id="data-opt-out">Opted-out heading</h2></div>
+      </section>
+    </div>
+    <footer data-slot="card-footer">Card footer</footer>
+  </div>
+</main>
+<section class="typeset typeset-chat">
+  <h2 id="outside">Chat heading outside a card</h2>
+</section>
+<article class="typeset typeset-article">
+  <h2 id="article">Article heading</h2>
+</article>
+<pre id="result">NOT RUN</pre>
+<script>
+  const expected = {
+    docs: { fontSize: "18.75px", lineHeight: "26.25px" },
+    card: { marginBlockStart: "22.5px" },
+    "card-title": { fontSize: "22.5px" },
+    nested: { fontSize: "17.5px", lineHeight: "24.5px", marginBlockStart: "0px" },
+    "nested-copy": { marginBlockStart: "14px", marginBlockEnd: "0px" },
+    "nested-link": { fontWeight: "500" },
+    "inner-card": { marginBlockStart: "14px" },
+    "inner-title": { fontSize: "21px" },
+    "opt-out": { fontSize: "21px" },
+    "data-opt-out": { fontSize: "21px" },
+    outside: { fontSize: "17.5px", lineHeight: "24.5px" },
+    article: { fontSize: "21.25px", lineHeight: "29.75px" },
+  };
+  const failures = [];
+  const observations = [];
+  for (const [id, rules] of Object.entries(expected)) {
+    const style = getComputedStyle(document.getElementById(id));
+    for (const [property, value] of Object.entries(rules)) {
+      observations.push(id + "." + property + "=" + style[property]);
+      if (style[property] !== value) failures.push(id + "." + property + ": expected " + value + ", got " + style[property]);
+    }
+  }
+  const result = document.getElementById("result");
+  result.dataset.status = failures.length ? "fail" : "pass";
+  result.textContent = observations.concat(failures).join("\n");
+</script>

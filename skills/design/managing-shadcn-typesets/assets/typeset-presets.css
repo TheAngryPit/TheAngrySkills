@@ -1,0 +1,30 @@
+/* TheAngry approved shadcn/typeset presets. Registry 2026.12.04.1. */
+.typeset-docs {
+  --typeset-size: 15px;
+  --typeset-leading: 1.75;
+  --typeset-flow: 1.5em;
+}
+
+.typeset-article {
+  --typeset-size: 17px;
+  --typeset-leading: 1.85;
+  --typeset-flow: 1.75em;
+}
+
+.typeset-chat {
+  --typeset-size: 14px;
+  --typeset-leading: 1.6;
+  --typeset-flow: 1em;
+}
+
+.typeset-dense {
+  --typeset-size: 13px;
+  --typeset-leading: 1.5;
+  --typeset-flow: 0.875em;
+}
+
+.typeset-reader {
+  --typeset-size: 18px;
+  --typeset-leading: 1.95;
+  --typeset-flow: 2em;
+}

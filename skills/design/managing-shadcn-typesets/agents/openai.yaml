@@ -1,0 +1,4 @@
+interface:
+  display_name: "Managing shadcn Typesets"
+  short_description: "Adopt and maintain approved shadcn/typeset presets"
+  default_prompt: "Use $managing-shadcn-typesets to select, preview, or maintain a shadcn/typeset preset for this project."

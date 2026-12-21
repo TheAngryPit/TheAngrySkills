@@ -33,7 +33,13 @@ Codex policy or authorize another model, provider or spending route.
 
 Run `python3 scripts/check-routing-profiles.py --target DIR --print-contract` on the installed skill. The default edition is `gpt-only`. Use `--edition openclaw-subscriptions` for approved cross-provider candidates or `--edition claude-subscription` for the Claude ladder. Choose the edition of the inference call even when another provider runs the parent session.
 
-Version 1 returns ordered candidates per purpose. Use `main` for the primary session, `delegation` for a bounded worker, `code` for implementation, `research` for focused investigation and `judgment` for difficult decisions. Map titles and simple labels to `utility`, interpretive classification to `triage`, extraction to `knowledge`, memory synthesis to `consolidation` and documentation edits to `maintenance`. Skip inference for empty inputs, deterministic tests, file sync and automatic commits. Reserve `verification` for necessary live regression turns. Pin its single candidate and verify the actual result.
+Version 1 returns ordered candidates per purpose. Use `main` for the primary session, `delegation` for a bounded worker, `code` for implementation, `research` for focused investigation and `judgment` for difficult decisions. Map titles and simple labels to `utility`, interpretive classification to `triage`, extraction to `knowledge`, memory synthesis to `consolidation` and documentation edits to `maintenance`.
+
+### Automatic work
+
+Decide whether automatic work needs inference before choosing a model. Skip it for deterministic tests, file sync, automatic commits and verified idle checks. Preserve due work and recurring judgment. Route only the remaining judgment through the existing purpose.
+
+Reserve `verification` for necessary live regression turns. Pin its single candidate and verify the actual result.
 
 Each candidate names the provider, model, effort and required capabilities. Resolve the authorized subscription locally for the agent and data scope. Check actual model support, capability, quota and effort. Try the next authorized account on the same provider before a permitted alternate. Preserve explicit bindings. Never substitute an API key, cross a data boundary or select an explicit-only model automatically. Stop on unknown versions, purposes or unapproved routes. Record the purpose, policy revision, intended and actual provider, model, effort and reason for a switch or refusal without credentials or message contents.
 

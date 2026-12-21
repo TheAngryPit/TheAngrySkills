@@ -1,38 +1,12 @@
-# OpenClaw subscription edition
+# OpenClaw subscriptions
 
-Use this edition for the operator's OpenClaw subscription fleet. It includes
-the GPT-only palette and the provider families below. Respect the selected
-main model, explicit effort and named specialist bindings. Keep the current
-agent when it can complete the work; these choices do not require delegation
-or switching providers merely because another model is listed.
+For automatic work use the OpenClaw subscription contract from the shared router. Match its purpose, required capabilities and ordered candidates to the actual agent, channel, account and effort controls. A catalog entry does not establish access, quota or billing. Keep explicit choices, active sessions, named specialists and data boundaries intact.
 
-## Current model review
+Keep CLI, local, subscription and API access separate. Resolve aliases against the installed provider. Do not silently drop unsupported effort. Preserve refusals. An explicit-only entry requires a deliberate request. Carbon is excluded. Never assume one subscription includes a different model or service.
 
-This is the general OpenClaw router, independent of Codex's native subagent
-catalog. Resolve models through the actual OpenClaw provider and subscription
-route. Codex availability neither includes nor excludes Fable here. Use the
-[December comparison](routing-20261212.md) to check cost and context.
-Keep the Home model independent of child and specialist choices. A new
-station inherits the agent policy unless explicitly bound. Preserve active
-sessions, scheduled jobs and explicit overrides. A supervised child receives
-a concrete acceptance check. For uncertain tasks choose Astra explicitly.
-Keep Grok selectable where authorized. Only add an automatic fallback for
-an approved provider and data boundary. Prefer a verified earlier Astra
-on the same subscription where supported. Never silently demote Home to Sol.
+## Preset preview
 
-## Live regression tests
-
-For a live routing or skill regression turn, pin GPT-6 Luna Medium for the test only, with no model fallback. Never retry on Astra.
-
-## Scheduled work
-
-Use standard speed. Keep deterministic scripts model-free. For unbound jobs,
-use Luna medium for checks, Luna high for triage, Terra medium for knowledge
-extraction, Terra high for consolidation and Astra medium for strategic synthesis.
-Keep Sol opt-in. Treat CLI, subscription, local and API routes separately.
-Verify quota, data scope and billing before switching routes.
-
-## Task choices
+This generated table supports the preset builder's read-only comparison. It cannot authorize calls, override the contract or select automatic fallbacks.
 
 | Work | Starting choice | Effort / native control | Selection boundary |
 |---|---|---|---|
@@ -55,54 +29,3 @@ Verify quota, data scope and billing before switching routes.
 | Fast interactive summaries and structured tool work | Gemini 3.8 Flash | low for simple work; medium for tool work | Prefer shallow, checkable tasks; fast token generation does not establish low complete-task cost. |
 | High-volume classification, extraction and routing | Gemini 3.5 Flash-Lite | minimal or low, when exposed | Inputs must be narrow and outputs independently checkable; not the default for autonomous administration. |
 | X/web-grounded work and an additional coding/review perspective | Grok 4.7 | high; xhigh when justified | Verify search tools and sources. Consider Grok Build Fast for bounded coding only when advertised and authorized. |
-
-These are operator-selected policies informed by published benchmarks, not
-local side-by-side validation of every role. Higher effort can increase
-consumption without improving quality. Haiku/Sonnet/Opus max is available for
-justified work, not a routine default. Different providers' labels do not
-represent equal compute budgets.
-
-## Resolve the actual subscription route
-
-Before dispatch, read the current OpenClaw provider catalog and the capabilities
-of the actual target channel. Match model identity, provider/account, subscription
-transport, tools and effort support. A listed API model or an available API key
-is not evidence that a subscription covers the call.
-
-| Family | Model identity to resolve |
-|---|---|
-| GPT | gpt-6.3-astra, gpt-6-luna, gpt-6.2-sol, gpt-6.1-terra |
-| Anthropic | Claude Fable 5.2, Claude Opus 5.5, Claude Sonnet 5.5, Claude Haiku 5.5 |
-| Grok | Grok 4.7 |
-| Gemini | Gemini 4 Argon, Gemini 3.1 Pro, Gemini 3.8 Flash, Gemini 3.5 Flash-Lite |
-
-Treat these as model identities, not universal provider-qualified config IDs.
-Resolve aliases and preview suffixes from the live target. For example, a
-catalog may expose Gemini Pro as gemini-3.1-pro-preview and a Grok subscription
-as an ACP route, rather than their direct API IDs. Preserve that account and
-transport identity. Do not use a mutable latest alias as proof of a version.
-
-Use a requested native effort only if the channel actually supports it. Map
-Gemini thinking levels and Claude/Grok effort
-through the provider's documented interface. A policy preference does not
-establish that an adapter forwards the parameter. Report any unsupported
-setting rather than silently dropping it or pretending the target accepted it.
-
-The operator reports access through subscriptions. Verify it on the target
-without initiating a new paid route, reconnecting accounts or changing credentials.
-If a model, quota or required tool is unavailable, report the exact gap and
-continue independent work. Use an already-authorized alternative only where
-the operator's instructions permit it; preserve explicit selections and native
-refusals. Never silently fall back to OpenRouter, direct API billing or a new
-subscription.
-
-Carbon is excluded. Mythos is not interchangeable with Fable or presumed to be
-included in the account. Fable 5.2 is a candidate for hard technical work;
-map its medium/high/xhigh/max controls only where the actual subscription
-transport supports them. The live Fable route remains unverified.
-An explicit operator selection still prevails.
-
-See the [GPT-6.2 pricing and evidence refresh](gpt62-20261117.md) and the
-[6 November baseline](benchmarks-20261106.md) for the other provider families.
-GPT-only pstack presets and native profile assets remain unchanged. This
-edition is routing guidance, not a provider installer or live invocation proof.

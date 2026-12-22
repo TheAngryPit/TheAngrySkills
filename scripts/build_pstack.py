@@ -16,6 +16,65 @@ Inspect the generated manifest and package contents. Add only missing task instr
     'docs-canvas': ('Explain a workflow or architecture visually using Visualize.', """Identify the reader’s decision. Trace one real example through the source and verify each transition. Use Visualize when available to show the main path, with failure cases and source links on demand. Keep observed behavior distinct from proposals. Inspect labels, keyboard navigation and narrow layouts. If Visualize is unavailable, provide the same relationships in a compact table with source links.""")
 }
 
+IMPLICIT = {
+    'control-cli', 'control-ui', 'deslop',
+    'check-agent-compatibility', 'check-compiler-errors', 'cli-for-agents',
+    'create-learning-path', 'create-plugin-scaffold', 'docs-canvas', 'get-pr-comments',
+    'pr-review-canvas', 'review-plugin-submission', 'run-learning-retrospective',
+    'verify-this', 'weekly-review', 'what-did-i-get-done',
+}
+
+EXPLICIT = {
+    'fix-ci': 'Pushes and repeats until checks pass.',
+    'run-smoke-tests': 'Can edit the app and repeat until stable.',
+    'build-figma': 'Requires implementation and an independent visual judge.',
+    'make-pr-easy-to-review': 'Can rewrite history and prepare a force push.',
+    'setup-pstack': 'Changes persistent role settings. Preserve the reviewed setup overlay.',
+    'advisor': 'Can request extra model calls at each decision.',
+    'loop-on-ci': 'Runs an autonomous repair loop.',
+    'new-branch-and-pr': 'Creates a branch and publishes a pull request.',
+    'review-and-ship': 'Can commit, push and ship the change.',
+    'fix-merge-conflicts': 'Can finalize a merge without interaction.',
+    'workflow-from-chats': 'Reads conversation history and creates durable instructions.',
+}
+
+def invocation_sources(src, mirror, entries, aliases, names):
+    paths = {aliases[e['published_name']][7:]: mirror/'sources/cursor-plugins/upstream-tree'/e['path']
+             for e in entries if e['published_name'] in aliases}
+    paths.update({f.parent.name:f for f in (src/'skills').glob('*/SKILL.md')})
+    result = {}
+    for n in names:
+        key = aliases['cursor-'+n][7:]
+        if key in result:
+            raise ValueError(f'duplicate public skill {key}')
+        if key not in paths:
+            raise ValueError(f'missing invocation source for {key}')
+        path = paths[key]
+        parts = path.read_text().split('---\n', 2)
+        if len(parts) != 3 or parts[0] or (path.parent/'agents/openai.yaml').exists():
+            raise ValueError(f'review native metadata for {key}')
+        flags = [line for line in parts[1].splitlines() if 'disable-model-invocation' in line]
+        if flags not in ([], ['disable-model-invocation: true'], ['disable-model-invocation: false']):
+            raise ValueError(f'review invocation flag for {key}')
+        result[key] = flags == ['disable-model-invocation: true']
+    if not EXPLICIT.keys() <= result.keys() or any(result[k] or not v.strip() for k,v in EXPLICIT.items()):
+        raise ValueError('review stale invocation exceptions')
+    unreviewed = {key for key, explicit in result.items() if not explicit} - EXPLICIT.keys() - IMPLICIT
+    if unreviewed:
+        raise ValueError(f'review implicit invocation for {sorted(unreviewed)}')
+    return result
+
+def write_metadata(skill, upstream_explicit, title):
+    key = skill.name[7:]
+    metadata = skill/'agents/openai.yaml'
+    policy = 'policy:\n  allow_implicit_invocation: false\n'
+    explicit = upstream_explicit or key in EXPLICIT
+    if metadata.exists() and (not explicit or metadata.read_text() != policy):
+        raise ValueError(f'conflicting invocation policy for {key}')
+    metadata.parent.mkdir(exist_ok=True)
+    metadata.write_text((policy if explicit else '') + f'interface:\n  display_name: "{title}"\n')
+
+
 def build(up, mirror, out):
     if subprocess.check_output(['git','rev-parse','HEAD'],cwd=up,text=True).strip()!=UPSTREAM:
         raise ValueError(f'Unreviewed source at {up}')
@@ -33,6 +92,7 @@ def package_plugins(up, mirror, inputs, out):
     names = {e['published_name'][7:] for e in entries if e['publish'] and not e['family'].startswith('third_party') and e['family'] not in {'origin-apps','cursor-sdk','ralph-loop'}} | core
     aliases = {'cursor-'+n:'pstack-'+n.removeprefix('cursor-') for n in names}
     aliases['cursor-pr-review-canvas-pr-review-canvas'] = 'pstack-pr-review-canvas'
+    policy_by_name = invocation_sources(src, mirror, entries, aliases, names)
     pattern = re.compile(r'(?<![\w-])('+'|'.join(map(re.escape,sorted(aliases,key=len,reverse=True)))+r')(?![\w-])')
     def rewrite(s):
         s = re.sub(r'## Runtime selection.*?## Native Codex branch\s*','',s,flags=re.S)
@@ -43,7 +103,7 @@ def package_plugins(up, mirror, inputs, out):
         ('pstack-extras',names-core,'Additional workflows for Pstack. Install the base plugin first.')]:
         root = out/'plugins'/package
         (root/'.codex-plugin').mkdir(parents=True)
-        manifest = dict(name=package, version='0.1.1',description=description, skills='./skills/',interface=dict(displayName=package.replace('-',' ').title()))
+        manifest = dict(name=package, version='0.1.2',description=description, skills='./skills/',interface=dict(displayName=package.replace('-',' ').title()))
         url = 'https://github.com/TheAngryPit/TheAngrySkills'
         manifest['author'] = dict(name='TheAngryPit',url='https://github.com/TheAngryPit')
         manifest['interface'].update(
@@ -136,10 +196,7 @@ Use Visualize when available. For a project-local diff file, scripts/cursor_canv
         for skill in (root/'skills').iterdir():
             words = skill.name.removeprefix('pstack-').split('-')
             title = ' '.join(casing.get(word, word.title()) for word in words)
-            metadata = skill/'agents/openai.yaml'
-            metadata.parent.mkdir(exist_ok=True)
-            with metadata.open('a') as f:
-                f.write(f'interface:\n  display_name: "{title}"\n')
+            write_metadata(skill, policy_by_name[skill.name[7:]], title)
         print(package,len(selection))
 
 if __name__=='__main__':

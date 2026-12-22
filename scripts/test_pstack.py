@@ -1,9 +1,12 @@
+import hashlib
+import json
 import re
+import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
-from build_pstack import build
+from build_pstack import EXPLICIT, IMPLICIT, UPSTREAM, build, invocation_sources, write_metadata
 
 root = Path(__file__).resolve().parents[1]
 base = root/'plugins/pstack/skills'
@@ -15,7 +18,6 @@ def inventory(folder):
 
 class Pstack(unittest.TestCase):
     def test_distribution(self):
-        import json
         self.assertFalse((root/'skills/mirrors-cursor').exists())
         catalog = json.loads((root/'.agents/plugins/marketplace.json').read_text())
         for folder in (base.parent,extras.parent):
@@ -57,6 +59,96 @@ class Pstack(unittest.TestCase):
                         self.assertTrue((f.parent/link).exists(),(f,link))
                 if folder==base:
                     self.assertFalse(set(re.findall(r'pstack-[a-z-]+',text)) & inventory(extras),f)
+
+    def test_invocation_policy(self):
+        selected = {}
+        for folder in (base, extras):
+            for path in folder.glob('*/SKILL.md'):
+                name = path.parent.name.removeprefix('pstack-')
+                self.assertNotIn(name, selected)
+                meta = (path.parent/'agents/openai.yaml').read_text()
+                restricted = 'policy:\n  allow_implicit_invocation: false\n'
+                expected_title = re.escape(name.replace('-', ' '))
+                self.assertRegex(meta, r'\A(?:'+re.escape(restricted)+r')?interface:\n  display_name: "(?i:'+expected_title+r')"\n\Z')
+                selected[name] = (folder.parent.name, meta.startswith(restricted))
+        self.assertEqual(len(selected), 100)
+        self.assertEqual(sum(explicit for _, explicit in selected.values()), 84)
+        self.assertEqual({name for name, (_, explicit) in selected.items() if not explicit}, IMPLICIT)
+        self.assertEqual(len(EXPLICIT), 11)
+        for key in EXPLICIT:
+            self.assertTrue(selected[key][1], key)
+        snapshot = '\n'.join(f'{pkg}/{key} {int(restricted)}' for key,(pkg,restricted) in sorted(selected.items()))
+        self.assertEqual(hashlib.sha256(snapshot.encode()).hexdigest(),
+                         'd96aebe5e0060b78fcc9b9985ba87c55ca850e6fddebc2d7fb6284891df14a0d', snapshot)
+
+    def test_pinned_invocation_parity(self):
+        manifest = json.loads((mirror/'sources/cursor-plugins/manifest.json').read_text())
+        paths = {e['published_name'].removeprefix('cursor-').removeprefix('cursor-'): e['path']
+                 for e in manifest['skills'] if e['publish']}
+        paths['pr-review-canvas'] = paths['pr-review-canvas-pr-review-canvas']
+        tree = set(subprocess.check_output(
+            ['git', 'ls-tree', '-r', '--name-only', UPSTREAM], cwd=up, text=True).splitlines())
+        for folder in (base, extras):
+            for skill in inventory(folder):
+                name = skill.removeprefix('pstack-')
+                source = f'pstack/skills/{name}/SKILL.md'
+                if source not in tree:
+                    source = paths[name]
+                with self.subTest(source=source, skill=skill):
+                    self.assertNotIn(source.removesuffix('SKILL.md')+'agents/openai.yaml', tree)
+                    content = subprocess.check_output(
+                        ['git', 'show', f'{UPSTREAM}:{source}'], cwd=up, text=True)
+                    frontmatter = content.split('---\n', 2)[1]
+                    native = 'disable-model-invocation: true' in frontmatter.splitlines()
+                    metadata = (folder/skill/'agents/openai.yaml').read_text()
+                    self.assertEqual('allow_implicit_invocation: false' in metadata,
+                                     native or name in EXPLICIT)
+
+    def test_metadata_conflict(self):
+        with tempfile.TemporaryDirectory() as root:
+            skill = Path(root)/'pstack-architect'
+            metadata = skill/'agents/openai.yaml'
+            metadata.parent.mkdir(parents=True)
+            metadata.write_text('policy:\n  allow_implicit_invocation: true\n')
+            with self.assertRaises(ValueError):
+                write_metadata(skill, True, 'Architect')
+            self.assertIn('true', metadata.read_text())
+
+    def test_upstream_change_requires_review(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp)
+
+            def add(name, flags=''):
+                folder = src/'skills'/name
+                folder.mkdir(parents=True, exist_ok=True)
+                (folder/'SKILL.md').write_text(f'---\nname: {name}\ndescription: Test.\n{flags}---\n')
+                return folder
+
+            def inspect():
+                names = inventory(src/'skills')
+                aliases = {'cursor-'+n: 'pstack-'+n for n in names}
+                return invocation_sources(src, src, [], aliases, names)
+
+            for name in EXPLICIT:
+                add(name)
+            add('control-ui', 'disable-model-invocation: false\n')
+            self.assertFalse(inspect()['control-ui'])
+            add('unreviewed')
+            with self.assertRaisesRegex(ValueError, 'unreviewed'):
+                inspect()
+            add('unreviewed', 'disable-model-invocation: true\n')
+            self.assertTrue(inspect()['unreviewed'])
+            case = add('setup-pstack', 'disable-model-invocation: true\n')
+            with self.assertRaisesRegex(ValueError, 'stale'):
+                inspect()
+            add('setup-pstack', 'disable-model-invocation: true\ndisable-model-invocation: false\n')
+            with self.assertRaisesRegex(ValueError, 'invocation flag'):
+                inspect()
+            add('setup-pstack')
+            (case/'agents').mkdir()
+            (case/'agents/openai.yaml').write_text('policy:\n  allow_implicit_invocation: true\n')
+            with self.assertRaisesRegex(ValueError, 'native metadata'):
+                inspect()
 
     def test_rebuild(self):
         def files(path):

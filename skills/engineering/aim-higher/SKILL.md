@@ -30,8 +30,8 @@ Try the strongest move on the actual work. For a film, cut the opening narration
 
 For a speed claim show both ratios when possible. Divide original time by the measured new total for the result, and by the irreducible time for the absolute ceiling. Show which time would need to shrink to reach the ceiling. A binding step stays in place, in order, even in a stretch proposal. If the target is impossible, give the recipient an earlier useful answer. Keep that second promise on its own clock. What would make it wrong?
 
-Before recommending a win, try the smallest valid input the shortcut treats differently and a workload where its advantage could disappear. Report where the gain ends.
-
 ## Deliver the result
+
+A performance recommendation needs two measured rows. Run the original and the alternative on the real workload, then change its mix to make the shortcut do the most work. Verify identical results on both, plus the smallest input that could break the shortcut. Report both timings and say when to keep the original. With only one row the gain is provisional.
 
 Lead with the improved work or decision. Show the smallest before-and-after comparison that lets the user judge the difference. Distinguish what you observed from what still needs an audience, a measurement or outside evidence. Report a sixfold improvement as sixfold. If the original wins, keep it and explain what ruled out the alternative.

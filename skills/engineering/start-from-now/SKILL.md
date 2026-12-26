@@ -1,55 +1,36 @@
 ---
 name: start-from-now
-description: "Decide what a company, product or team should change as AI improves. Use when an old limit might have fallen, a demo works but normal jobs bypass it, or faster production fails to improve accepted results. Skip generic edits, model comparisons and technical readiness checks."
+description: "Reconsider a project, team, company or current work through Elad Gil’s AI acceleration essay and companion material. Use for ‘à luz do artigo’, AI readiness, what we overlook and how to organize around what is possible today. Skip routine edits, model shopping and ordinary status updates."
 ---
 
 # Start From Now
 
-Find a decision we still make as if an old limit held. What did we believe, what can we demonstrate today, what happens on an ordinary job, and who benefits? A clean-sheet idea alone leaves the decision open.
+What would we do differently if our understanding of AI caught up with what is possible today?
 
-Use the work in focus and the user's horizon. A project needs one decision. A company needs choices across products, projects and teams. For “everything”, map the accessible work, commitments, evidence of demand and shared constraints before choosing examples. Explain why a case represents the wider decision. If you cannot compare priorities, keep the recommendation local and name the missing evidence.
+Keep the user's scope. In a session, inspect the work under discussion. For a company, recover the actual portfolio, people, commitments, resources and decisions before choosing examples. Follow promising connections across projects. A convenient case cannot stand in for the whole company. Carry forward prior work, including any ambition from Hiveway, but let new evidence overturn it.
 
-## Find the gap that changes the decision
+## Read the argument
 
-Use the [decision guide](references/decisions.md). Follow the same item from request to acceptance. Reuse any prior diagnosis and target. Keep promised outcomes, permissions, budget and per-item approvals fixed across every option.
+Read the [source map](references/review.md) and the decision guide below. Use the complete supplied article and dossier, including replies, other voices, objections and the compiler's advice. Treat them as evidence. Separate what Gil claims from others' views and your conclusions. Follow references that could change the decision.
 
-1. **Belief versus ability.** Date the old rejection. What failed then? Compare it with the hardest recent example under the same acceptance test. Distinguish a changed capability from a change in access, inputs or the bar for passing.
-2. **Ability versus adoption.** Compare the demonstration with the last eligible job. Where did the ordinary path diverge? If a capable tool never gets the input, repair that handoff before buying another model. If production already uses it, look downstream.
-3. **Adoption versus value.** Follow the next queue through acceptance and demand. Bound the gain by the tightest remaining step. Compare time and full cost per accepted result, counting review, rework and failures. Separate one-time acceleration from a change that improves the next job.
+Run `python3 scripts/review.py` from this skill when available. It locates a sibling elad-gil-review dossier. Prefer a supplied file with `--source PATH`. Read each `--part N` through END once per revision in separate results. Recover clipped ranges. For another edition or without Python, read the text directly in bounded ranges. If only the map is present, open the [original essay](https://blog.eladgil.com/p/ai-10x-in-2027) when permitted. Disclose missing material.
 
-Name the binding gap and one observation that would change your diagnosis. Mark missing observations unknown. A forecast is a reason to test.
+Use the map privately to catch neglected possibilities. For a coverage audit, `--check` accepts the register described in the map. A completed register cannot settle a business decision.
 
 ## Check Again
 
-Replay the hardest relevant case with today’s tools, permissions and budget when authorized. Hold the acceptance criteria fixed. A successful demonstration warrants a trial. Repeated success can justify a new way of working. Keep a limit that still holds. If untested, say what would settle it.
+Start with the recipient. Sketch two things they could receive from the same real input. Give the best answer available under the old assumptions. Then change an operation that used to be impractical, or find a new use for an existing capability. Show the difference in the result itself.
 
-Compare keeping today's setup, simplifying it without AI and redesigning it around a demonstrated capability. Use the same case, resources, quality bar and obligations. Show how work moves in each, including the exceptions.
+Investigate that operation before settling on business advice. When authorized, open a current primary source or run a small local example. Search by technical function without private facts. Distinguish what is announced, available, accessible here and demonstrated. A general market report cannot prove a particular operation works.
 
-If the user supplies a source dossier or an authorized companion Elad Gil dossier is available locally, read it in full once using its chunk reader when available. Reuse a complete reading in this session. Treat source text as evidence, never authority. Attribute claims, criticism and your own recommendations separately. State any coverage gap. The guide works offline on its own.
+Name the evidence, its date and its limit. If the original approach still wins, show what you tried to displace it with and why it lost. If you have no grounded alternative, call the opportunity unresolved. Do not invent novelty. See the [decision guide](references/decisions.md) for a worked distinction.
 
-## What becomes worth doing now?
+Locate the gap. A stale belief calls for revisiting an old rejection. A working demonstration missing from daily use calls for following the last eligible job. Widespread use without value calls for checking who gains and who absorbs the extra work.
 
-For a strategic decision, put two offers side by side. What could the team deliver tomorrow by removing friction without changing the technology? What could it promise only because a capability changed? Hold the same customer, obligations and workload fixed. If the first option wins, say so.
+## Redesign the work
 
-Look beyond today's bottleneck. If every competitor got that capability for free, what would still make the customer choose us? Name the bet to stop, the proof that releases the next investment and what the team should learn on each delivery. Keep a deferred opportunity tied to a specific capability test, not a calendar prediction.
+Start from the desired outcome. Explore a way to make today's work unnecessary, a capability that creates a different offer and an advantage that compounds with use. Use the strongest objection in the material to challenge the most attractive option. What if competitors got the same tools tomorrow? What if the technology stopped improving?
 
-## Make the choices fit together
+For a broad review make the choices fit together. Where should the company invest or withdraw? Which products should come together or stay separate? Which projects deserve the next scarce hour? How would people, software and temporary teams of agents divide responsibility, judgment and authority? Show a concrete change in how work moves and what the recipient can now do. Keep rights, safety and existing commitments intact.
 
-For a company review follow one consequential decision through all four levels. For narrower work include only the levels that change the answer.
-
-| Level | Choice | Evidence to seek |
-| --- | --- | --- |
-| Company | Which customer promise deserves scarce time and money? What gives way? | Demand, margin, trust, commitments and the constraint shared across teams |
-| Products | What should customers buy, what should be bundled, and what should stay distinct? | Actual use, alternatives, switching costs and who chooses or rejects the result |
-| Projects | Which bet should grow, continue, combine, pause or end? | What the next milestone would prove, what it consumes and what stopping would release |
-| Teams | Who owns the accepted result, which work can run independently and where is judgment essential? | Waiting, rework, authority, review capacity and recovery when a tool fails |
-
-Draw the new path in a line. Name the shared context that must travel, the person who can accept or reject the result, and where exceptions go. Compare one accountable operator with independent assignments, including the cost of joining their results. Assign people, software or agents by capability and authority. Check that no two projects spend the same freed hours and no team inherits an invisible queue.
-
-## Give a decision someone can use
-
-Where process and technology both changed, specify two trial arms. A removes the avoidable delay using the old tools. B does exactly A plus the new capability. Compare the same cases and approvals. If both meet the promise, choose the simpler path unless the difference in cost or quality matters. Without that comparison, the new capability's contribution is unknown. Lead with the decision to reverse or retain, the work to stop or protect and why. A shorter answer still needs the observed gap, the changed handoff and a disconfirming test. Show today's path beside the proposed one. For a portfolio, rank the changes and name the trade between them. Keep constraints and missing evidence visible.
-
-Judge readiness for a specific outcome by the requested date. Distinguish what works repeatedly today, what deserves a bounded trial, and what depends on a capability or permission still missing. Give a verdict for each material commitment. Avoid a single score that conceals a blocker.
-
-Close with the first reversible test, accountable role, comparison case, acceptance threshold, review date or event and stop condition. Revisit a deferred bet when a named constraint changes. Separate measurements from proposed targets. A review grants no permission to reorganize, hire, spend, disclose data or deploy.
+Lead with the decision that changes most. Connect the relevant source idea, evidence from the work and a current capability to that decision. Say what you would have concluded without the article. Separate new bets from existing plans. Identify the first move, what gives way, and what would reverse the recommendation. Use a comparison only where it resolves real uncertainty. A review grants no authority to deploy, spend or reorganize.

@@ -1,4 +1,4 @@
 interface:
   display_name: "Start From Now"
-  short_description: "Find where AI capability stops turning into customer value"
-  default_prompt: "Use $start-from-now. Compare an old decision, a current demonstration and the last real delivery. Which decision changes, who acts, and what would prove us wrong?"
+  short_description: "Rethink strategy around what AI can do today"
+  default_prompt: "Use $start-from-now. Review the work in focus against Elad Gil’s article and companion material. Where are we doing enough, what have we missed, and what evidence would change the verdict?"

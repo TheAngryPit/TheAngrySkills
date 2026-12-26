@@ -5,11 +5,11 @@ description: "Run Zoom Out, Aim Higher and Start From Now together for a strateg
 
 # Hiveway
 
-Take one real case through three decisions. Carry the evidence forward. A request for one method stays with that method.
+Keep the original scope through three decisions. Carry the evidence forward. A request for one method stays with that method.
 
 ## Read the methods
 
-Use the full guides in order, one result at a time. Reuse a guide already read in full on the same revision. Read missing ranges if a result was clipped.
+Read and apply one full method before opening the next. Give its provisional decision in one short progress update before moving on. If only a final reply is possible, show the transitions there. Reuse a guide already read in full on the same revision. Read missing ranges if a result was clipped.
 
 Resolve the links relative to this guide. In OpenClaw use the current agent’s eligible guides via `skills_search` and `skills_read`. For a requested reset, consult the authorized workspace reference `skills/zoom-out/SKILL.md` with `read`. Its manual command stays inactive.
 
@@ -17,10 +17,18 @@ Respect agent restrictions. If a guide is unavailable, name the missing step and
 
 ## Make each step change the next
 
-1. [Zoom Out](../zoom-out/SKILL.md). Recover the recipient’s actual goal, fixed obligations and the weakest assumption in the current process. Trace one accepted or rejected item. Challenge the need for the work itself. Take the simplest viable alternative into step two.
-2. [Aim Higher](../aim-higher/SKILL.md). Try to beat that alternative by changing the promise. Remove the presumed bottleneck on paper, find the next limit and test the strongest idea against a counterexample. Carry a measurable target and its ceiling into step three.
-3. [Start From Now](../start-from-now/SKILL.md) and its [decision guide](../start-from-now/references/decisions.md). Contrast previous failure, demonstrated ability, actual adoption and customer value. Use the gap to decide what should change in the offer, portfolio or team. Test the redesign against doing nothing and the simpler alternative on the same case.
+1. [Zoom Out](../zoom-out/SKILL.md). Trace one real case as far as the evidence goes. What does the recipient need? Challenge the weakest assumption, including whether the work is necessary. Pass on the simplest viable alternative, what must survive and what the recipient would still lack if it worked perfectly.
+2. [Aim Higher](../aim-higher/SKILL.md). Take that remaining gap as the challenge. Compare the best ordinary fix with a different promise on the same input. Try to disprove the stronger bet. Pass on what the recipient could now do, the observable target and what could defeat it. Keep the simpler option if neither beats it.
+3. [Start From Now](../start-from-now/SKILL.md) and its [decision guide](../start-from-now/references/decisions.md). Apply the full source review across the original scope. What changes in the bet when you check today's capabilities, actual adoption and customer value? Pursue surprises beyond the original case. Keep, revise or reject the bet against the simplest alternative and name the evidence that decided it.
 
-Before deciding, try to beat the redesign by removing the same delay without AI. Show what the new capability alone changes for the buyer, or prefer the simpler path. Carry the original measure through all three steps even if a better promise emerges.
+## Challenge the recommendation
 
-Give one decision. Show what disappears, what improves for the recipient, what still limits it and who owns the next delivery. Keep per-item approvals and other obligations in the proposal and trial. Allocate shared capacity once. Name the first reversible comparison, the result that would stop it and when to check again. Ask for a decision only where authority or preference is missing.
+Challenge the central recommendation itself. If your counterexample only invalidates an example, a feature or an implementation detail, keep looking for a case that would change the underlying decision.
+
+Before settling, find the smallest case where your preferred proposal passes its own checks yet fails the person relying on it. Look in the evidence first. Label a hypothetical. Run the same case through the strongest alternative. Show what each would let someone do and who bears the consequence.
+
+Let the result change the decision. Narrow, replace or defend the proposal. Show how to catch the failure while still accepting a nearby valid case. If the evidence cannot decide, name the observation that would.
+
+Lead with one recommendation. Show how each earlier decision changed it. Compare like outcomes. If the promise changes, test each benefit separately, including when it starts and ends. An earlier intermediate result cannot prove faster completion.
+
+Keep obligations intact. Name the first reversible action, its owner and what would change the decision. For a portfolio, allocate scarce capacity once and say what gives way.

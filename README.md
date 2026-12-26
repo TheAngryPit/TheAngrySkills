@@ -44,7 +44,9 @@ Install discipline, per-skill notes and companion skills: [docs/install.md](docs
 | What would make the result dramatically better? | [Aim Higher](skills/engineering/aim-higher/SKILL.md) tests a more ambitious target. |
 | Where does proven capability stop reaching customers? | [Start From Now](skills/engineering/start-from-now/SKILL.md) connects product choices, project funding and team responsibilities. |
 
-Each works alone. [Hiveway](skills/engineering/hiveway/SKILL.md) carries one case through all three. When an old limit rules out a better approach, **Check Again**. Test whether that limit still holds under the same conditions.
+[Angry Mode](skills/engineering/angry-mode/SKILL.md) picks a workflow from the current task and works without a private stack. [Aim Higher Evil](skills/engineering/aim-higher-evil/SKILL.md) coordinates a search across authorized sessions and tests the strongest claim independently. For a single owner, use Aim Higher.
+
+Each of the three methods works alone. [Hiveway](skills/engineering/hiveway/SKILL.md) carries one case through all three. When an old limit rules out a better approach, **Check Again**. Test whether that limit still holds under the same conditions.
 
 ```bash
 npx skills add https://github.com/TheAngryPit/TheAngrySkills.git --skill hiveway zoom-out aim-higher start-from-now -g -a codex

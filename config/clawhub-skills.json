@@ -8,6 +8,8 @@
     {"name":"openclaw-custom-build-validation","path":"skills/engineering/openclaw-custom-build-validation","slug":"custom-build-validation","categories":["development","operations"]},
     {"name":"vanilla-first","path":"skills/engineering/vanilla-first","slug":"vanilla-first","categories":["development"]},
     {"name":"aim-higher","path":"skills/engineering/aim-higher","slug":"aim-higher","categories":["agents","productivity"]},
+    {"name":"aim-higher-evil","path":"skills/engineering/aim-higher-evil","slug":"aim-higher-evil","categories":["agents","productivity"]},
+    {"name":"angry-mode","path":"skills/engineering/angry-mode","slug":"angry-mode","categories":["agents","productivity"]},
     {"name":"hiveway","path":"skills/engineering/hiveway","slug":"hiveway","categories":["agents","productivity"]},
     {"name":"zoom-out","path":"skills/engineering/zoom-out","slug":"zoom-out","categories":["agents","productivity"]},
     {"name":"writing-for-astra","path":"skills/engineering/writing-for-astra","slug":"writing-for-astra","categories":["agents","communication"]},

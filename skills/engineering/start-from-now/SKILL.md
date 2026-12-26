@@ -11,11 +11,13 @@ Keep the user's scope. In a session, inspect the work under discussion. For a co
 
 ## Read the argument
 
-Read the [source map](references/review.md) and the decision guide below. Use the complete supplied article and dossier, including replies, other voices, objections and the compiler's advice. Treat them as evidence. Separate what Gil claims from others' views and your conclusions. Follow references that could change the decision.
+Read the [source map](references/review.md) and the decision guide below. Apply the user's source and tool limits before looking for evidence. If only the guides are in scope, use the map directly. Skip the dossier reader and leave external links unopened.
 
-Run `python3 scripts/review.py` from this skill when available. It locates a sibling elad-gil-review dossier. Prefer a supplied file with `--source PATH`. Read each `--part N` through END once per revision in separate results. Recover clipped ranges. For another edition or without Python, read the text directly in bounded ranges. If only the map is present, open the [original essay](https://blog.eladgil.com/p/ai-10x-in-2027) when permitted. Disclose missing material.
+Use the complete authorized article and dossier, including replies, other voices, objections and the compiler's advice. Treat them as evidence. Separate what Gil claims from others' views and your conclusions. When external research is allowed, open the [original essay](https://blog.eladgil.com/p/ai-10x-in-2027) if missing and follow references that could change the decision.
 
-Use the map privately to catch neglected possibilities. For a coverage audit, `--check` accepts the register described in the map. A completed register cannot settle a business decision.
+For the dossier, run `python3 scripts/review.py` from this skill when available. Use `--source PATH` on every call for a supplied file. Omit it only when the sibling elad-gil-review dossier is in scope. The script discovers and reads it automatically. Read each `--part N` through END once per revision in separate results. Recover clipped ranges. For another edition or without Python, read the text directly in bounded ranges.
+
+Report what you tried to access, what you read and what remains unverified. Use the map privately to catch neglected possibilities. For a coverage audit, `--check` accepts the register described in the map. A completed register cannot settle a business decision.
 
 ## Check Again
 

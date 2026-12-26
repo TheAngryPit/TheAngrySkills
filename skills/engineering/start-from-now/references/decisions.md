@@ -21,6 +21,12 @@ Inspired by [Elad Gil, AI 10X acceleration in 2027](https://x.com/eladgil/status
 
 **Exposure.** Trace which data crosses each boundary, who can act, how errors are detected and how to undo them. Look for failures that scale with volume. Check physical production, rights and contracts before assuming software removes a wait. Test whether the plan survives both a sudden capability jump and a year with no improvement.
 
+## Check the next job
+
+Replay a previous failure before changing the process. Give the same case to the simpler alternative. Then try an unseen case with the ordinary operator. Record whether a correction became a reusable check, whether the error recurs and whether the time saved survived review. An improvement that disappears outside the original demonstration calls for a different decision.
+
+**Two teams, identical pilot.** Both pass 12 difficult cases. One team still routes every brief through a form the new process cannot read. Change intake for one job and inspect acceptance. The other team already uses the process on every job but buyers will pay only for a signed result. Test whether earlier advice changes a buyer’s decision before increasing production. If either team fails on a previously unseen case, reopen the capability question.
+
 ## Example · A studio deciding what to sell
 
 A fictional studio can make twelve language variants in an afternoon. Its director can approve four a day. Both a new self-service product and a premium campaign promise all four approval slots tomorrow.

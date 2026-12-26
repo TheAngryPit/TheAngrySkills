@@ -28,6 +28,10 @@ Compare the strongest conventional fix with a route that drops a costly assumpti
 
 Try the strongest move on the actual work. For a film, cut the opening narration and see if the first shot carries the stakes on its own. Show the proposed cut and preserve the true sequence of events. For a decision, give the condition that would reverse your recommendation.
 
+For a speed claim show both ratios when possible. Divide original time by the measured new total for the result, and by the irreducible time for the absolute ceiling. Show which time would need to shrink to reach the ceiling. A binding step stays in place, in order, even in a stretch proposal. If the target is impossible, give the recipient an earlier useful answer. Keep that second promise on its own clock. What would make it wrong?
+
+Before recommending a win, try the smallest valid input the shortcut treats differently and a workload where its advantage could disappear. Report where the gain ends.
+
 ## Deliver the result
 
 Lead with the improved work or decision. Show the smallest before-and-after comparison that lets the user judge the difference. Distinguish what you observed from what still needs an audience, a measurement or outside evidence. Report a sixfold improvement as sixfold. If the original wins, keep it and explain what ruled out the alternative.

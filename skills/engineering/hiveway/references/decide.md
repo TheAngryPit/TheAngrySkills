@@ -1,6 +1,6 @@
 # Final decision
 
-Test the predicted difference or what would overturn the simple option. Read [Start From Now](../../start-from-now/SKILL.md), its [decision guide](../../start-from-now/references/decisions.md) and [source map](../../start-from-now/references/review.md). Apply the full source review across the original scope.
+Read [Start From Now](../../start-from-now/SKILL.md), its [decision guide](../../start-from-now/references/decisions.md) and [source map](../../start-from-now/references/review.md) in full. Apply the review across the original scope using the allowed sources. Test the predicted difference or what would overturn the simple option.
 
 Check current capabilities, actual adoption and customer value. Pursue surprises beyond the original case. Keep the simple option unless a better promise survives the comparison. Say which evidence decided it. If the comparison itself was wrong, explain why and redo it.
 

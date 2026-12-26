@@ -11,6 +11,7 @@
     {"name":"aim-higher-evil","path":"skills/engineering/aim-higher-evil","slug":"aim-higher-evil","categories":["agents","productivity"]},
     {"name":"angry-mode","path":"skills/engineering/angry-mode","slug":"angry-mode","categories":["agents","productivity"]},
     {"name":"hiveway","path":"skills/engineering/hiveway","slug":"hiveway","categories":["agents","productivity"]},
+    {"name":"start-from-now","path":"skills/engineering/start-from-now","slug":"start-from-now","categories":["agents","productivity"]},
     {"name":"zoom-out","path":"skills/engineering/zoom-out","slug":"zoom-out","categories":["agents","productivity"]},
     {"name":"writing-for-astra","path":"skills/engineering/writing-for-astra","slug":"writing-for-astra","categories":["agents","communication"]},
     {"name":"writing-ticks","path":"skills/engineering/writing-ticks","slug":"writing-ticks","categories":["communication"]},

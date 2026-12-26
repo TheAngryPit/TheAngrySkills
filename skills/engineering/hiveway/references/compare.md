@@ -8,4 +8,4 @@ Send the comparison or the reason to keep the simple option before the next read
 
 > Compared with [simple option], [bet] lets [recipient] do [outcome]. We'd see [observable difference], unless [failure case].
 
-Now open [the final decision](decide.md).
+Now open [the final decision](decide.md) and read all three guides it links before answering.

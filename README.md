@@ -36,18 +36,18 @@ npx skills add https://github.com/TheAngryPit/TheAngrySkills.git --skill skill-c
 
 Install discipline, per-skill notes and companion skills: [docs/install.md](docs/install.md).
 
-## Zoom Out. Aim Higher. Build for Now.
+## Zoom Out. Aim Higher. Start From Now.
 
 | Ask | Use |
 | --- | --- |
 | What are we really trying to deliver? | [Zoom Out](skills/engineering/zoom-out/SKILL.md) challenges the current approach. |
 | What would make the result dramatically better? | [Aim Higher](skills/engineering/aim-higher/SKILL.md) tests a more ambitious target. |
-| What could we deliver today that was out of reach six months ago? | [Build for Now](skills/engineering/build-for-now/SKILL.md) connects product choices, project funding and team responsibilities. |
+| How would we do it with what’s possible today? | [Start From Now](skills/engineering/start-from-now/SKILL.md) connects product choices, project funding and team responsibilities. |
 
-Each works alone. In one conversation, carry the same case and evidence through all three.
+Each works alone. Carry one case through all three. When an old limit rules out a better approach, **Check Again**. Test whether that limit still holds under the same conditions.
 
 ```bash
-npx skills add https://github.com/TheAngryPit/TheAngrySkills.git --skill build-for-now -g -a codex
+npx skills add https://github.com/TheAngryPit/TheAngrySkills.git --skill start-from-now -g -a codex
 ```
 
 ## What is inside

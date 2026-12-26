@@ -36,18 +36,18 @@ npx skills add https://github.com/TheAngryPit/TheAngrySkills.git --skill skill-c
 
 Install discipline, per-skill notes and companion skills: [docs/install.md](docs/install.md).
 
-## Three questions for a decision
+## Zoom Out. Aim Higher. Build for Now.
 
 | Ask | Use |
 | --- | --- |
 | What are we really trying to deliver? | [Zoom Out](skills/engineering/zoom-out/SKILL.md) challenges the current approach. |
 | What would make the result dramatically better? | [Aim Higher](skills/engineering/aim-higher/SKILL.md) tests a more ambitious target. |
-| How should we organize the work to deliver it repeatedly? | [Rewire for AI](skills/engineering/rewire-for-ai/SKILL.md) connects product choices, project funding and team responsibilities. |
+| What could we deliver today that was out of reach six months ago? | [Build for Now](skills/engineering/build-for-now/SKILL.md) connects product choices, project funding and team responsibilities. |
 
 Each works alone. In one conversation, carry the same case and evidence through all three.
 
 ```bash
-npx skills add https://github.com/TheAngryPit/TheAngrySkills.git --skill rewire-for-ai -g -a codex
+npx skills add https://github.com/TheAngryPit/TheAngrySkills.git --skill build-for-now -g -a codex
 ```
 
 ## What is inside

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Build for Now"
+  short_description: "Revisit yesterday’s limits and design around what works today"
+  default_prompt: "Use $build-for-now to review the work in this conversation. What would we offer today, how should we organize delivery, and what would prove we're ready?"

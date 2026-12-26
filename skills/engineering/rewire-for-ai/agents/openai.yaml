@@ -1,4 +1,0 @@
-interface:
-  display_name: "Rewire for AI"
-  short_description: "Decide what to offer, fund and change as AI improves"
-  default_prompt: "Use $rewire-for-ai to review the work in this conversation. What would we offer today, how should we organize delivery, and what would prove we're ready?"

@@ -1,11 +1,14 @@
 """Build the offline ClawHub edition from one reviewed Git revision."""
 import argparse
+import posixpath
 from pathlib import Path
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
 FILES = {
     "SKILL.md": "hiveway/SKILL.md",
+    "references/compare.md": "hiveway/references/compare.md",
+    "references/decide.md": "hiveway/references/decide.md",
     "references/zoom-out.md": "zoom-out/SKILL.md",
     "references/aim-higher.md": "aim-higher/SKILL.md",
     "references/start-from-now.md": "start-from-now/SKILL.md",
@@ -31,13 +34,20 @@ def build(destination, revision):
     entry = (entry[:start] + "Use the bundled references with `skills_read` and "
              "`relativePath`. No separate skill installation or invocation is needed.\n\n"
              + entry[end:])
-    for target, source in FILES.items():
-        if target.startswith("references/") and target != "references/review.md":
-            link = f"(../{source})"
-            if entry.count(link) != 1:
-                raise ValueError(f"Missing or ambiguous reference: {source}")
-            entry = entry.replace(link, f"({target})")
     files["SKILL.md"] = entry.encode()
+    for page, targets in {
+        "SKILL.md": ("zoom-out",),
+        "references/compare.md": ("aim-higher",),
+        "references/decide.md": ("start-from-now", "decisions", "review"),
+    }.items():
+        for name in targets:
+            target = f"references/{name}.md"
+            source = posixpath.relpath(FILES[target], posixpath.dirname(FILES[page]))
+            link = f"({source})".encode()
+            if files[page].count(link) != 1:
+                raise ValueError(f"Missing or ambiguous reference in {page}: {source}")
+            bundled = posixpath.relpath(target, posixpath.dirname(page))
+            files[page] = files[page].replace(link, f"({bundled})".encode())
     start_guide = files["references/start-from-now.md"]
     if start_guide.count(b"(references/decisions.md)") != 1:
         raise ValueError("Expected one decision guide link in Start From Now")

@@ -13,13 +13,25 @@ GUIDES = ROOT / "skills/engineering"
 build = runpy.run_path(str(ROOT / "scripts/package-hiveway.py"))["build"]
 
 
+def linked_files(page):
+    return [(page.parent / name).resolve() for name in re.findall(r"\]\(([^)]+)\)", page.read_text())]
+
+
+def check_sequence(root, methods):
+    compare = root / "references/compare.md"
+    decide = root / "references/decide.md"
+    assert linked_files(root / "SKILL.md") == [methods[0], compare]
+    assert linked_files(compare) == [methods[1], decide]
+    assert linked_files(decide) == methods[2:]
+    assert all(path.is_file() for path in methods)
+
+
 def test_hiveway_links_every_method_in_order():
-    entry = (GUIDES / "hiveway/SKILL.md").read_text()
-    assert re.findall(r"\]\(\.\./([^/]+)/SKILL.md\)", entry) == [
-        "zoom-out", "aim-higher", "start-from-now"
-    ]
-    for name in re.findall(r"\]\(([^)]+)\)", entry):
-        assert (GUIDES / "hiveway" / name).is_file()
+    methods = [GUIDES / name / "SKILL.md" for name in ("zoom-out", "aim-higher", "start-from-now")]
+    check_sequence(GUIDES / "hiveway", methods + [
+        GUIDES / "start-from-now/references/decisions.md",
+        GUIDES / "start-from-now/references/review.md",
+    ])
 
 
 def test_bundle_uses_reviewed_revision(tmp_path, monkeypatch):
@@ -29,6 +41,7 @@ def test_bundle_uses_reviewed_revision(tmp_path, monkeypatch):
         folder = source / name
         folder.mkdir(parents=True)
         (folder / "SKILL.md").write_bytes((GUIDES / name / "SKILL.md").read_bytes())
+    shutil.copytree(GUIDES / "hiveway/references", source / "hiveway/references")
     guide = source / "start-from-now/references/decisions.md"
     guide.parent.mkdir()
     guide.write_text("approved")
@@ -46,16 +59,15 @@ def test_bundle_uses_reviewed_revision(tmp_path, monkeypatch):
     monkeypatch.setitem(build.__globals__, "ROOT", repo)
     bundle = tmp_path / "bundle"
     assert build(bundle, rev) == rev
-    links = re.findall(r"\]\(([^)]+)\)", (bundle / "SKILL.md").read_text())
-    assert links == [f"references/{name}.md" for name in
-                     ("zoom-out", "aim-higher", "start-from-now", "decisions")]
-    assert (bundle / links[-1]).read_text() == "approved"
+    links = [bundle / f"references/{name}.md" for name in
+             ("zoom-out", "aim-higher", "start-from-now", "decisions", "review")]
+    check_sequence(bundle, links)
+    assert links[3].read_text() == "approved"
     reader = bundle / "scripts/review.py"
     assert reader.read_bytes() == (start / "scripts/review.py").read_bytes()
     assert "Public map only" in subprocess.check_output([sys.executable, reader], text=True)
     assert (bundle / "references/review.md").read_bytes() == (start / "references/review.md").read_bytes()
-    for link in links[:-1]:
-        guide = bundle / link
+    for guide in links[:3]:
         original = (GUIDES / guide.stem / "SKILL.md").read_text()
         assert guide.read_text() == original.replace(
             "(references/decisions.md)", "(decisions.md)"

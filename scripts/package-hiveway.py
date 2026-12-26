@@ -9,6 +9,8 @@ FILES = {
     "references/zoom-out.md": "zoom-out/SKILL.md",
     "references/aim-higher.md": "aim-higher/SKILL.md",
     "references/start-from-now.md": "start-from-now/SKILL.md",
+    "scripts/review.py": "start-from-now/scripts/review.py",
+    "references/review.md": "start-from-now/references/review.md",
     "references/decisions.md": "start-from-now/references/decisions.md",
 }
 
@@ -26,11 +28,11 @@ def build(destination, revision):
     entry = files["SKILL.md"].decode()
     start = entry.index("Resolve the links")
     end = entry.index("Respect agent restrictions.", start)
-    entry = (entry[:start] + "Use the four bundled references with `skills_read` and "
+    entry = (entry[:start] + "Use the bundled references with `skills_read` and "
              "`relativePath`. No separate skill installation or invocation is needed.\n\n"
              + entry[end:])
     for target, source in FILES.items():
-        if target.startswith("references/"):
+        if target.startswith("references/") and target != "references/review.md":
             link = f"(../{source})"
             if entry.count(link) != 1:
                 raise ValueError(f"Missing or ambiguous reference: {source}")
@@ -42,7 +44,11 @@ def build(destination, revision):
     files["references/start-from-now.md"] = start_guide.replace(
         b"(references/decisions.md)", b"(decisions.md)"
     )
+    files["references/start-from-now.md"] = files["references/start-from-now.md"].replace(
+        b"(references/review.md)", b"(review.md)"
+    ).replace(b"from this skill when available", b"from the Hiveway root when available")
     destination.mkdir()
+    (destination / "scripts").mkdir()
     (destination / "references").mkdir()
     for target, content in files.items():
         (destination / target).write_bytes(content)

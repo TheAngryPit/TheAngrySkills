@@ -21,20 +21,18 @@ Inspired by [Elad Gil, AI 10X acceleration in 2027](https://x.com/eladgil/status
 
 **Exposure.** Trace which data crosses each boundary, who can act, how errors are detected and how to undo them. Look for failures that scale with volume. Check physical production, rights and contracts before assuming software removes a wait. Test whether the plan survives both a sudden capability jump and a year with no improvement.
 
-## Check the next job
+## Choose the evidence that could reverse the decision
 
-Replay a previous failure before changing the process. Give the same case to the simpler alternative. Then try an unseen case with the ordinary operator. Record whether a correction became a reusable check, whether the error recurs and whether the time saved survived review. An improvement that disappears outside the original demonstration calls for a different decision.
+- A capability changed. Revisit one previously rejected case with the old quality bar. Look for an independent example where it still fails.
+- Several projects overlap. Follow the common work once. Which buyer, permission or incentive prevents sharing? Which investment becomes unnecessary?
+- A new offer looks possible. Find an actual unmet need and the alternative the buyer uses now. What could they obtain that was unavailable before? Decline to infer demand from feasibility.
+- A team could work differently. Sketch who owns the whole outcome, what can run concurrently, what stays human and how exceptions return. Include what would disappear.
+- A decision hinges on the effect of AI itself. Compare the simpler process with and without that capability under the same constraints. Use observed demand, costs, commitments or judgment instead when those decide the question.
 
-**Two teams, identical pilot.** Both pass 12 difficult cases. One team still routes every brief through a form the new process cannot read. Change intake for one job and inspect acceptance. The other team already uses the process on every job but buyers will pay only for a signed result. Test whether earlier advice changes a buyer’s decision before increasing production. If either team fails on a previously unseen case, reopen the capability question.
+Choose the least costly observation that could change your mind. A strategic opportunity can be worth investigating before a comparable delivery exists.
 
-## Example · A studio deciding what to sell
+## What changed for the recipient?
 
-A fictional studio can make twelve language variants in an afternoon. Its director can approve four a day. Both a new self-service product and a premium campaign promise all four approval slots tomorrow.
+A library wants to make its archive useful. “Catalogue more books” and “use AI to catalogue books faster” leave a reader searching by title. Could the reader instead ask which editions disagree and open the two relevant passages side by side? Try the same disputed phrase in two authorized scans. If the system cannot locate and display both pages reliably, retain the manual comparison. A citation in a fluent answer does not establish that the passages disagree.
 
-**Decision.** Protect the contracted campaign. Defer the self-service launch. The studio has evidence of production capacity and a double booking. It has no evidence that customers want to approve variants themselves.
-
-**Today** — Two producers each send a full batch to the director. Both assume priority.
-
-**Trial** — One producer owns delivery. Agree on a reference cut with the director first. Run independent adaptations against that cut. Software checks timing and missing lines. The director retains final approval. Start with a shared booking calendar to test whether scheduling alone fixes the problem.
-
-**Reconsider** — On the next three comparable briefs, compare time to client acceptance, corrections and cost per accepted version with the previous three. Propose a faster promise only if all meet the deadline without additional corrections, higher unit cost or skipped approvals. Stop on a rights failure. A second product still needs its own demand test.
+The example illustrates the distinction. Choose the operation from the actual work. A better result can also come from using an old capability differently. Say which is true.

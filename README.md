@@ -11,7 +11,7 @@ A curated skill layer for agent fleets: owned workflows, adaptations, preserved 
 | | |
 | --- | --- |
 | What it is | Agent skills (`SKILL.md` folders) for execution discipline, proof, model routing, skill hygiene, engineering and design work |
-| Size | 196 individual skills, including 144 mirrors in 7 families. The Codex marketplace separately offers 63 Pstack skills and 37 Extras. |
+| Size | 197 individual skills, including 144 mirrors in 7 families. The Codex marketplace separately offers 63 Pstack skills and 37 Extras. |
 | Installs with | The Skills CLI (`npx skills add`); the examples target Codex with `-a codex` |
 | Mirrors | Kept under `skills/mirrors-*`, with upstream provenance |
 | Checks | `Skill stack CI` runs the tests, a catalog check and a security gate |
@@ -36,12 +36,26 @@ npx skills add https://github.com/TheAngryPit/TheAngrySkills.git --skill skill-c
 
 Install discipline, per-skill notes and companion skills: [docs/install.md](docs/install.md).
 
+## Zoom Out. Aim Higher. Start From Now.
+
+| Ask | Use |
+| --- | --- |
+| What are we really trying to deliver? | [Zoom Out](skills/engineering/zoom-out/SKILL.md) challenges the current approach. |
+| What would make the result dramatically better? | [Aim Higher](skills/engineering/aim-higher/SKILL.md) tests a more ambitious target. |
+| How would we do it with what’s possible today? | [Start From Now](skills/engineering/start-from-now/SKILL.md) connects product choices, project funding and team responsibilities. |
+
+Each works alone. Carry one case through all three. When an old limit rules out a better approach, **Check Again**. Test whether that limit still holds under the same conditions.
+
+```bash
+npx skills add https://github.com/TheAngryPit/TheAngrySkills.git --skill start-from-now -g -a codex
+```
+
 ## What is inside
 
 | Path | Skills | For |
 | --- | --- | --- |
 | [`skills/core/`](skills/core/) | 12 | Execution discipline, proof, model routing, skill hygiene |
-| [`skills/engineering/`](skills/engineering/) | 16 | Contribution and maintainer guides, goal and skill authoring, workspace reuse, release checks, continuity and engineering tools |
+| [`skills/engineering/`](skills/engineering/) | 17 | Contribution and maintainer guides, goal and skill authoring, workspace reuse, release checks, continuity and engineering tools |
 | [`skills/engineering/openclaw-core/`](skills/engineering/openclaw-core/README.md) | 12 | Adapted OpenClaw core workflows, with upstream provenance |
 | [`skills/design/`](skills/design/) | 3 | Illustrator, Penpot and shadcn Typeset |
 | [`skills/founder-gtm/`](skills/founder-gtm/) | 9 | Preserved founder sales and outreach workflows; every outbound action needs human approval |

@@ -1,0 +1,57 @@
+"""Build the offline ClawHub edition from one reviewed Git revision."""
+import argparse
+from pathlib import Path
+import subprocess
+
+ROOT = Path(__file__).resolve().parents[1]
+FILES = {
+    "SKILL.md": "hiveway/SKILL.md",
+    "references/zoom-out.md": "zoom-out/SKILL.md",
+    "references/aim-higher.md": "aim-higher/SKILL.md",
+    "references/start-from-now.md": "start-from-now/SKILL.md",
+    "references/decisions.md": "start-from-now/references/decisions.md",
+}
+
+
+def build(destination, revision):
+    commit = subprocess.check_output(
+        ["git", "rev-parse", "--verify", "--end-of-options", revision + "^{commit}"],
+        cwd=ROOT, text=True,
+    ).strip()
+    files = {
+        target: subprocess.check_output(
+            ["git", "show", f"{commit}:skills/engineering/{source}"], cwd=ROOT
+        ) for target, source in FILES.items()
+    }
+    entry = files["SKILL.md"].decode()
+    start = entry.index("Resolve the links")
+    end = entry.index("Respect agent restrictions.", start)
+    entry = (entry[:start] + "Use the four bundled references with `skills_read` and "
+             "`relativePath`. No separate skill installation or invocation is needed.\n\n"
+             + entry[end:])
+    for target, source in FILES.items():
+        if target.startswith("references/"):
+            link = f"(../{source})"
+            if entry.count(link) != 1:
+                raise ValueError(f"Missing or ambiguous reference: {source}")
+            entry = entry.replace(link, f"({target})")
+    files["SKILL.md"] = entry.encode()
+    start_guide = files["references/start-from-now.md"]
+    if start_guide.count(b"(references/decisions.md)") != 1:
+        raise ValueError("Expected one decision guide link in Start From Now")
+    files["references/start-from-now.md"] = start_guide.replace(
+        b"(references/decisions.md)", b"(decisions.md)"
+    )
+    destination.mkdir()
+    (destination / "references").mkdir()
+    for target, content in files.items():
+        (destination / target).write_bytes(content)
+    return commit
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("destination", type=Path)
+    parser.add_argument("--revision", default="HEAD")
+    args = parser.parse_args()
+    print(build(args.destination, args.revision))

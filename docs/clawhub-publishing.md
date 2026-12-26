@@ -74,3 +74,7 @@ A scanner failure with no verdict is an incomplete scan, not a demonstrated
 skill defect. Keep it distinct from an actionable review finding. Upload,
 security approval, public version availability, and install verification are
 separate results; never label a pending submission approved.
+
+## Hiveway
+
+Run `python3 scripts/package-hiveway.py /new/path/hiveway --revision SHA` against the reviewed commit. Publish that folder using the printed commit and the manifest entry. The package includes the three methods and decision guide as read-only references from the same revision. Only the locator paragraph and relative links change to use those files. A ClawHub install exposes a single command. For a Git installation use the four skills in the README. Rebuild the bundle when a method changes.

@@ -1,0 +1,6 @@
+interface:
+  display_name: "Hiveway"
+  short_description: "Zoom Out. Aim Higher. Start From Now."
+  default_prompt: "Use $hiveway to rethink the decision in this conversation and recommend what to change first."
+policy:
+  allow_implicit_invocation: true

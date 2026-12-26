@@ -1,4 +1,4 @@
 interface:
   display_name: "Start From Now"
-  short_description: "Reimagine how you’d do it with what’s possible today"
-  default_prompt: "Use $start-from-now to review the work in this conversation. Which old limit still holds, and how would we do this today?"
+  short_description: "Find where AI capability stops turning into customer value"
+  default_prompt: "Use $start-from-now. Compare an old decision, a current demonstration and the last real delivery. Which decision changes, who acts, and what would prove us wrong?"

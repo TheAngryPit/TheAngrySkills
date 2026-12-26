@@ -42,12 +42,12 @@ Install discipline, per-skill notes and companion skills: [docs/install.md](docs
 | --- | --- |
 | What are we really trying to deliver? | [Zoom Out](skills/engineering/zoom-out/SKILL.md) challenges the current approach. |
 | What would make the result dramatically better? | [Aim Higher](skills/engineering/aim-higher/SKILL.md) tests a more ambitious target. |
-| How would we do it with what’s possible today? | [Start From Now](skills/engineering/start-from-now/SKILL.md) connects product choices, project funding and team responsibilities. |
+| Where does proven capability stop reaching customers? | [Start From Now](skills/engineering/start-from-now/SKILL.md) connects product choices, project funding and team responsibilities. |
 
-Each works alone. Carry one case through all three. When an old limit rules out a better approach, **Check Again**. Test whether that limit still holds under the same conditions.
+Each works alone. [Hiveway](skills/engineering/hiveway/SKILL.md) carries one case through all three. When an old limit rules out a better approach, **Check Again**. Test whether that limit still holds under the same conditions.
 
 ```bash
-npx skills add https://github.com/TheAngryPit/TheAngrySkills.git --skill start-from-now -g -a codex
+npx skills add https://github.com/TheAngryPit/TheAngrySkills.git --skill hiveway zoom-out aim-higher start-from-now -g -a codex
 ```
 
 ## What is inside

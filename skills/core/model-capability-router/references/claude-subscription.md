@@ -1,5 +1,7 @@
 # Claude subscription edition
 
+Automated consumers use v2 exact IDs. Keep aliases for explicit interactive choices. Check subscription billing, transport, effort and tools before dispatch. Record the observed model separately. An unknown model remains unverified.
+
 | Profile | Model | Effort | Use |
 |---|---|---|---|
 | Principal session, judgment and design | `opus` | `xhigh` | Own the decision, the plan and the final verification. |

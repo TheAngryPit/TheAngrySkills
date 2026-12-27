@@ -227,19 +227,87 @@
         "boundary": "Verify search tools and sources. Consider Grok Build Fast for bounded coding only when advertised and authorized."
       }
     ],
-    "alternates": {
-      "google": {
+    "verification_hosts": {"grok-build": "grok"},
+    "candidates": {
+      "grok": {
+        "provider": "xai",
+        "model": "grok-4.7",
+        "transport": "xai-oauth",
+        "effort": "medium"
+      },
+      "grok-high": {
+        "provider": "xai",
+        "model": "grok-4.7",
+        "transport": "xai-oauth",
+        "effort": "high"
+      },
+      "sonnet": {
+        "provider": "anthropic",
+        "model": "claude-sonnet-5-5",
+        "transport": "claude-cli",
+        "effort": "medium"
+      },
+      "sonnet-high": {
+        "provider": "anthropic",
+        "model": "claude-sonnet-5-5",
+        "transport": "claude-cli",
+        "effort": "high"
+      },
+      "neon": {
+        "provider": "google",
         "model": "gemini-4-neon",
-        "effort": "medium",
-        "purposes": [
-          "main",
-          "research",
-          "delegation",
-          "knowledge",
-          "maintenance",
-          "utility"
-        ]
+        "transport": "google-plan",
+        "effort": "medium"
       }
+    },
+    "routes": {
+      "main": [
+        "primary",
+        "grok",
+        "neon"
+      ],
+      "delegation": [
+        "primary",
+        "grok",
+        "neon"
+      ],
+      "code": [
+        "primary",
+        "sonnet-high",
+        "grok-high"
+      ],
+      "research": [
+        "primary",
+        "sonnet",
+        "neon"
+      ],
+      "judgment": [
+        "primary",
+        "grok-high"
+      ],
+      "verification": [
+        "primary"
+      ],
+      "utility": [
+        "primary",
+        "neon"
+      ],
+      "triage": [
+        "primary"
+      ],
+      "knowledge": [
+        "primary",
+        "grok",
+        "neon"
+      ],
+      "consolidation": [
+        "primary",
+        "grok-high"
+      ],
+      "maintenance": [
+        "primary",
+        "neon"
+      ]
     }
   },
   "claude-subscription": {
@@ -323,6 +391,11 @@
       "knowledge": "medium",
       "consolidation": "high",
       "maintenance": "low"
+    },
+    "approved_ids": {
+      "sonnet": "claude-sonnet-5-6",
+      "opus": "claude-opus-5-6",
+      "haiku": "claude-haiku-5-5"
     }
   },
   "preset_projections": {

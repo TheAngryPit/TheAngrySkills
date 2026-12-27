@@ -66,10 +66,55 @@ CAPABILITIES = {
 }
 
 
-def contract(policy, edition):
+SUBSCRIPTIONS = {
+    'xai': ('xai-oauth', {'grok-4.7', 'grok-4.7-build-fast'}, {'low', 'medium', 'high', 'xhigh'}),
+    'anthropic': ('claude-cli', {'claude-sonnet-5-5', 'claude-haiku-5-5', 'claude-opus-5-5', 'claude-sonnet-5-6', 'claude-opus-5-6'}, EFFORTS),
+    'google': ('google-plan', {'gemini-4-neon'}, {'medium'}),
+}
+
+
+def native_routes(edition, primary, version):
+    catalog, order = edition['candidates'], edition['routes']
+    if set(order) != set(CAPABILITIES) or 'primary' in catalog or 'alternates' in edition:
+        raise ValueError('invalid route catalog')
+    for candidate in catalog.values():
+        if set(candidate) != {'provider', 'transport', 'model', 'effort'}:
+            raise ValueError('unexpected candidate fields')
+        allowed = SUBSCRIPTIONS.get(candidate['provider'])
+        if (not allowed or candidate['transport'] != allowed[0] or candidate['model'] not in allowed[1]
+                or candidate['effort'] not in allowed[2]):
+            raise ValueError('unsupported subscription candidate')
+    if order['verification'] != ['primary']:
+        raise ValueError('verification must stay pinned')
+    routes = {}
+    for purpose, names in order.items():
+        if not isinstance(names, list) or not names or not set(names) <= {*catalog, 'primary'}:
+            raise ValueError('missing or unknown candidate')
+        default = dict(primary[purpose][0], transport='codex-subscription')
+        row = [default if name == 'primary' else dict(catalog[name], capabilities=CAPABILITIES[purpose])
+               for name in names]
+        if len({(c['provider'], c['model']) for c in row}) != len(row):
+            raise ValueError('duplicate route')
+        if version == 1:
+            row = [default, *(c for c in row if c['provider'] == 'google')]
+            row = [{k: v for k, v in c.items() if k != 'transport'} for c in row]
+        routes[purpose] = row
+    return routes
+
+
+def contract(policy, edition, version=1):
+    if version != 1 and (version != 2 or edition not in ('openclaw-subscriptions', 'claude-subscription')):
+        raise ValueError('unsupported contract version')
     if edition not in EDITIONS:
         raise ValueError('unknown edition')
     claude = edition == 'claude-subscription'
+    if claude and version == 2:
+        pins = policy['claude-subscription'].get('approved_ids')
+        if not isinstance(pins, dict) or set(pins) != {'opus', 'sonnet', 'haiku'}:
+            raise ValueError('incomplete automatic Claude versions')
+        for family, model in pins.items():
+            if not isinstance(model, str) or not model.startswith('claude-' + family + '-') or model not in SUBSCRIPTIONS['anthropic'][1]:
+                raise ValueError('unsupported Claude version')
     source = policy['claude-subscription' if claude else 'gpt-only']
     explicit = source['explicit_only']
     if not isinstance(explicit, list) or not all(isinstance(m, str) and re.fullmatch(r'[a-z0-9.-]+', m) for m in explicit):
@@ -93,16 +138,6 @@ def contract(policy, edition):
             raise ValueError('verification must have exactly one candidate')
         routes[purpose] = [{'provider': provider, 'model': model, 'effort': effort,
                             'capabilities': CAPABILITIES[purpose]} for model in models]
-    if edition == 'openclaw-subscriptions':
-        for provider, option in policy[edition]['alternates'].items():
-            if provider != 'google' or set(option) != {'model', 'effort', 'purposes'}:
-                raise ValueError('unsupported alternate')
-            purposes = option['purposes']
-            if 'verification' in purposes or len(set(purposes)) != len(purposes):
-                raise ValueError('invalid fallback')
-            for purpose in purposes:
-                routes[purpose].append({'provider': provider, 'model': option['model'],
-                                        'effort': option['effort'], 'capabilities': CAPABILITIES[purpose]})
     for purpose, candidates in routes.items():
         for item in candidates:
             model = item['model']
@@ -112,16 +147,46 @@ def contract(policy, edition):
                 raise ValueError('invalid effort or explicit-only candidate')
             if item['provider'] == 'openai' and model not in {'gpt-6.3-astra', 'gpt-6.1-terra', 'gpt-6-luna'}:
                 raise ValueError('unknown automatic GPT model')
-            if item['provider'] == 'google' and model != 'gemini-4-neon':
-                raise ValueError('unknown automatic Google model')
-    return {'version': 1, 'edition': edition, 'routes': routes, 'explicit_only': explicit,
+    if claude and version == 2:
+        check_ladder(source)
+        for row in routes.values():
+            for item in row:
+                if item['model'] not in pins:
+                    raise ValueError('unapproved automatic alias')
+                item['model'] = pins[item['model']]
+                item['transport'] = 'claude-cli'
+    if edition == 'openclaw-subscriptions':
+        routes = native_routes(policy[edition], routes, version)
+        if version == 2:
+            explicit = [*explicit, *policy['claude-subscription']['explicit_only']]
+            for row in routes.values():
+                for item in row:
+                    if item['model'] in explicit:
+                        raise ValueError('explicit-only candidate')
+    return {'version': version, 'edition': edition, 'routes': routes, 'explicit_only': explicit,
             'transport': 'subscription', 'speed': 'standard'}
 
 
+def verification(policy, host):
+    edition = 'openclaw-subscriptions'
+    source = policy[edition]
+    if host != 'grok-build' or set(source['verification_hosts']) != {host}:
+        raise ValueError('unknown verification host')
+    current = contract(policy, edition, 2)
+    candidate = source['candidates'][source['verification_hosts'][host]]
+    if candidate['provider'] != 'xai' or candidate['model'] in current['explicit_only']:
+        raise ValueError('invalid Grok Build verification candidate')
+    return dict(candidate, purpose='verification', host=host, transport='grok-cli-subscription',
+                capabilities=CAPABILITIES['verification'], fallback=[])
+
+
 def check(root, policy, write=False):
+    verification(policy, 'grok-build')
     check_ladder(policy['claude-subscription'])
     for name in EDITIONS:
         contract(policy, name)
+        if name in ('openclaw-subscriptions', 'claude-subscription'):
+            contract(policy, name, 2)
         path = root / 'references' / (name + '.md')
         text = path.read_text()
         matches = list(TABLE.finditer(text))
@@ -141,9 +206,13 @@ def main():
     parser.add_argument('--print-preset', action='store_true', help='print the selected projection; never writes configuration')
     parser.add_argument('--write', action='store_true', help='update documentation tables only')
     parser.add_argument('--print-contract', action='store_true', help='emit the validated subscription routes')
+    parser.add_argument('--contract-version', type=int, choices=(1, 2), default=1)
     parser.add_argument('--edition', choices=EDITIONS, help='contract edition (default gpt-only)')
+    parser.add_argument('--print-verification', choices=['grok-build'], help='single host-specific subscription test route')
     args = parser.parse_args()
-    if (args.edition and not args.print_contract) or (args.print_contract and any(
+    if args.print_verification and (args.print_contract or args.write or args.variant or args.preset or args.print_preset):
+        parser.error('use --print-verification alone or with --target')
+    if ((args.edition or args.contract_version != 1) and not args.print_contract) or (args.print_contract and any(
             (args.write, args.variant, args.preset, args.print_preset))):
         parser.error('use --print-contract alone or with --edition and --target')
     try:
@@ -158,8 +227,11 @@ def main():
         if args.preset and json.loads(args.preset.read_text()) != projections[args.variant]:
             raise ValueError(f'{args.preset}: preset projection drift or unknown data')
         check(args.target, policy, args.write)
+        if args.print_verification:
+            print(json.dumps(verification(policy, args.print_verification), indent=2))
+            return 0
         if args.print_contract:
-            print(json.dumps(contract(policy, args.edition or 'gpt-only'), indent=2))
+            print(json.dumps(contract(policy, args.edition or 'gpt-only', args.contract_version), indent=2))
             return 0
         if args.print_preset:
             print(json.dumps(projections[args.variant], indent=2, ensure_ascii=False))

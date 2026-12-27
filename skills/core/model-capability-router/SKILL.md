@@ -7,6 +7,8 @@ description: "Use when the operator asks for model or reasoning-effort routing w
 
 For skill activation, routing and workflow regression tests, run deterministic checks first. If a live turn is needed, pin the selected edition's live-test model and effort for the test only, with no model fallback. Never inherit the main agent's model or retry on a stronger one. If the test model cannot be pinned, stop the live test and report the gap. Verify the actual model before counting the result. Leave normal work and agent defaults unchanged.
 
+For a requested Grok Build test only, run `python3 scripts/check-routing-profiles.py --print-verification grok-build` from this skill. It reuses the shared subscription candidate. Require a signed-in Grok subscription, supported effort and included usage. Stop on unknown billing, API credentials, unsupported settings or rerouting. This is never a fallback for another host.
+
 Check the capability the task actually needs before ranking candidates.
 For example, if the task requires listening to an interview, inspect the
 session's audio tools. An image-capable model and a transcript cannot verify

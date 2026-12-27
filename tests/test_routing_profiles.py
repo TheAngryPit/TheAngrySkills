@@ -140,8 +140,8 @@ class RoutingProfiles(unittest.TestCase):
             lambda p: p['gpt-only']['routes'].update(verification='General worker'),
             lambda p: p['gpt-only']['profiles'][0].update(model='gpt-6.2-sol'),
             lambda p: p['gpt-only']['profiles'][0].update(effort='invalid'),
-            lambda p: p['openclaw-subscriptions']['alternates']['google']['purposes'].append('verification'),
-            lambda p: p['openclaw-subscriptions']['alternates']['google'].update(api_key='fixture'),
+            lambda p: p['openclaw-subscriptions']['routes']['verification'].append('neon'),
+            lambda p: p['openclaw-subscriptions']['candidates']['neon'].update(api_key='fixture'),
         ):
             policy = json.loads(json.dumps(self.policy))
             change(policy)

@@ -1920,3 +1920,14 @@ def test_cursor_report_distinguishes_family_and_historical_inventory():
     assert "a" * 40 in rendered
     assert "harness/pstack/claude-code/skills/teach/SKILL.md" in rendered
     assert "pstack/README.md" in rendered
+
+
+def test_historical_inventory_stays_visible_without_reopening_pstack():
+    report = detector.blank_result("cursor", "pstack", "https://example.test", "a" * 40, "c" * 40)
+    report["pstack_family_baseline"] = "b" * 40
+    report["new_skills"] = ["third_party/example/skills/new"]
+    report["changed_support_files"] = ["harness/pstack/README.md", "README.md", "third_party/example/LICENSE"]
+    assert detector.finish(report)["changed"] is False
+    assert "Other inventory changes (4)" in detector.render_report(report)
+    for path in ["pstack/README.md", "teaching/skills/tutorial/SKILL.md", "LICENSE", "new-plugin/SKILL.md"]:
+        assert detector.finish({**report, "removed_support_files": [path]})["changed"] is True

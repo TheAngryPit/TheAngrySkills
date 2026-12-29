@@ -779,11 +779,11 @@ aside{align-self:start;display:grid;gap:18px}.brief{padding:23px;border-radius:1
     const prior = new Map(old.criteria.map((c) => [c.id, c])), now = new Map(current.criteria.map((c) => [c.id, c]));
     for (const [id, c] of prior)
       if (!now.has(id))
-        result.push([id + " · Retirado", c.text]);
+        result.push([id + (c.anti ? " · Exclusão retirada" : " · Retirado"), c.text]);
     for (const [id, c] of now) {
       const before = prior.get(id);
       if (!before) {
-        result.push([id + " · Acrescentado", c.text]);
+        result.push([id + (c.anti ? " · Exclusão acrescentada" : " · Acrescentado"), c.text]);
         continue;
       }
       if (c.anti !== before.anti)

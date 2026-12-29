@@ -72,10 +72,10 @@ function changesBetween(old,current){
   if(old[key]!==current[key])result.push([label,(old[key]||'—')+' → '+(current[key]||'—')])
  }
  const prior=new Map(old.criteria.map(c=>[c.id,c])),now=new Map(current.criteria.map(c=>[c.id,c]))
- for(const [id,c] of prior)if(!now.has(id))result.push([id+' · Retirado',c.text])
+ for(const [id,c] of prior)if(!now.has(id))result.push([id+(c.anti?' · Exclusão retirada':' · Retirado'),c.text])
  for(const [id,c] of now){
   const before=prior.get(id)
-  if(!before){result.push([id+' · Acrescentado',c.text]);continue}
+  if(!before){result.push([id+(c.anti?' · Exclusão acrescentada':' · Acrescentado'),c.text]);continue}
   if(c.anti!==before.anti)result.push([id+' · Tipo',c.anti?'Critério → Exclusão':'Exclusão → Critério'])
   for(const [key,label] of [['text','Critério'],['state','Estado'],['owner','Responsável'],['proof','Prova']]){
    if(before[key]!==c[key])result.push([id+' · '+label,(before[key]||'—')+' → '+(c[key]||'—')])

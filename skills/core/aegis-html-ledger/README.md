@@ -11,6 +11,17 @@ Both pages contain private project information. Neither contacts a service.
 To rebuild the bundled template from source, see scripts/aegis-web in the
 source repository. No compiler is needed to use it.
 
+## Review a revision
+
+In **O que mudou**, choose a saved interactive HTML from the same project
+(up to 8 MiB). The reader compares the fields projected by Aegis. It reads
+the embedded data without executing the selected file. Check its revision
+and digest against your own record. The file carries no signature.
+
+Under **Decisões**, use **Comentar esta decisão** and copy the comment
+before closing or reloading. The draft stays in this tab and includes the
+decision, revision and ISA digest. Copying neither sends nor approves it.
+
 ## Create or continue
 
 Ask your agent to define what done means, show the current project or

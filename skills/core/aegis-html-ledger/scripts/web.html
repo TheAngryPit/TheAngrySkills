@@ -1,9 +1,10 @@
 <!doctype html><html lang="pt"><head><meta name="aegis-revision" content="REVISION64"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Aegis · Ledger</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#182939;background:#f6f6f1;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;overflow-wrap:anywhere}
-button,input,a{font:inherit;color:inherit}button,a{cursor:pointer}button{border:0;background:none;padding:0;text-align:left}button:focus-visible,a:focus-visible,summary:focus-visible,canvas:focus-visible,input:focus-visible{outline:3px solid #1b7cbd;outline-offset:3px}a{text-decoration:none}a:hover{text-decoration:underline}button:hover{color:#006d5a}h1,h2,h3,p{margin:0}header,main{max-width:1220px;margin:auto;padding:0 4vw}header,.between,.brand,.filters,nav,.key,.split,summary,.meta{display:flex;align-items:center;gap:12px}.between,header{justify-content:space-between}header{height:75px}.brand{font-size:18px;letter-spacing:-.5px;font-weight:650;gap:9px}.brand small{font-weight:400;color:#526572}.kicker,code,.num,.stamp{font:12px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.04em}.kicker{font-weight:600;letter-spacing:.11em;text-transform:uppercase;color:#586976}.portable{font-size:13px;font-weight:550;padding:9px 14px;border-radius:7px;background:white;border:1px solid #d6dbd7}
+button,input,a,textarea{font:inherit;color:inherit}button,a{cursor:pointer}button{border:0;background:none;padding:0;text-align:left}button:focus-visible,a:focus-visible,summary:focus-visible,canvas:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #1b7cbd;outline-offset:3px}a{text-decoration:none}a:hover{text-decoration:underline}button:hover{color:#006d5a}h1,h2,h3,p{margin:0}header,main{max-width:1220px;margin:auto;padding:0 4vw}header,.between,.brand,.filters,nav,.key,.split,summary,.meta{display:flex;align-items:center;gap:12px}.between,header{justify-content:space-between}header{height:75px}.brand{font-size:18px;letter-spacing:-.5px;font-weight:650;gap:9px}.brand small{font-weight:400;color:#526572}.kicker,code,.num,.stamp{font:12px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.04em}.kicker{font-weight:600;letter-spacing:.11em;text-transform:uppercase;color:#586976}.portable{font-size:13px;font-weight:550;padding:9px 14px;border-radius:7px;background:white;border:1px solid #d6dbd7}
 .hero{display:grid;grid-template-columns:1.1fr 1fr;gap:6%;align-items:center;border-top:1px solid #ccd4d2;padding:42px 0 34px}.intro h1{font:normal clamp(42px,5vw,72px)/1.04 Georgia,serif;letter-spacing:-.055em}.subtitle{font:normal 25px/1.28 Georgia,serif;letter-spacing:-.03em;color:#4b626f;margin-top:6px}.meta{margin-top:18px;color:#546874;flex-wrap:wrap;gap:9px}.stamp{padding:3px 8px;background:#e0ebe6;color:#035f54;border-radius:5px}.chart{background:white;border:1px solid #dce1dc;border-radius:16px;padding:20px 24px;min-width:0}.chart strong{font-size:28px;font-weight:550;letter-spacing:-1px}.chart .between{align-items:baseline}.chart span{color:#556571;font-size:13px}.key{font-size:12px;flex-wrap:wrap;gap:5px 16px}.key b{color:#172d39}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#b2c3da;margin-right:6px}.done{background:#008671}.partial{background:#d88825}.deferred{background:#8a6aba}.dropped{background:#95999f}canvas{display:block;width:100%;margin:8px 0 12px;cursor:pointer;touch-action:manipulation}.layout{display:grid;grid-template-columns:minmax(245px,30%) minmax(0,1fr);gap:4%;padding:27px 0 40px;border-top:1px solid #ccd4d2}
 aside{align-self:start;display:grid;gap:18px}.brief{padding:23px;border-radius:15px;background:#142e39;color:#f1f6f6}.brief .kicker{color:#9ce3c3}.brief p{font-size:19px;line-height:1.34;font-weight:490;letter-spacing:-.02em;margin:12px 0 24px}.brief section{border-top:1px solid #39515a;padding-top:15px;color:#dce5e9;font-size:14px}.brief h3{color:#ffce82;font-size:14px;margin-bottom:5px}.facts{padding:0 6px}.facts p{font-size:14px;color:#425663;margin:6px 0 16px}.facts .kicker{font-size:11px}nav{gap:26px;border-bottom:1px solid #ccd4d2;overflow:auto}nav button{flex-shrink:0;padding:6px 0 13px;border-bottom:3px solid transparent;font-weight:580;color:#637582}nav button[aria-pressed=true]{color:#142e39;border-color:#007561}nav small{font-size:12px;font-weight:500;margin-left:5px}.filters{margin:18px 0;gap:4px;flex-wrap:wrap}.filters button{border-radius:7px;padding:8px 12px;font-size:13px}.filters button[aria-pressed=true]{background:#dcece6;color:#005b4d;font-weight:600}.filters input{width:165px;background:#fff;border:1px solid #d6dbd7;border-radius:7px;margin-left:auto;padding:8px 11px;font-size:14px}details,.note{background:white;border:1px solid #dfe3de;border-radius:11px;margin:9px 0}.note{padding:17px}.note .kicker{margin-bottom:9px}summary{list-style:none;padding:16px;align-items:baseline;cursor:pointer;gap:13px}summary::-webkit-details-marker{display:none}summary:after{content:'+';margin-left:auto;color:#4e636f;font:18px/1.25 system-ui}details[open] summary:after{content:'−'}summary:hover{color:#006955}.num{flex-shrink:0;color:#46606e}.desc{font-weight:500;line-height:1.45}.evidence{padding:0 22px 18px 92px;color:#49616c;font-size:14px}.evidence p{margin-top:6px}.evidence .kicker{font-size:11px}details[open]{border-color:#749d91}.notice{background:#fff1cf;padding:15px;border-radius:8px;margin-bottom:16px}footer{border-top:1px solid #ccd4d2;padding:20px 0 32px;color:#60717c;font-size:12px}#results{font-size:13px;color:#506676}.tip{color:#455d69;font-size:12px;margin-top:9px}#fallback{margin:16px 0;padding:14px;background:white}#fallback a{text-decoration:underline} [hidden]{display:none!important}
+.compare-label,.comment-toggle,.copy-feedback{display:inline-block;background:#e0ebe6;color:#035f54;border-radius:7px;padding:8px 12px;font-weight:600}.compare-status{color:#4b626f;margin:6px 0 15px}.compare-results .empty{color:#4b626f}.comment-toggle{margin-top:14px}.comment-box{display:grid;gap:8px;margin-top:12px}.comment-box label{font-weight:600}.comment-box textarea{resize:vertical;width:100%;padding:10px;border:1px solid #bac9c4;border-radius:7px;background:#fff}.comment-box textarea[readonly]{background:#f6f8f6}.copy-feedback{justify-self:start}.copy-feedback:disabled{opacity:.5;cursor:default}.copy-status{font-size:13px;color:#425663}.compare-label{cursor:pointer}.filters input[type=file]{width:auto;max-width:100%;margin-left:0}
 @media(max-width:830px){.hero{gap:20px;padding:26px 0;grid-template-columns:1fr}.layout{display:flex;flex-direction:column;gap:18px}.brief{padding:18px}.brief p{font-size:17px;margin:7px 0 12px}.brief section{padding-top:10px}.facts{display:none}header{height:64px}.filters input{font-size:16px}.chart{padding:16px 18px}.intro h1{font-size:44px}.subtitle{font-size:22px}.meta{margin-top:11px}.layout{padding-top:20px}nav{gap:20px}nav button{min-height:44px;font-size:14px}.filters button{min-height:44px}.filters{margin:9px 0 14px}.filters input{min-width:135px;flex:1}.key{gap:4px 12px}.chart span{font-size:12px}.evidence{padding:0 15px 15px}summary{display:grid;grid-template-columns:1fr auto;gap:5px;padding:14px}.desc{grid-row:2;grid-column:1/-1}summary:after{grid-row:1;grid-column:2}}
 @media(max-width:510px){.filters input{flex-basis:100%;margin-top:6px}.filters button{padding:7px 8px}.chart{padding:14px}.chart strong{font-size:24px}.brand small{display:none}.key{gap:5px 10px}nav{gap:16px}.portable{padding:9px}.meta{font-size:12px}.hero{padding:22px 0 18px}.layout{padding-top:17px}.chart canvas{margin:4px 0 8px}}
 </style></head><body>
@@ -679,7 +680,11 @@ aside{align-self:start;display:grid;gap:18px}.brief{padding:23px;border-radius:1
   var filters = { all: ["Todos", 0], open: ["Pendentes", 1], partial: ["Parciais", 4], done: ["Concluídos", 2], dropped: ["Retirados", 3] };
   var tasks = d.criteria;
   var states = tasks.map((c) => tokens[c.state]);
-  var pages = { criteria: ["Critérios", tasks], decisions: ["Decisões", d.decisions], plan: ["Plano", []] };
+  var pages = { criteria: ["Critérios", tasks], decisions: ["Decisões", d.decisions], changes: ["O que mudou", []], plan: ["Plano", []] };
+  var drafts = new Map;
+  var importId = 0;
+  var previous = null;
+  var compareMessage = "Escolhe um HTML interativo anterior do Aegis Ledger.";
   var mode = "all";
   var page = "criteria";
   var selected = -1;
@@ -739,6 +744,151 @@ aside{align-self:start;display:grid;gap:18px}.brief{padding:23px;border-radius:1
         node.append(word("h3", k, "kicker"), word("p", v));
   }
   var info = [["Etapa", d.step], ["Responsável", d.owner], ["Última prova", d.last_proof]];
+  function previousProjection(text) {
+    if (text.length > 8 * 1024 * 1024 || !text.startsWith("<!-- generated by aegis-html-ledger v1 -->"))
+      throw Error("Ficheiro Aegis inválido ou demasiado grande.");
+    const matches = [...text.matchAll(/JSON\.parse\(new TextDecoder\(\)\.decode\(bytes\(["']([A-Za-z0-9+/=]+)["']\)\)\)/g)];
+    if (matches.length !== 1)
+      throw Error("Não encontrei uma projeção Aegis válida neste ficheiro.");
+    let value;
+    try {
+      value = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes(matches[0][1])));
+    } catch {
+      throw Error("Não foi possível ler a projeção deste ficheiro.");
+    }
+    if (!value || value.schema !== "aegis-html-ledger.v1" || !/^([a-f0-9]{64})$/.test(value.sha256) || !Array.isArray(value.criteria) || !Array.isArray(value.decisions) || typeof value.revision !== "string" || typeof value.next_action !== "string" || ["step", "owner", "last_proof", "blocker"].some((k) => typeof value[k] !== "string"))
+      throw Error("A projeção não contém os campos necessários.");
+    const ids = new Set;
+    for (const c of value.criteria) {
+      if (!c || !Object.hasOwn(tokens, c.state) || typeof c.anti !== "boolean" || typeof c.id !== "string" || !c.id || ids.has(c.id) || ["text", "state", "owner", "proof"].some((k) => typeof c[k] !== "string"))
+        throw Error("Os critérios da revisão anterior são inválidos ou ambíguos.");
+      ids.add(c.id);
+    }
+    if (value.decisions.some((s) => typeof s !== "string"))
+      throw Error("As decisões da revisão anterior são inválidas.");
+    return value;
+  }
+  function changesBetween(old, current) {
+    const result = [];
+    for (const [key, label] of [["step", "Etapa"], ["owner", "Responsável pelo projeto"], ["last_proof", "Última prova"], ["next_action", "Próxima ação"], ["blocker", "Bloqueio"]]) {
+      if (old[key] !== current[key])
+        result.push([label, (old[key] || "—") + " → " + (current[key] || "—")]);
+    }
+    const prior = new Map(old.criteria.map((c) => [c.id, c])), now = new Map(current.criteria.map((c) => [c.id, c]));
+    for (const [id, c] of prior)
+      if (!now.has(id))
+        result.push([id + " · Retirado", c.text]);
+    for (const [id, c] of now) {
+      const before = prior.get(id);
+      if (!before) {
+        result.push([id + " · Acrescentado", c.text]);
+        continue;
+      }
+      if (c.anti !== before.anti)
+        result.push([id + " · Tipo", c.anti ? "Critério → Exclusão" : "Exclusão → Critério"]);
+      for (const [key, label] of [["text", "Critério"], ["state", "Estado"], ["owner", "Responsável"], ["proof", "Prova"]]) {
+        if (before[key] !== c[key])
+          result.push([id + " · " + label, (before[key] || "—") + " → " + (c[key] || "—")]);
+      }
+    }
+    function unmatched(a, b, label) {
+      const counts = new Map;
+      for (const text of b)
+        counts.set(text, (counts.get(text) || 0) + 1);
+      for (const text of a) {
+        if (counts.get(text))
+          counts.set(text, counts.get(text) - 1);
+        else
+          result.push([label, text]);
+      }
+    }
+    unmatched(old.decisions, current.decisions, "Decisão retirada");
+    unmatched(current.decisions, old.decisions, "Decisão acrescentada");
+    return result;
+  }
+  function comment(a, text, i) {
+    const button = word("button", "Comentar esta decisão", "comment-toggle");
+    button.type = "button";
+    button.setAttribute("aria-expanded", String(drafts.has(i)));
+    const box = word("div", "", "comment-box");
+    box.hidden = !drafts.has(i);
+    const label = word("label", "O teu comentário");
+    label.htmlFor = "comment-" + i;
+    const input = word("textarea", "");
+    input.id = label.htmlFor;
+    input.dataset.decision = String(i);
+    input.rows = 3;
+    input.value = drafts.get(i) || "";
+    const feedback = word("textarea", "");
+    feedback.dataset.feedback = String(i);
+    feedback.rows = 5;
+    feedback.readOnly = true;
+    feedback.setAttribute("aria-label", "Comentário preparado para copiar");
+    const copy = word("button", "Copiar comentário", "copy-feedback");
+    copy.type = "button";
+    const status = word("span", "", "copy-status");
+    status.setAttribute("role", "status");
+    const update = () => {
+      feedback.value = "Decisão " + (i + 1) + ": " + text + `
+Revisão: ` + d.revision + `
+ISA SHA-256: ` + d.sha256 + `
+Comentário: ` + input.value;
+      copy.disabled = !input.value.trim();
+    };
+    input.oninput = () => {
+      drafts.set(i, input.value);
+      update();
+    };
+    copy.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(feedback.value);
+        status.textContent = "Copiado.";
+      } catch {
+        feedback.focus();
+        feedback.select();
+        status.textContent = "Selecionado. Copia o texto.";
+      }
+    };
+    button.onclick = () => {
+      box.hidden = !box.hidden;
+      button.setAttribute("aria-expanded", String(!box.hidden));
+      if (!box.hidden)
+        input.focus();
+    };
+    update();
+    box.append(label, input, feedback, copy, status);
+    a.append(button, box);
+  }
+  function compareControls(tools) {
+    const label = word("label", "Escolher revisão anterior", "compare-label");
+    label.htmlFor = "compare-file";
+    const input = word("input", "");
+    input.type = "file";
+    input.id = label.htmlFor;
+    input.accept = ".html,text/html";
+    input.onchange = async () => {
+      const file = input.files?.[0];
+      if (!file)
+        return;
+      const id = ++importId;
+      try {
+        if (file.size > 8 * 1024 * 1024)
+          throw Error("Ficheiro demasiado grande.");
+        const raw = await file.text();
+        if (id !== importId)
+          return;
+        previous = previousProjection(raw);
+        compareMessage = "A comparar com " + previous.revision + " · " + previous.sha256.slice(0, 12);
+      } catch (e) {
+        if (id !== importId)
+          return;
+        previous = null;
+        compareMessage = e.message || "Não foi possível ler o ficheiro.";
+      }
+      render();
+    };
+    tools.append(label, input);
+  }
   var link = (c) => "#" + d.sha256 + "/" + encodeURIComponent(c.id);
   function follow() {
     el("stale")?.remove();
@@ -781,8 +931,38 @@ aside{align-self:start;display:grid;gap:18px}.brief{padding:23px;border-radius:1
         };
         list.append(detail);
       });
+    } else if (page === "changes") {
+      const status = word("p", compareMessage, "compare-status");
+      status.id = "compare-status";
+      status.setAttribute("role", "status");
+      list.append(status);
+      const result = word("div", "", "compare-results");
+      result.id = "compare-results";
+      list.append(result);
+      if (previous) {
+        const diff = changesBetween(previous, d);
+        if (!diff.length)
+          result.append(word("p", "Sem alterações nos campos comparados.", "empty"));
+        for (const [label, text] of diff)
+          if (found(label + " " + text)) {
+            const a = word("article", "", "note");
+            fields(a, [[label, text]]);
+            result.append(a);
+            n++;
+          }
+      }
+    } else if (page === "decisions") {
+      d.decisions.forEach((text, i) => {
+        if (!text || !found(text))
+          return;
+        const a = word("article", "", "note");
+        fields(a, [["Decisão " + (i + 1), text]]);
+        comment(a, text, i);
+        list.append(a);
+        n++;
+      });
     } else {
-      const notes = page === "decisions" ? d.decisions.map((s, i) => ["Decisão " + (i + 1), s]) : [["Objetivo", d.goal], ...info, ...d.remaining.map((s) => ["Por fazer", s]), ...d.proposals.map((s) => ["Proposta", s])];
+      const notes = [["Objetivo", d.goal], ...info, ...d.remaining.map((s) => ["Por fazer", s]), ...d.proposals.map((s) => ["Proposta", s])];
       for (const [label, text] of notes)
         if (text && found(text)) {
           const a = word("article", "", "note");
@@ -791,7 +971,7 @@ aside{align-self:start;display:grid;gap:18px}.brief{padding:23px;border-radius:1
           n++;
         }
     }
-    put("results", n === 0 ? "Sem resultados." : page === "criteria" ? n + " de " + tasks.length + " critérios" : n + " registos");
+    put("results", page === "changes" ? previous ? n + " alterações" : "" : n === 0 ? "Sem resultados." : page === "criteria" ? n + " de " + tasks.length + " critérios" : n + " registos");
   }
   function select(i, viaChart) {
     if (viaChart) {
@@ -833,6 +1013,8 @@ aside{align-self:start;display:grid;gap:18px}.brief{padding:23px;border-radius:1
         };
         tools.append(btn);
       }
+    if (page === "changes")
+      compareControls(tools);
     const search = word("input", "");
     search.type = "search";
     search.placeholder = "Pesquisar";

@@ -24,11 +24,15 @@ python3 -B scripts/ledger.py PROJECT --audit
 
 Open aegis-web.html for the offline Blood UI or ledger.html for the portable
 script-free view. Links inside a criterion identify the exact ISA revision.
+For a revision comparison, choose the earlier interactive file in O que mudou.
+In Decisões, Comentar esta decisão prepares a local draft. Copy it before reload.
+Treat feedback as a review, never as authorization.
 On OpenClaw, use the actual agent workspace. Preserve any native ISA.html.
 If no authorized writer is available, mark the checkpoint unsaved.
 In an authorized Control UI,
-show_widget can display a small summary from `--summary`. For Hermes use a
-local file preview if supported. Otherwise provide the local paths. Never
+show_widget can display a small summary from `--summary`. On an authorized Mac node the Canvas panel can
+open both files from its session folder. In Hermes Desktop open Files, then
+aegis-web.html in Preview. Otherwise provide the local paths. Never
 assume a remote path is visible on the user's device, upload the pages or
 start a server just to display them.
 

@@ -56,18 +56,19 @@ function previousProjection(text){
  if(matches.length!==1)throw Error('Não encontrei uma projeção Aegis válida neste ficheiro.')
  let value
  try{value=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes(matches[0][1])))}catch{throw Error('Não foi possível ler a projeção deste ficheiro.')}
- if(!value||value.schema!=='aegis-html-ledger.v1'||!/^([a-f0-9]{64})$/.test(value.sha256)||!Array.isArray(value.criteria)||!Array.isArray(value.decisions)||typeof value.revision!=='string'||typeof value.next_action!=='string'||['step','owner','last_proof','blocker'].some(k=>typeof value[k]!=='string'))throw Error('A projeção não contém os campos necessários.')
+ if(!value||value.schema!=='aegis-html-ledger.v1'||!/^([a-f0-9]{64})$/.test(value.sha256)||!Array.isArray(value.criteria)||!Array.isArray(value.decisions)||!Array.isArray(value.remaining)||!Array.isArray(value.proposals)||typeof value.revision!=='string'||typeof value.next_action!=='string'||['goal','step','owner','last_proof','blocker'].some(k=>typeof value[k]!=='string'))throw Error('A projeção não contém os campos necessários.')
  const ids=new Set()
  for(const c of value.criteria){
   if(!c||!Object.hasOwn(tokens,c.state)||typeof c.anti!=='boolean'||typeof c.id!=='string'||!c.id||ids.has(c.id)||['text','state','owner','proof'].some(k=>typeof c[k]!=='string'))throw Error('Os critérios da revisão anterior são inválidos ou ambíguos.')
   ids.add(c.id)
  }
  if(value.decisions.some(s=>typeof s!=='string'))throw Error('As decisões da revisão anterior são inválidas.')
+ if([...value.remaining,...value.proposals].some(s=>typeof s!=='string'))throw Error('O plano da revisão anterior é inválido.')
  return value
 }
 function changesBetween(old,current){
  const result=[]
- for(const [key,label] of [['step','Etapa'],['owner','Responsável pelo projeto'],['last_proof','Última prova'],['next_action','Próxima ação'],['blocker','Bloqueio']]){
+ for(const [key,label] of [['goal','Objetivo'],['step','Etapa'],['owner','Responsável pelo projeto'],['last_proof','Última prova'],['next_action','Próxima ação'],['blocker','Bloqueio']]){
   if(old[key]!==current[key])result.push([label,(old[key]||'—')+' → '+(current[key]||'—')])
  }
  const prior=new Map(old.criteria.map(c=>[c.id,c])),now=new Map(current.criteria.map(c=>[c.id,c]))
@@ -90,6 +91,10 @@ function changesBetween(old,current){
  }
  unmatched(old.decisions,current.decisions,'Decisão retirada')
  unmatched(current.decisions,old.decisions,'Decisão acrescentada')
+ unmatched(old.remaining,current.remaining,'Por fazer retirado')
+ unmatched(current.remaining,old.remaining,'Por fazer acrescentado')
+ unmatched(old.proposals,current.proposals,'Proposta retirada')
+ unmatched(current.proposals,old.proposals,'Proposta acrescentada')
  return result
 }
 function comment(a,text,i){
@@ -101,9 +106,10 @@ function comment(a,text,i){
  const feedback=word('textarea','');feedback.dataset.feedback=String(i);feedback.rows=5;feedback.readOnly=true;feedback.setAttribute('aria-label','Comentário preparado para copiar')
  const copy=word('button','Copiar comentário','copy-feedback');copy.type='button'
  const status=word('span','','copy-status');status.setAttribute('role','status')
+ let copyId=0
  const update=()=>{feedback.value='Decisão '+(i+1)+': '+text+'\nRevisão: '+d.revision+'\nISA SHA-256: '+d.sha256+'\nComentário: '+input.value;copy.disabled=!input.value.trim()}
- input.oninput=()=>{drafts.set(i,input.value);update()}
- copy.onclick=async()=>{try{await navigator.clipboard.writeText(feedback.value);status.textContent='Copiado.'}catch{feedback.focus();feedback.select();status.textContent='Selecionado. Copia o texto.'}}
+ input.oninput=()=>{copyId++;status.textContent='';drafts.set(i,input.value);update()}
+ copy.onclick=async()=>{const id=++copyId;try{await navigator.clipboard.writeText(feedback.value);if(id===copyId)status.textContent='Copiado.'}catch{if(id===copyId){feedback.focus();feedback.select();status.textContent='Selecionado. Copia o texto.'}}}
  button.onclick=()=>{box.hidden=!box.hidden;button.setAttribute('aria-expanded',String(!box.hidden));if(!box.hidden)input.focus()}
  update();box.append(label,input,feedback,copy,status);a.append(button,box)
 }

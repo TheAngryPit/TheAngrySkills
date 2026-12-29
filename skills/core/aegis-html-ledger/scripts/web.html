@@ -756,7 +756,7 @@ aside{align-self:start;display:grid;gap:18px}.brief{padding:23px;border-radius:1
     } catch {
       throw Error("Não foi possível ler a projeção deste ficheiro.");
     }
-    if (!value || value.schema !== "aegis-html-ledger.v1" || !/^([a-f0-9]{64})$/.test(value.sha256) || !Array.isArray(value.criteria) || !Array.isArray(value.decisions) || typeof value.revision !== "string" || typeof value.next_action !== "string" || ["step", "owner", "last_proof", "blocker"].some((k) => typeof value[k] !== "string"))
+    if (!value || value.schema !== "aegis-html-ledger.v1" || !/^([a-f0-9]{64})$/.test(value.sha256) || !Array.isArray(value.criteria) || !Array.isArray(value.decisions) || !Array.isArray(value.remaining) || !Array.isArray(value.proposals) || typeof value.revision !== "string" || typeof value.next_action !== "string" || ["goal", "step", "owner", "last_proof", "blocker"].some((k) => typeof value[k] !== "string"))
       throw Error("A projeção não contém os campos necessários.");
     const ids = new Set;
     for (const c of value.criteria) {
@@ -766,11 +766,13 @@ aside{align-self:start;display:grid;gap:18px}.brief{padding:23px;border-radius:1
     }
     if (value.decisions.some((s) => typeof s !== "string"))
       throw Error("As decisões da revisão anterior são inválidas.");
+    if ([...value.remaining, ...value.proposals].some((s) => typeof s !== "string"))
+      throw Error("O plano da revisão anterior é inválido.");
     return value;
   }
   function changesBetween(old, current) {
     const result = [];
-    for (const [key, label] of [["step", "Etapa"], ["owner", "Responsável pelo projeto"], ["last_proof", "Última prova"], ["next_action", "Próxima ação"], ["blocker", "Bloqueio"]]) {
+    for (const [key, label] of [["goal", "Objetivo"], ["step", "Etapa"], ["owner", "Responsável pelo projeto"], ["last_proof", "Última prova"], ["next_action", "Próxima ação"], ["blocker", "Bloqueio"]]) {
       if (old[key] !== current[key])
         result.push([label, (old[key] || "—") + " → " + (current[key] || "—")]);
     }
@@ -804,6 +806,10 @@ aside{align-self:start;display:grid;gap:18px}.brief{padding:23px;border-radius:1
     }
     unmatched(old.decisions, current.decisions, "Decisão retirada");
     unmatched(current.decisions, old.decisions, "Decisão acrescentada");
+    unmatched(old.remaining, current.remaining, "Por fazer retirado");
+    unmatched(current.remaining, old.remaining, "Por fazer acrescentado");
+    unmatched(old.proposals, current.proposals, "Proposta retirada");
+    unmatched(current.proposals, old.proposals, "Proposta acrescentada");
     return result;
   }
   function comment(a, text, i) {
@@ -828,6 +834,7 @@ aside{align-self:start;display:grid;gap:18px}.brief{padding:23px;border-radius:1
     copy.type = "button";
     const status = word("span", "", "copy-status");
     status.setAttribute("role", "status");
+    let copyId = 0;
     const update = () => {
       feedback.value = "Decisão " + (i + 1) + ": " + text + `
 Revisão: ` + d.revision + `
@@ -836,17 +843,23 @@ Comentário: ` + input.value;
       copy.disabled = !input.value.trim();
     };
     input.oninput = () => {
+      copyId++;
+      status.textContent = "";
       drafts.set(i, input.value);
       update();
     };
     copy.onclick = async () => {
+      const id = ++copyId;
       try {
         await navigator.clipboard.writeText(feedback.value);
-        status.textContent = "Copiado.";
+        if (id === copyId)
+          status.textContent = "Copiado.";
       } catch {
-        feedback.focus();
-        feedback.select();
-        status.textContent = "Selecionado. Copia o texto.";
+        if (id === copyId) {
+          feedback.focus();
+          feedback.select();
+          status.textContent = "Selecionado. Copia o texto.";
+        }
       }
     };
     button.onclick = () => {

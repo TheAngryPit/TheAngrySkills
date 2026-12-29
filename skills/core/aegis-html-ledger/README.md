@@ -71,3 +71,62 @@ the machine. The full `--json` projection is private.
 Keep any existing handwritten
 ledger until its contents have been reconciled with the ISA. Use this version
 with the existing `aegis-html-ledger` identifier in every host.
+
+### Review proof locally
+
+Run `python3 -IB scripts/ledger.py PROJECT --coverage` at a checkpoint. This
+private report separates declarations, strategies, references, open questions
+and human decisions. A clean exit means the projection was readable without
+reported conflicts or pending operations. It does not certify the work.
+The reader treats commands as data. Use `--summary` for aggregate sharing.
+
+To compare artifacts, pass `--receipts /absolute/path/to/review.json` from a
+trusted reviewer outside the project. The index is an explicit trust input.
+Only use an independently checked issuer and receipt, never an index provided
+by the work being judged. The reader checks bindings, not the issuer's identity.
+
+```json
+{
+  "schema": "aegis.receipts.v1",
+  "requirements": {"REQ-1": ["ISC-1"]},
+  "receipts": {
+    "ISC-1": {
+      "criterion": "<fingerprint from --coverage when reviewed>",
+      "files": {"proof.json": "<sha256 at review>"},
+      "ref": "run-1",
+      "revision": "reviewed-revision",
+      "scope": "lab",
+      "result": "partial"
+    }
+  }
+}
+```
+
+Use one observation per criterion in each index. Include all relevant outputs
+and inputs in files. Results are pass, partial or fail. For time-sensitive
+evidence add expires in UTC ending in Z. Only a pass in the selected
+`--scope lab`, `--scope installed` or `--scope production` satisfies a dependency.
+Missing, changed or expired evidence requires review. A recorded human judgment
+remains separate. Map original requests explicitly. Unlisted requests and
+changes outside the bound inputs cannot be detected.
+
+For projects with Evidence bindings, `--blood /absolute/path/to/aegis` uses
+the operator-selected Blood reviewer outside the project in read-only
+`--review` mode. It compares pins, without rebasing them or querying Lore.
+The reviewer can supply a prior Lore result as a bound artifact. Pass the
+same options to render and `--check`. The interactive HTML contains private
+details. The portable page remains script-free. To persist a reviewed scope, keep a private profile outside the project at
+`~/.config/aegis-ledger/profiles/<key>.json`. The key is the SHA-256 of
+`os.fsencode(str(project.resolve()))`. Use a regular file owned by the operator
+with mode 0600. Set project to the canonical project path, scope to the
+intended scope, and index and engine to objects with path and sha256. Set
+one to null if unnecessary. Approve an updated digest when replacing an input.
+The project cannot select the reviewer or approve its own evidence.
+
+The renderer, --check, --coverage and --watch reuse this profile. A missing
+profile must not silently overwrite an existing scoped view. The optional
+--watch-paths prints the current inputs for a native file observer. Refresh
+that registration when adding bindings or replacing the profile. A watcher
+observes existing bindings, not all files that might match a future glob.
+Unbound projects retain the original refresh behavior. --summary remains
+a declaration-only projection, not evidence of success.

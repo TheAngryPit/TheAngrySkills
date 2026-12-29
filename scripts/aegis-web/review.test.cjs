@@ -54,6 +54,8 @@ Resume on a different device.
   page.on('request', r => { if (/^https?:/.test(r.url())) external.push(r.url()) })
   page.on('pageerror', e => errors.push(e.message))
   await page.goto(pathToFileURL(web).href)
+  await page.click('#coverage')
+  await page.locator('#list').getByText('Sem âmbito selecionado').first().waitFor()
   await page.click('#changes')
   async function compare(buffer, text) {
     await page.setInputFiles('#compare-file',{name:'before.html',mimeType:'text/html',buffer})

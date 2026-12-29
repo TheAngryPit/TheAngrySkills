@@ -13,7 +13,7 @@ const tokens={open:1,partial:2,done:3,dropped:4,deferred:5}
 const labels={done:'Concluído',partial:'Parcial',open:'Em aberto',deferred:'Adiado',dropped:'Retirado'}
 const filters={all:['Todos',0],open:['Pendentes',1],partial:['Parciais',4],done:['Concluídos',2],dropped:['Retirados',3]}
 const tasks=d.criteria,states=tasks.map(c=>tokens[c.state])
-const pages={criteria:['Critérios',tasks],decisions:['Decisões',d.decisions],changes:['O que mudou',[]],plan:['Plano',[]]}
+const pages={criteria:['Critérios',tasks],decisions:['Decisões',d.decisions],coverage:['Provas',[]],changes:['O que mudou',[]],plan:['Plano',[]]}
 const drafts=new Map()
 let importId=0,previous=null,compareMessage='Escolhe um HTML interativo anterior do Aegis Ledger.'
 let mode='all',page='criteria',selected=-1,q='',engine,hit=[]
@@ -70,6 +70,13 @@ function changesBetween(old,current){
  const result=[]
  for(const [key,label] of [['goal','Objetivo'],['step','Etapa'],['owner','Responsável pelo projeto'],['last_proof','Última prova'],['next_action','Próxima ação'],['blocker','Bloqueio']]){
   if(old[key]!==current[key])result.push([label,(old[key]||'—')+' → '+(current[key]||'—')])
+ }
+ if(old.coverage&&current.coverage){
+  const before=new Map((Array.isArray(old.coverage.criteria)?old.coverage.criteria:[]).map(c=>[c?.id,c?.receipt]))
+  for(const c of current.coverage.criteria){
+   const a=before.get(c.id),b=c.receipt
+   if(JSON.stringify(a)!==JSON.stringify(b))result.push([c.id+' · Recibo',receipt(a)+' → '+receipt(b)])
+  }
  }
  const prior=new Map(old.criteria.map(c=>[c.id,c])),now=new Map(current.criteria.map(c=>[c.id,c]))
  for(const [id,c] of prior)if(!now.has(id))result.push([id+(c.anti?' · Exclusão retirada':' · Retirado'),c.text])
@@ -136,6 +143,33 @@ function follow(){
  const warning=word('div','Esta ligação não corresponde a um critério desta revisão.','notice')
  warning.id='stale';el('warnings').append(warning)
 }
+const scopes={lab:'laboratório',installed:'instalação',production:'produção'}
+function receipt(r){
+ if(!r)return 'Sem recibo'
+ const result={pass:'Confirmado',partial:'Prova parcial',fail:'Falhou',unavailable:'Indisponível',changed:'Alterado',expired:'Expirado'}
+ return [result[r.state]||'Desconhecido',scopes[r.scope]||'âmbito desconhecido',r.revision,r.ref].filter(s=>typeof s==='string').join(' · ')
+}
+function proofNotes(){
+ const c=d.coverage
+ const rows=[['Progresso declarado',d.progress||'Sem contagem'],['Verificação',c.executable.length+' com comando · '+(c.unbound.length+c.open.length)+' em aberto no leitor · '+c.human.length+' para decisão humana'],
+ ['Estratégia',c.criteria.filter(x=>x.strategy).length+' com estratégia · '+c.criteria.filter(x=>x.reference).length+' com referência'],
+ ['Próxima ação',c.pending?'Inspecionar antes de repetir · '+d.inspect:c.findings.length?'Rever as divergências':d.next_action]]
+ for(const [key,targets] of Object.entries(c.requirements))rows.push([key,targets.join(' · ')])
+ if(!Object.keys(c.requirements).length)rows.push(['Pedidos originais','Sem mapa de pedidos. A estratégia por critério não prova a cobertura do pedido original.'])
+ if(c.unmapped.length)rows.push(['Sem estratégia ou comando',c.unmapped.join(', ')])
+ if(c.blood)rows.push(['Blood',c.blood.observed+' ligações observadas · '+c.blood.changed.length+' divergências'])
+ for(const scope of Object.keys(scopes)){
+  const pass=c.criteria.filter(x=>x.verified?.scope===scope&&x.verified.passed)
+  rows.push(['Confirmado em '+scopes[scope],pass.length?pass.map(x=>x.id).join(', '):'Sem confirmação por recibo'])
+ }
+ for(const v of c.findings)rows.push(['Rever',v])
+ for(const x of c.criteria)if(x.receipt||x.after.length)rows.push([x.id,[receipt(x.receipt),x.after.length?'Depende de '+x.after.join(', '):''].filter(Boolean).join(' · ')])
+ for(const x of c.open)rows.push([x.id||'Em aberto',x.text])
+ for(const x of c.human)rows.push([x.id+' · Decisão humana',[x.text,x.recorded_yes,x.source].filter(Boolean).join(' · ')])
+ rows.push(['Âmbito das dependências',scopes[c.scope]||'Sem âmbito selecionado'])
+ if(c.ready.length)rows.push(['Sem dependências pendentes',c.ready.join(', ')])
+ return rows
+}
 function render(){
  const list=el('list');list.replaceChildren()
  let n=0
@@ -149,6 +183,8 @@ function render(){
    summary.append(name,word('span',c.text,'desc'))
    const proof=word('div','','evidence')
    fields(proof,[[labels[c.state]+(c.anti?' · Exclusão':'')+(c.owner?' · '+c.owner:''),c.proof||'Sem prova registada.']])
+   const bound=d.coverage.criteria.find(x=>x.id===c.id)
+   if(bound)fields(proof,[['Prova por âmbito',receipt(bound.receipt)],['Estratégia',bound.strategy?.check],['Limiar',bound.strategy?.threshold]])
    const anchor=word('a','Ligação a '+c.id+' nesta revisão')
    anchor.href=link(c);anchor.style.color='inherit';proof.append(anchor)
    detail.append(summary,proof);detail.id='row'+i;detail.open=selected===i
@@ -166,8 +202,8 @@ function render(){
  }else if(page==='decisions'){
   d.decisions.forEach((text,i)=>{if(!text||!found(text))return;const a=word('article','','note');fields(a,[['Decisão '+(i+1),text]]);comment(a,text,i);list.append(a);n++})
  }else{
-  const notes=[['Objetivo',d.goal],...info,...d.remaining.map(s=>['Por fazer',s]),...d.proposals.map(s=>['Proposta',s])]
-  for(const [label,text] of notes)if(text&&found(text)){const a=word('article','','note');fields(a,[[label,text]]);list.append(a);n++}
+  const notes=page==='coverage'?proofNotes():[['Objetivo',d.goal],...Object.entries(d.coverage.ladder).filter(([level])=>level!=='l3').map(([level,lines])=>[level.toUpperCase(),lines.join(' ')]),...info,...d.remaining.map(s=>['Por fazer',s]),...d.proposals.map(s=>['Proposta',s])]
+  for(const [label,text] of notes)if(text&&found(label+' '+text)){const a=word('article','','note');fields(a,[[label,text]]);list.append(a);n++}
  }
  put('results',page==='changes'?(previous?n+' alterações':''):n===0?'Sem resultados.':page==='criteria'?n+' de '+tasks.length+' critérios':n+' registos')
 }
@@ -203,6 +239,11 @@ async function start(){
  put('hash',d.sha256.slice(0,10));put('fingerprint',d.sha256);put('progress',d.progress||'—');put('next',d.next_action)
  put('blocker',d.blocker);el('hold').hidden=!d.blocker
  fields(el('facts'),info)
+ if(d.coverage.findings.length&&d.coverage.criteria.length){
+  const alert=word('button','Rever provas · '+d.coverage.findings.length+' alertas','notice')
+  alert.onclick=()=>{el('coverage').click();el('coverage').scrollIntoView({block:'center'})}
+  el('warnings').append(alert)
+ }
  for(const s of [d.operation&&['Confirmar antes de repetir',d.operation,d.operation_state,d.inspect].join(' · '),...d.warnings])if(s)el('warnings').append(word('div',s,'notice'))
  for(const [k,name] of Object.entries(labels)){
   const size=count(k);if(!size)continue

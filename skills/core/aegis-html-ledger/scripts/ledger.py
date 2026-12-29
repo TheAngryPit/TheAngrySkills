@@ -1,8 +1,10 @@
 """Generate the private project view and verify handoff references."""
 import argparse
+import base64
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -30,11 +32,14 @@ def git_version(source, data):
     try:
         commit = git("rev-parse", "--verify", "HEAD").decode().strip()
         prefix = git("rev-parse", "--show-prefix").decode().rstrip("\n")
-        if git("status", "--porcelain", "--untracked-files=all", "--", source.name):
+        tree = git("ls-tree", commit, "--", source.name).split()
+        index = git("ls-files", "-s", "--", source.name).split()
+        if not tree or not index or (tree[0], tree[2]) != (index[0], index[1]):
             return "Local changes", None
         obj = f"{commit}:{prefix}{source.name}"
-        if git("show", obj) == data:
+        if git("cat-file", "blob", obj) == data:
             return "Committed", obj
+        return "Local changes", None
     except (OSError, UnicodeError, subprocess.SubprocessError):
         pass
     return "Unknown", None
@@ -100,14 +105,27 @@ def render(info):
     return (MARKER + "\n" + page).encode()
 
 
+def interactive(info, portable):
+    template = TEMPLATE.with_name("web.html").read_bytes()
+    data = json.dumps(info, ensure_ascii=False, separators=(",", ":")).encode()
+    wasm = TEMPLATE.with_name("ledger.wasm").read_bytes()
+    if b"WASM SHA-256 " + hashlib.sha256(wasm).hexdigest().encode() not in template:
+        raise ValueError("Blood UI Web module does not match the template")
+    parts = {b"WASM64": base64.b64encode(wasm), b"DATA64": base64.b64encode(data), b"PLAIN64": base64.b64encode(portable),
+             b"REVISION64": info["sha256"].encode()}
+    if any(template.count(k) != 1 for k in parts):
+        raise ValueError("Incomplete Aegis web template")
+    return (MARKER + "\n").encode() + re.sub(b"|".join(parts), lambda m: parts[m[0]], template)
+
+
 def previous(path):
     if path.is_symlink() or (path.exists() and not path.is_file()):
-        raise ValueError("Unsafe ledger.html destination")
+        raise ValueError(f"Unsafe {path.name} destination")
     if not path.exists():
         return None
     content = path.read_bytes()
     if not content.startswith((MARKER + "\n").encode()):
-        raise ValueError("Existing ledger.html is not managed by Aegis. Preserve it before migration.")
+        raise ValueError(f"Existing {path.name} is not managed by Aegis. Preserve it before migration.")
     return content
 
 
@@ -134,25 +152,32 @@ def refresh(source, mode, expected=None):
     if mode == "json":
         print(json.dumps(info, ensure_ascii=False))
         return
-    target = source.with_name("ledger.html")
-    page = render(info)
-    old = previous(target)
-    if old != page:
-        if mode == "check":
-            raise ValueError("Missing or stale ledger.html. Render again from ISA.md.")
-        with tempfile.NamedTemporaryFile(dir=source.parent, delete=False) as f:
-            temp = Path(f.name)
-        try:
-            temp.write_bytes(page)
-            if snapshot(source) != info or previous(target) != old:
+    portable = render(info)
+    views = {source.with_name("ledger.html"): portable,
+             source.with_name("aegis-web.html"): interactive(info, portable)}
+    old = {path: previous(path) for path in views}
+    changed = [path for path in views if old[path] != views[path]]
+    if changed and mode == "check":
+        raise ValueError("Missing or stale " + ", ".join(p.name for p in changed) + ". Render again from ISA.md.")
+    pending = {}
+    try:
+        for path in changed:
+            with tempfile.NamedTemporaryFile(dir=source.parent, delete=False) as f:
+                pending[path] = Path(f.name)
+                f.write(views[path])
+        if changed and snapshot(source) != info:
+            raise ValueError("Source changed during refresh. Retry.")
+        for path in reversed(changed):
+            if previous(path) != old[path] or hashlib.sha256(read_source(source)).hexdigest() != info["sha256"]:
                 raise ValueError("Source or destination changed during refresh. Retry.")
-            os.replace(temp, target)
-        finally:
-            temp.unlink(missing_ok=True)
-    if previous(target) != page or hashlib.sha256(read_source(source)).hexdigest() != info["sha256"]:
+            os.replace(pending[path], path)
+    finally:
+        for tmp in pending.values():
+            tmp.unlink(missing_ok=True)
+    if any(previous(p) != page for p, page in views.items()) or hashlib.sha256(read_source(source)).hexdigest() != info["sha256"]:
         raise ValueError("Ledger no longer matches ISA.md")
-    if old != page or mode != "watch":
-        print(f"{target}  ISA.md sha256={info['sha256']}", flush=True)
+    if changed or mode != "watch":
+        print(f"{source.with_name('ledger.html')}  ISA.md sha256={info['sha256']}", flush=True)
 
 
 def main():

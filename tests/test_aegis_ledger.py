@@ -66,7 +66,10 @@ def test_git_identity_and_handoff(project):
         return run("git", "-C", project, "-c", "user.name=Local", "-c",
                    "user.email=local@example.invalid", "-c", "commit.gpgsign=false", *args).strip()
     git("init", "-q")
+    git("commit", "--allow-empty", "-qm", "Initialize")
+    assert json.loads(ledger(project, "--json"))["git_status"] == "Local changes"
     git("add", "ISA.md")
+    assert json.loads(ledger(project, "--json"))["git_status"] == "Local changes"
     git("commit", "-qm", "Checkpoint")
     ledger(project)
     info = json.loads(ledger(project, "--json"))
@@ -266,3 +269,42 @@ def test_interrupted_effect_is_inspected_once_without_replay(project):
     refreshed = json.loads(ledger(project, "--json"))
     ledger(project, "--resume", refreshed["sha256"])
     assert receipt.read_text().splitlines() == ["batch-7"]
+
+
+def test_web_and_portable_are_one_checkpoint(project):
+    import base64
+
+    source = project / "ISA.md"
+    source.write_text(SOURCE + "\nD3: </script><script>unexpected()</script>")
+    ledger(project)
+    web = project / "aegis-web.html"
+    plain = project / "ledger.html"
+    html = web.read_bytes()
+    assert hashlib.sha256(source.read_bytes()).hexdigest().encode() in html
+    assert base64.b64encode(plain.read_bytes()) in html
+    assert base64.b64encode(CLI.with_name("ledger.wasm").read_bytes()) in html
+    assert b"unexpected()" not in html
+    assert b"<script" not in plain.read_bytes()
+    stamp = web.stat().st_mtime_ns
+    ledger(project)
+    assert web.stat().st_mtime_ns == stamp
+    web.write_bytes(html[:-1])
+    assert "aegis-web.html" in ledger(project, "--check", success=False)
+    ledger(project)
+    assert web.read_bytes() == html
+    ledger(project, "--check")
+
+
+def test_foreign_web_view_prevents_partial_refresh(project):
+    web = project / "aegis-web.html"
+    plain = project / "ledger.html"
+    web.write_text("manual")
+    ledger(project, success=False)
+    assert not plain.exists() and web.read_text() == "manual"
+    web.unlink()
+    try:
+        web.symlink_to(project / "ISA.md")
+    except OSError:
+        pytest.skip("Symlinks unavailable")
+    ledger(project, success=False)
+    assert not plain.exists() and web.is_symlink() and web.read_text() == SOURCE

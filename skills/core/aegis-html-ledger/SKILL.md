@@ -5,7 +5,7 @@ description: Use when a project needs an ISA.md, verifiable success criteria, a 
 
 # Aegis Ledger
 
-Use one ISA.md as the project record. Generate a local ledger.html beside it.
+Use one ISA.md as the project record. Generate both local views beside it.
 For a new ISA, an extension, an interruption or a close, follow the
 [authoring and recovery guide](references/isa.md). Keep a quick fix small.
 If it changes an existing criterion, update that criterion once after verification.
@@ -22,7 +22,17 @@ python3 -B scripts/ledger.py PROJECT --check
 python3 -B scripts/ledger.py PROJECT --audit
 ```
 
-The check compares the view with the current source. The audit flags conflicts
+Open aegis-web.html for the offline Blood UI or ledger.html for the portable
+script-free view. Links inside a criterion identify the exact ISA revision.
+On OpenClaw, use the actual agent workspace. Preserve any native ISA.html.
+If no authorized writer is available, mark the checkpoint unsaved.
+In an authorized Control UI,
+show_widget can display a small summary from `--summary`. For Hermes use a
+local file preview if supported. Otherwise provide the local paths. Never
+assume a remote path is visible on the user's device, upload the pages or
+start a server just to display them.
+
+The check compares both views with the current source. The audit flags conflicts
 and pending operations. Investigate them before reporting completion. For
 repeated edits, use `--watch` during the session and stop it when done. If a
 refresh fails, keep the old view unverified and read the ISA. Never overwrite

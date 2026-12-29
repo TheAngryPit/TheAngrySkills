@@ -1,0 +1,51 @@
+namespace ledger_web
+
+@derive(Copy, Eq)
+enum Msg { None }
+
+struct Chart { states: Vec<u8>, mode: u32, selected: u32, width: f32 }
+
+@export("aegis_matches")
+pub fn matches(state: u8, mode: u32) -> u32 { included(state,mode) }
+
+priv fn included(state: u8, mode: u32) -> u32 {
+    if mode == 0 || (mode == 1 && (state == 1 || state == 2 || state == 5)) || (mode == 2 && state == 3) || (mode == 3 && state == 4) || (mode == 4 && state == 2) { return 1 }
+    0
+}
+
+priv fn draw(s: Chart, mut v: ui.View<Msg>) {
+    let count = s.states.len()
+    let gap: f32 = if count > 40 { 1.0 } else { 3.0 }
+    let w = (s.width + gap) / count.to_f32() - gap
+    v.row("criteria", ui.Box { h: .Fill, gap: gap, align: .Center }, |mut v| {
+        for i in 0u64..count {
+            let state = s.states[i]
+            let active = included(state,s.mode) == 1
+            let selected = s.selected == i.to_u32() + 1
+            let color: u32 = if !active { 0xe6e9ed } else if selected { 0x152344 } else if state == 3 { 0x008671 } else if state == 2 { 0xd88825 } else if state == 5 { 0x8a6aba } else if state == 4 { 0x95999f } else { 0xb2c3da }
+            let height: f32 = if selected { 44.0 } else if !active { 10.0 } else if state == 3 { 34.0 } else if state == 2 { 26.0 } else { 18.0 }
+            let style = v.style(ui.Style { bg: .Some(ui.Color.from_rgb(color,1.0)), radius: 3.0 })
+            v.row_ix(i,ui.Box { w: .Fixed { pt: w }, h: .Fixed { pt: height }, style: style }, |mut _v| {})
+        }
+    })
+}
+
+priv fn on(mut _s: Chart, move _msg: Msg, move cmds: ui.Cmds<Msg>) -> ui.Cmds<Msg> { cmds }
+
+@export("aegis_frame")
+pub fn frame(states: [u8], mode: u32, selected: u32, width: f32, mut out: [ui.engine.QuadInst]) -> u32 {
+    if states.is_empty() || width < 1.0 || states.len() > 128 { return 0 }
+    let app = Chart { states: [], mode: mode, selected: selected, width: width }
+    for i in 0u64..states.len() { app.states.push(states[i]) }
+    let surf = ui.web.Surface.open<Msg>(width,48.0,true)
+    let header = surf.step_with(mut app, 0u64, 0u32, 0u32, 0, 0, draw, on)
+    if header.quads != surf.copy_quads(mut out) { return 0 }
+    header.quads
+}
+
+test "unfinished includes partial and waiting but excludes dropped" {
+    assert included(1,1) == 1 && included(2,1) == 1 && included(5,1) == 1
+    assert included(3,1) == 0 && included(4,1) == 0
+    assert included(2,4) == 1 && included(1,4) == 0
+    assert included(3,2) == 1 && included(4,3) == 1
+}

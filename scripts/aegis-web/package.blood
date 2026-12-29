@@ -1,0 +1,8 @@
+Package {
+    name: "ledger_web"
+    src: "."
+    entry: "ledger_web.frame"
+    caps: []
+    deps: [Dep { name: "ui", allow_ffi: true }, Dep { name: "ui.web", allow_ffi: true }]
+    ffi: Ffi { symbols: ["aegis_*"] }
+}

@@ -1,6 +1,8 @@
 interface:
+  icon_small: assets/icon.png
   display_name: "Aegis Ledger"
-  short_description: "Track work in ISA.md and generate a local HTML view"
-  default_prompt: "Use $aegis-html-ledger to refresh and verify this project’s view from ISA.md."
+  short_description: "Show ISA progress and check interrupted work"
+  default_prompt: "Use $aegis-html-ledger to check ISA.md and regenerate the local progress view."
+
 policy:
   allow_implicit_invocation: true

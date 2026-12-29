@@ -4,6 +4,13 @@ Edit **ISA.md**. Open **ledger.html** to see who owns the next step, what
 was verified and why the plan changed. The page works offline. Deleting a
 generated view loses no project state.
 
+Open **aegis-web.html** to search and filter the same checkpoint in Blood
+UI Web. A criterion link includes the source digest and warns if stale.
+The portable page works even when scripts or WebAssembly are blocked.
+Both pages contain private project information. Neither contacts a service.
+To rebuild the bundled template from source, see scripts/aegis-web in the
+source repository. No compiler is needed to use it.
+
 ## Create or continue
 
 Ask your agent to define what done means, show the current project or

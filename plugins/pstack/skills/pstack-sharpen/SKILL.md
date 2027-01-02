@@ -1,6 +1,6 @@
 ---
 name: pstack-sharpen
-description: "Make a task deeper, not bigger, then rewrite the prompt. Use for /sharpen."
+description: "Sharpen a task before starting: the expert approach, what the user is really after, and the right level of specification. Use for /sharpen."
 disable-model-invocation: true
 ---
 

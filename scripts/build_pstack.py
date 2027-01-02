@@ -6,7 +6,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-UPSTREAM = 'f99500fad55ea7f3fd1e54fc392364c0762321bc'
+UPSTREAM = 'd457567332aa6989e753ea289f30ea2bfbc80bc0'
 CUSTOM = {
     'make-bot-ui': ('Build a web interface for an agent action on any backend.', """Identify the supported trigger and its input schema. Start with one action and a local mock. Bind the server to loopback. Keep the webhook address and credentials server-side. Accept only named actions with validated inputs, authenticated callers and checked origins. Never forward arbitrary commands.
 Show the proposed effect and ask before consequential actions. Disable duplicate submissions and use a request ID for retries. Show receipt and completion separately. Test unauthorized callers, invalid data, replay, timeout and success. Inspect browser traffic for leaked secrets. Get approval before enabling remote access or sending a real event."""),
@@ -117,7 +117,7 @@ def package_plugins(up, mirror, inputs, out):
             old = 'cursor-'+n
             new = aliases[old]
             dest = root/'skills'/new
-            orig = (n in core and n.startswith('principle-')) or n in {'no-prose','reframe','statechart','make-bot-ui'}
+            orig = (n in core and n.startswith('principle-')) or n in {'statechart','make-bot-ui'}
             source = src/'skills'/n if orig else inputs/old
             if n in CUSTOM:
                 dest.mkdir(parents=True)
@@ -130,6 +130,7 @@ def package_plugins(up, mirror, inputs, out):
                 s = f.read_text()
                 if orig:
                     s = s.replace('name: '+n+'\n','name: '+new+'\n',1).replace('../benchmark-checklist/','../pstack-benchmark-checklist/')
+                    s = re.sub(r'\]\((\.\./)?principle-', r'](\1pstack-principle-', s)
                 else:
                     s = rewrite(s)
                 if n=='poteto-help' and f.name=='01-setup.md':
@@ -182,7 +183,7 @@ Use Visualize when available. For a project-local diff file, scripts/cursor_canv
                     s = re.sub(r'    if \(where.status !== 0 && !where.error\).*?(?=    if \(where.status === 0)', '',s,flags=re.S)
                     s = s.replace('The first TLA+ run installs TLC and Java with mise and needs network access.', 'Provide TLA2TOOLS and Java 11+ or preinstall TLC and Java with mise.').replace('then a pinned','then an existing pinned')
                 if not n.startswith('principle-'):
-                    s = s.replace('../poteto-mode/', '../pstack-poteto-mode/').replace('cursor-principle-*','pstack-principle-*').replace('its 23 playbooks','its 22 playbooks').replace('$cursor-verify-', '$verify-')
+                    s = s.replace('../poteto-mode/', '../pstack-poteto-mode/').replace('cursor-principle-*','pstack-principle-*').replace('$cursor-verify-', '$verify-')
                     if package == 'pstack-extras':
                         s = s.replace('`cursor-team-kit`', 'the bundled Team Kit skills').replace('the bundled Team Kit skills plugin','the bundled Team Kit skills')
                 f.write_text(s)

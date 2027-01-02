@@ -2,7 +2,7 @@
 
 Prompts worth copying, then the mistakes everyone makes once. Swap in your own paths and finish conditions. The recipes are deliberately informal. That's how they get typed in practice, and the skills read intent fine.
 
-![She tastes a finished dish while robots cook from a recipe box, with pinned cards reading $pstack-how, $pstack-tdd, and /loop above the counter.](https://github.com/cursor/plugins/blob/f99500fad55ea7f3fd1e54fc392364c0762321bc/pstack/docs/guide/images/recipes.jpg)
+![She tastes a finished dish while robots cook from a recipe box, with pinned cards reading $pstack-how, $pstack-tdd, and /loop above the counter.](https://github.com/cursor/plugins/blob/d457567332aa6989e753ea289f30ea2bfbc80bc0/pstack/docs/guide/images/recipes.jpg)
 
 ## Understand an unfamiliar subsystem
 
@@ -20,13 +20,13 @@ $pstack-poteto-mode read this thread. restate the underlying issue in your own w
 
 A misreading shows up in the restatement, where it costs one message to correct. Keep your own theory to yourself until the agent has stated its own. `$pstack-in-your-own-words` asks for the restatement alone, with no playbook.
 
-## Sharpen a prompt before you send it
+## Aim a task before it starts
 
 ```text
 $pstack-sharpen write the onboarding doc for the new billing service.
 ```
 
-The agent names what an expert would do that you didn't ask for, the raw material they'd start from, their methods and tools, and an outside check that the result is right. It hands back your prompt rewritten to ask for that and doesn't do the task. Send the rewrite when it reads right.
+The agent asks how an expert would do the task, what you're really after, and whether the ask says too much or too little. It keeps one outside check that the result is right, then does the work.
 
 ## Prototype before you pick
 
@@ -66,7 +66,7 @@ Each worker owns one package. The parent waits for every slice and returns one `
 $pstack-interrogate the whole branch, but skeptically. don't change anything yet. no nitpicks unless it's an actual bug or regression in behavior.
 ```
 
-The qualifiers do real work. "don't change anything yet" keeps it read-only, and the nitpick rule pre-filters the noise so the verified findings are worth your time.
+The qualifiers do real work. "don't change anything yet" keeps it read-only, and the nitpick rule pre-filters the noise so `Act on` findings are worth your time.
 
 ## Fix a bug through a failing test
 
@@ -122,7 +122,7 @@ You get an answer, a prompt to send, and a link to the source. Nothing runs unti
 im going to bed, keep going autonomously until every fixture passes. do not stop. keep a decision log i can audit in the morning.
 ```
 
-The full contract is on the [overnight page](https://github.com/cursor/plugins/blob/f99500fad55ea7f3fd1e54fc392364c0762321bc/pstack/docs/guide/07-overnight.md). The short form works once the task and finish condition are already in the conversation.
+The full contract is on the [overnight page](https://github.com/cursor/plugins/blob/d457567332aa6989e753ea289f30ea2bfbc80bc0/pstack/docs/guide/07-overnight.md). The short form works once the task and finish condition are already in the conversation.
 
 ## Redirect a drifting run
 
@@ -140,7 +140,7 @@ apply prove it works. show me the real output, not the build log.
 $pstack-unslop that, no emdashes
 ```
 
-You rarely need more words. You need the right name, and [the principles page](https://github.com/cursor/plugins/blob/f99500fad55ea7f3fd1e54fc392364c0762321bc/pstack/docs/guide/08-principles.md) is the vocabulary.
+You rarely need more words. You need the right name, and [the principles page](https://github.com/cursor/plugins/blob/d457567332aa6989e753ea289f30ea2bfbc80bc0/pstack/docs/guide/08-principles.md) is the vocabulary.
 
 ## Get the reply in plain words
 
@@ -148,7 +148,7 @@ You rarely need more words. You need the right name, and [the principles page](h
 $pstack-bro
 ```
 
-That's the whole prompt. [`$pstack-bro`](https://github.com/cursor/plugins/blob/f99500fad55ea7f3fd1e54fc392364c0762321bc/pstack/skills/bro/SKILL.md) restates the last message like one human talking to another, no jargon, shorter. Use it when a reply is technically thorough and you still don't know what it said.
+That's the whole prompt. [`$pstack-bro`](https://github.com/cursor/plugins/blob/d457567332aa6989e753ea289f30ea2bfbc80bc0/pstack/skills/bro/SKILL.md) restates the last message like one human talking to another, no jargon, shorter. Use it when a reply is technically thorough and you still don't know what it said.
 
 ## Catch up on a chat you left running
 
@@ -156,13 +156,11 @@ That's the whole prompt. [`$pstack-bro`](https://github.com/cursor/plugins/blob/
 $pstack-ketchup
 ```
 
-[`$pstack-ketchup`](https://github.com/cursor/plugins/blob/f99500fad55ea7f3fd1e54fc392364c0762321bc/pstack/skills/ketchup/SKILL.md) tells you in plain words what changed since your last message, then lists each call waiting on you with its pick, evidence, and risk. It changes nothing while it reports.
-
-To watch the catch-up instead, run [`$pstack-ketchup-video`](https://github.com/cursor/plugins/blob/f99500fad55ea7f3fd1e54fc392364c0762321bc/pstack/skills/ketchup-video/SKILL.md). It shows what happened in a short subtitled video of slides, and lists the calls waiting on you as text under it.
+[`$pstack-ketchup`](https://github.com/cursor/plugins/blob/d457567332aa6989e753ea289f30ea2bfbc80bc0/pstack/skills/ketchup/SKILL.md) tells you in plain words what changed since your last message, then lists each call waiting on you with its pick, evidence, and risk. It changes nothing while it reports.
 
 ## The pitfalls
 
-- **Enumerating skills in the prompt.** "use $pstack-architect then $pstack-arena then $pstack-interrogate" reorders steps the playbook already sequences. State the goal and constraints. Name a skill only to override a default.
+- **Enumerating skills in the prompt.** "use $pstack-how then $pstack-architect then $pstack-arena" reorders steps the playbook already sequences. State the goal and constraints. Name a skill only to override a default.
 - **A vague finish condition.** "make it better" gives `/loop` nothing to check. Give a command or artifact that can pass or fail.
 - **Leading with your theory of the cause.** The agent searches wherever you pointed. Ask it to restate the problem first, then share your hunch.
 - **Taking the first design.** One attempt locks in the first shape the model thought of. Ask for prototypes or `$pstack-architect` and pick from evidence.
@@ -172,11 +170,11 @@ To watch the catch-up instead, run [`$pstack-ketchup-video`](https://github.com/
 - **Trusting an unvetted number.** A warm cache or a skipped code path can fake a speedup. Run `$pstack-benchmark-checklist` before the number goes anywhere.
 - **Correcting the same mistake by hand.** A correction in chat helps one run. `$pstack-correct` fixes the repo so no later run repeats it.
 - **Using `$pstack-arena` for coverage.** `$pstack-arena` repeats one design or code brief, then picks a base and grafts the best parts. `$pstack-swarm` partitions slices or declared race arms and aggregates one report.
-- **Accepting every review comment.** Bots and humans both file real catches and noise in one list. `$pstack-interrogate` keeps only the findings a rerun proves and lists what it dropped and why, and you can override either way.
-- **Treating `auto` as a model slug.** `auto` and `inherit-parent` mean "omit the model field so the subagent inherits the parent chat model." [Setup](https://github.com/cursor/plugins/blob/f99500fad55ea7f3fd1e54fc392364c0762321bc/pstack/docs/guide/01-setup.md) covers the roles.
+- **Accepting every review comment.** Bots and humans both file real catches and noise in one list. `$pstack-interrogate` sorts findings into act-on and dismissed buckets with reasons, and you can override either way.
+- **Treating `auto` as a model slug.** `auto` and `inherit-parent` mean "omit the model field so the subagent inherits the parent chat model." [Setup](https://github.com/cursor/plugins/blob/d457567332aa6989e753ea289f30ea2bfbc80bc0/pstack/docs/guide/01-setup.md) covers the roles.
 - **Reporting success off a green build.** A build proves it compiles. Ask for the real command, flow, stored value, or profile, and expect the evidence in the reply.
-- **Writing a `SKILL.md` freehand.** Route it through the [Authoring or modifying a skill playbook](https://github.com/cursor/plugins/blob/f99500fad55ea7f3fd1e54fc392364c0762321bc/pstack/skills/poteto-mode/playbooks/authoring-a-skill.md) so validation and review happen.
+- **Writing a `SKILL.md` freehand.** Route it through the [Authoring or modifying a skill playbook](https://github.com/cursor/plugins/blob/d457567332aa6989e753ea289f30ea2bfbc80bc0/pstack/skills/poteto-mode/playbooks/authoring-a-skill.md) so validation and review happen.
 
-That's the guide. If you skipped ahead, go back to [setup](https://github.com/cursor/plugins/blob/f99500fad55ea7f3fd1e54fc392364c0762321bc/pstack/docs/guide/01-setup.md) and run one real task. The habits stick from use, not from reading.
+That's the guide. If you skipped ahead, go back to [setup](https://github.com/cursor/plugins/blob/d457567332aa6989e753ea289f30ea2bfbc80bc0/pstack/docs/guide/01-setup.md) and run one real task. The habits stick from use, not from reading.
 
-Back to the [guide index](https://github.com/cursor/plugins/blob/f99500fad55ea7f3fd1e54fc392364c0762321bc/pstack/docs/guide/README.md).
+Back to the [guide index](https://github.com/cursor/plugins/blob/d457567332aa6989e753ea289f30ea2bfbc80bc0/pstack/docs/guide/README.md).

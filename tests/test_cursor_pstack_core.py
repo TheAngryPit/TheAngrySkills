@@ -179,15 +179,15 @@ class CursorPstackCoreTests(unittest.TestCase):
     def test_poteto_renders_all_playbooks_with_native_markdown_boundary(self):
         with tempfile.TemporaryDirectory() as temporary:
             target = self.render_core("cursor-poteto-mode", Path(temporary) / "staging")
-            self.assertEqual(len(list((target / "playbooks").glob("*.md"))), 22)
-            self.assertEqual(len(PSTACK_PLAYBOOK_FILES), 22)
+            self.assertEqual(len(list((target / "playbooks").glob("*.md"))), 23)
+            self.assertEqual(len(PSTACK_PLAYBOOK_FILES), 23)
             self.assertEqual(
                 {path.stem for path in (target / "playbooks").glob("*.md")},
                 set(PSTACK_PLAYBOOK_FILES),
             )
             self.assertTrue((target / "references/bugbot-triage.md").is_file())
             self.assertTrue((target / "scripts/package.json").is_file())
-            self.assertFalse((target / "scripts/orch/orch.ts").exists())
+            self.assertTrue((target / "scripts/orch/orch.ts").is_file())
             self.assertTrue((target / "scripts/watch-pr/watch-pr").is_file())
             self.assertFalse((target / "references/poteto-agent.md").exists())
             native_profile = (
@@ -1034,15 +1034,17 @@ esac
             self.assertIn(str(child), audited.stdout)
             self.assertIn("no-remote", audited.stdout)
 
-    def test_retired_playbook_and_plan_checker_have_no_native_replacement(self):
+    def test_orchestrate_playbook_and_plan_checker_ship_at_current_pin(self):
         with tempfile.TemporaryDirectory() as temporary:
             target = self.render_core("cursor-poteto-mode", Path(temporary) / "staging")
-            self.assertFalse((target / "playbooks/orchestrate.md").exists())
-            self.assertFalse((target / "scripts/check-plan.mjs").exists())
-            plan = (target / "playbooks/multi-phase-plan.md").read_text()
-            self.assertIn("Hand back the plan path and stop", plan)
-            self.assertIn("Execution starts on the operator's explicit go", plan)
-            self.assertNotIn("check-plan", plan)
+            self.assertTrue((target / "playbooks/orchestrate.md").is_file())
+            self.assertTrue((target / "scripts/check-plan.mjs").is_file())
+            snapshot_plan = (
+                REPO
+                / "sources/cursor-plugins/snapshot/pstack/skills/poteto-mode/playbooks/multi-phase-plan.md"
+            ).read_text()
+            self.assertIn("check-plan.mjs", snapshot_plan)
+            self.assertIn("playbooks/orchestrate.md", snapshot_plan)
 
     def test_watch_pr_reader_uses_real_bun_with_mocked_gh_and_git(self):
         bun = shutil.which("bun")

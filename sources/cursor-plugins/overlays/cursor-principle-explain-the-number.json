@@ -1,6 +1,6 @@
 {
   "source_path": "pstack/skills/principle-explain-the-number/SKILL.md",
-  "source_sha256": "e6a3f00991f4949cf18a0b5c77dd3126ca4402b8553f88c9c7905e577512676e",
+  "source_sha256": "cd5a25f9e7cf023627ccb470dc5faa97542f29b4319496a32b839a8e1e988047",
   "reason": "Reviewed pstack addition in the existing Codex parity mirror.",
   "codex_rule": "Preserve native Codex permissions, selected models and tools; no automatic execution or installation.",
   "codex_note": "",

@@ -5,6 +5,7 @@ import argparse
 import json
 import shutil
 import subprocess
+import tempfile
 from pathlib import Path
 
 from cursor_pstack_family import current_inventory, same_content
@@ -51,7 +52,23 @@ def refresh(upstream: Path, base: Path = BASE, root: Path = ROOT, *, refresh_nat
         if not same_content(baseline_family.get(path), current.get(path))
     }
 
+    selected = json.loads((base / "manifest.json").read_text())
+    forward_only_paths = {
+        entry["path"]
+        for entry in selected["skills"]
+        if entry.get("family") == "pstack" and entry["path"] not in current
+    }
+
     tree = base / "upstream-tree" / "pstack"
+    upstream_preserved_dirs = {}
+    if tree.exists() and forward_only_paths:
+        for path in forward_only_paths:
+            skill_rel = Path(path).parent.relative_to("pstack")
+            src = tree / skill_rel
+            if src.is_dir():
+                backup = Path(tempfile.mkdtemp(prefix=".pstack-forward-upstream-"))
+                shutil.copytree(src, backup / skill_rel.name)
+                upstream_preserved_dirs[skill_rel] = backup / skill_rel.name
     if tree.exists():
         shutil.rmtree(tree)
     tree.mkdir(parents=True)
@@ -61,11 +78,25 @@ def refresh(upstream: Path, base: Path = BASE, root: Path = ROOT, *, refresh_nat
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(source, target)
         target.chmod(0o755 if record["mode"] == "100755" else 0o644)
+    for skill_rel, backup in upstream_preserved_dirs.items():
+        dest = tree / skill_rel
+        if dest.exists():
+            shutil.rmtree(dest)
+        shutil.copytree(backup, dest)
+        shutil.rmtree(backup.parent)
 
     snapshot = base / "snapshot" / "pstack"
+    preserved_dirs = {}
+    if snapshot.exists() and forward_only_paths:
+        for path in forward_only_paths:
+            skill_rel = Path(path).parent.relative_to("pstack")
+            src = snapshot / skill_rel
+            if src.is_dir():
+                backup = Path(tempfile.mkdtemp(prefix=".pstack-forward-skill-"))
+                shutil.copytree(src, backup / skill_rel.name)
+                preserved_dirs[skill_rel] = backup / skill_rel.name
     if snapshot.exists():
         shutil.rmtree(snapshot)
-    selected = json.loads((base / "manifest.json").read_text())
     known_skills = {entry["path"] for entry in selected["skills"]}
     pending_path = base / "unadmitted-skills.json"
     pending = json.loads(pending_path.read_text()) if pending_path.exists() else {"schema_version": 1, "skills": {}}
@@ -80,6 +111,12 @@ def refresh(upstream: Path, base: Path = BASE, root: Path = ROOT, *, refresh_nat
         parent = Path(directory).relative_to(tree).as_posix()
         return [name for name in names if (Path('pstack') / parent / name).as_posix() in excluded_directories]
     shutil.copytree(tree, snapshot, ignore=ignore_unadmitted)
+    for skill_rel, backup in preserved_dirs.items():
+        dest = snapshot / skill_rel
+        if dest.exists():
+            shutil.rmtree(dest)
+        shutil.copytree(backup, dest)
+        shutil.rmtree(backup.parent)
     write_json(base / 'unadmitted-skills.json', {"schema_version": 1, "skills": unadmitted})
     ledger = {
         "schema_version": 1,
@@ -98,7 +135,7 @@ def refresh(upstream: Path, base: Path = BASE, root: Path = ROOT, *, refresh_nat
     for entry in entries:
         path = entry["path"]
         if path not in current:
-            raise ValueError(f"pstack manifest skill is missing upstream: {path}")
+            continue
         directory = upstream / Path(path).parent
         entry["files"] = {
             file.relative_to(directory).as_posix(): digest(file)
@@ -161,7 +198,7 @@ def refresh(upstream: Path, base: Path = BASE, root: Path = ROOT, *, refresh_nat
         for path, record in additions["files"].items():
             if path.startswith("pstack/"):
                 if path not in current:
-                    raise ValueError(f"selected pstack addition is missing upstream: {path}")
+                    continue
                 record.update(current[path])
                 record["source_commit"] = source_commit
         write_json(additions_path, additions)

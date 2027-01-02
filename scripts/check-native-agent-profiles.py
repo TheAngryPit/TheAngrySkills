@@ -16,8 +16,8 @@ ROOT = Path(__file__).resolve().parent.parent
 ASSET_ROOT = ROOT / "skills/core/model-capability-router/assets/agents"
 SOURCE_ROOT = ROOT / "sources/cursor-plugins/snapshot/pstack/agents"
 PINNED_SOURCE_SHA256 = {
-    "comment-sicko": "0fb37221ab2a9159714d38f1528898e82b9758b5750f244bbe2e575bb593a1de",
-    "poteto-agent": "369065b46c217a5898cb1a400652c3399449252f4d5dbf8937eb8d4922d3cf6b",
+    "comment-sicko": "3e239e40b7b4b9beb2cf7f3ccc57f2388eb8b69bd1ba8ae888ef87ef6e0e2116",
+    "poteto-agent": "979f18abd000d185a0b4c41a2a4111c0910596a7f5c81cbb571885bc721b2bf7",
 }
 
 PROFILES = {

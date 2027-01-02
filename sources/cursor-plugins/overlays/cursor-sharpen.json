@@ -1,6 +1,6 @@
 {
   "source_path": "pstack/skills/sharpen/SKILL.md",
-  "source_sha256": "aac4f8e6a1ffd70e3763314db37d3c2eb0cfea08bc63e98907aca6dae0343031",
+  "source_sha256": "d895695fcc29b832bf118b842c1d7cf356a69622d63c9d49b40a0c97d8496c80",
   "replacements": [],
   "codex_native_body": "I want a deeper version of this task, not a bigger one. Before rewriting it, do four things:\n\n1. Say what a top professional in this field would do here that I'm not asking for.\n2. Name the rawest material they would start from instead of what has already been digested for me.\n3. Name the specific methods and tools they would use.\n4. Say what, other than you or me, would show the result is right.\n\nThen rewrite my prompt to ask for exactly that.\n\nHave the rewritten prompt ask the agent to prototype any choice an experiment can settle and recommend an option based on what it observed. Leave product or preference choices that no experiment can settle for me to make.\nReturn the rewritten prompt; do not execute the task it describes. Preserve the user's scope and tools.\n",
   "reason": "Adopt the current upstream method; translate only actual native execution, routing, authority and source destinations.",

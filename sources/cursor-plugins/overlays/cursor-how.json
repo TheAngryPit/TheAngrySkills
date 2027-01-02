@@ -46,6 +46,6 @@
   "reason": "Adopt the current upstream method; translate only actual native execution, routing, authority and source destinations.",
   "replacements": [],
   "source_path": "pstack/skills/how/SKILL.md",
-  "source_sha256": "23d5cc79a449b9838242e7af5563aa8a4f0417bab136bbcc054b4bebc7284680",
+  "source_sha256": "08a00079bb15b4258874ac3ff62d4ca7e94350ffedb521d0fd296dc9dd21904e",
   "codex_native_body": "# How\n\nExplore the codebase to answer \"how does X work?\" questions. If scope is ambiguous, state your interpretation and explore; the user can redirect.\n\n## 1. Explain\n\nUse one authorized native read-only delegate that explores and explains in one pass. Give it the user's question and this brief:\n\n> You are writing an architectural explanation for a senior engineer. Explore the codebase and write an explanation that a senior engineer unfamiliar with this area could read and walk away with a solid mental model. They should understand the architecture well enough to start working in it confidently. You have read-only access to the codebase.\n\nUse the actual native delegation interface and the operator's model selection. If read-only delegation is unavailable, report that capability gap; do not replace this with an explorer panel or a separate synthesis stage.\n\n## 2. Present\n\nPresent the delegate's output. Light edits for clarity or context from the conversation are fine. Do not substantially rewrite it.\n"
 }

@@ -2369,7 +2369,7 @@
       "profiles": [
         "poteto-agent"
       ],
-      "reviewed_workflow_sha256": "a0aa16cd148df95c5a61ccf18acd14f6d8f868eb85c0c0c2b2d5077b1cb6fd63"
+      "reviewed_workflow_sha256": "0c09de4cde6ed368972df88944a72d7e4b3826d130e0b544f910b1b2fcbe72f9"
     },
     "cursor-arena": {
       "source_path": "pstack/skills/arena/SKILL.md",
@@ -2506,7 +2506,7 @@
           "history": "deferred"
         }
       },
-      "reviewed_workflow_sha256": "281d652195652a8612cdd203a3d598263bfbec208f9c0ce3c24074090f1bc0f8"
+      "reviewed_workflow_sha256": "5a93de2ca3d1c90e0a6210b0e0fefe6831607f092948e666300eb461335b3074"
     },
     "cursor-benchmark-checklist": {
       "source_path": "pstack/skills/benchmark-checklist/SKILL.md",
@@ -2622,7 +2622,7 @@
           "link-pr": "deferred"
         }
       },
-      "reviewed_workflow_sha256": "d9357e61085725d9122bb5af81f92dc089e46dadbc1a360acc46bedc6dd81f12"
+      "reviewed_workflow_sha256": "0640a329c9368e2cabc02a19ea73fee42129dbc95dc2f601b00d09065ce51311"
     },
     "cursor-bro": {
       "source_path": "pstack/skills/bro/SKILL.md",
@@ -2967,7 +2967,7 @@
       "profiles": [
         "poteto-agent"
       ],
-      "reviewed_workflow_sha256": "519f49d1c654431d39fd6380e52cbb9defe6143e9b895a34ec848d3c7b7b5fa8"
+      "reviewed_workflow_sha256": "94abead5bd9605e4bda3d6871ae97f9f9d41a3612e9896d6bb8c2e0a7b9b5dce"
     },
     "cursor-in-your-own-words": {
       "source_path": "pstack/skills/in-your-own-words/SKILL.md",
@@ -3086,7 +3086,7 @@
       "profiles": [
         "poteto-agent"
       ],
-      "reviewed_workflow_sha256": "dbde9f8871ed0fafded9ba756625e4f1d944063b68326116703de56a182cecd6"
+      "reviewed_workflow_sha256": "a81cf166de1408c00e28f11edda4ad97f8609fa315625b88b12c65a23e4b22fc"
     },
     "cursor-ketchup": {
       "source_path": "pstack/skills/ketchup/SKILL.md",
@@ -3415,7 +3415,7 @@
           "schedule": "deferred"
         }
       },
-      "reviewed_workflow_sha256": "f877613cdb3a4cc6b3fb716aad8ff4d17aaf0828de56dbf83fe1fb8eb65a123c",
+      "reviewed_workflow_sha256": "dc49dcc097484c56ea8e93bad880d973ec480e21c7f67dd99829695041ad2033",
       "profiles": [
         "comment-sicko",
         "poteto-agent"
@@ -3511,7 +3511,7 @@
         "comment-sicko",
         "poteto-agent"
       ],
-      "reviewed_workflow_sha256": "c4de82ff471fe294e7dee3061699a02bcc5b5008ce0c4e60cca3cffa933ee7f7"
+      "reviewed_workflow_sha256": "987cea2eac892ebec2e8b794a5d7b28c2a58b808af669fadd55c9548c8fb0f8f"
     },
     "cursor-principle-attack-the-premise": {
       "source_path": "pstack/skills/principle-attack-the-premise/SKILL.md",
@@ -3563,7 +3563,7 @@
           "method": "deferred"
         }
       },
-      "reviewed_workflow_sha256": "ce4ce5ee13ae85ecd4ceb754563323971db4bca8c3f0a059b0520abdcd41bac7"
+      "reviewed_workflow_sha256": "c75266e225a8375de57575ff9a6897ea34b5947b0619b54a4afef1a5e9539b42"
     },
     "cursor-principle-boundary-discipline": {
       "source_path": "pstack/skills/principle-boundary-discipline/SKILL.md",
@@ -3615,7 +3615,7 @@
           "method": "deferred"
         }
       },
-      "reviewed_workflow_sha256": "0f6b034d9e04b36965c206c13ced405525335b62aa36b5793d1497aed99138ac"
+      "reviewed_workflow_sha256": "a0f9a5e3df86b3e726dfc4e4e35355ac19cdca8a3622e312f45ae2a3321f5df1"
     },
     "cursor-principle-build-the-lever": {
       "source_path": "pstack/skills/principle-build-the-lever/SKILL.md",
@@ -3673,7 +3673,7 @@
           "delegate": "deferred"
         }
       },
-      "reviewed_workflow_sha256": "6986dfeed083511cdddadfa5a7889cef8d7c5c32dbb88e99b930a9e4a15799e7"
+      "reviewed_workflow_sha256": "abba3a48cd862515a8900cd6da238408208a8294d3732bf055535552b7cfd093"
     },
     "cursor-principle-encode-lessons-in-structure": {
       "source_path": "pstack/skills/principle-encode-lessons-in-structure/SKILL.md",
@@ -3881,7 +3881,7 @@
           "method": "deferred"
         }
       },
-      "reviewed_workflow_sha256": "1cf74783a42430e43cec080ec3d9dc9b47e748260616a199b6da81ddb450278c"
+      "reviewed_workflow_sha256": "29c8c37f39b3115f50d9495ce986063df083d39808329f583949411ccff06b05"
     },
     "cursor-principle-fix-root-causes": {
       "source_path": "pstack/skills/principle-fix-root-causes/SKILL.md",
@@ -3933,7 +3933,7 @@
           "method": "deferred"
         }
       },
-      "reviewed_workflow_sha256": "7a5451c2ee94b9d75b84769df64a35ba668966e1bfe4f981525e8ad2ee16da16"
+      "reviewed_workflow_sha256": "8668a2ba10152d51d4dc76292a9ceabe35dbc9d25645d83d690f09c56b8a8536"
     },
     "cursor-principle-foundational-thinking": {
       "source_path": "pstack/skills/principle-foundational-thinking/SKILL.md",
@@ -3991,7 +3991,7 @@
           "watch-pr": "deferred"
         }
       },
-      "reviewed_workflow_sha256": "e81755f5cf9dce97f2666a9c103ad7babc6200ee72654ef1a0d7c236ed2f6bc2"
+      "reviewed_workflow_sha256": "fe905bc915c26537a64d3dde5052f804e5959b1cbfe767580967c44b300f9936"
     },
     "cursor-principle-guard-the-context-window": {
       "source_path": "pstack/skills/principle-guard-the-context-window/SKILL.md",
@@ -4153,7 +4153,7 @@
           "method": "deferred"
         }
       },
-      "reviewed_workflow_sha256": "96c878bd373544eb3047fe2c3e0ed2eb17c940e652e5a7ba07612d472b3ef90b"
+      "reviewed_workflow_sha256": "b0ee4a8502cc962471642cbe2547be11b828ad8f45bf7f6ffd5add6487b65413"
     },
     "cursor-principle-migrate-callers-then-delete-legacy-apis": {
       "source_path": "pstack/skills/principle-migrate-callers-then-delete-legacy-apis/SKILL.md",
@@ -4257,7 +4257,7 @@
           "method": "deferred"
         }
       },
-      "reviewed_workflow_sha256": "2321308efcfaf492235615301311706df212a660b94708ba18242d200a008708"
+      "reviewed_workflow_sha256": "904df90ba38021e7fab36449b9d69277933919edefcc1f07cbd9dc6f82b4edbc"
     },
     "cursor-principle-model-the-domain": {
       "source_path": "pstack/skills/principle-model-the-domain/SKILL.md",
@@ -4309,7 +4309,7 @@
           "method": "deferred"
         }
       },
-      "reviewed_workflow_sha256": "3c4aeb007004d26baeef43ce7e42b67bf568d8be79569459cece6755cf864a05"
+      "reviewed_workflow_sha256": "9d4cd7ae7146677e9a3f59b936fb69cda337de7ee3b13546daa9c548a95edeb8"
     },
     "cursor-principle-never-block-on-the-human": {
       "source_path": "pstack/skills/principle-never-block-on-the-human/SKILL.md",
@@ -4465,7 +4465,7 @@
           "method": "deferred"
         }
       },
-      "reviewed_workflow_sha256": "7ada89742b945cf62764a1d873234ddb38dc6d14c2bec80b66f3ce03ff69ce19"
+      "reviewed_workflow_sha256": "09ca35bf0c083d419f7a2df8f30ff4784266b58ea19edc93043d5e89d2f422f6"
     },
     "cursor-principle-redesign-from-first-principles": {
       "source_path": "pstack/skills/principle-redesign-from-first-principles/SKILL.md",
@@ -4569,7 +4569,7 @@
           "method": "deferred"
         }
       },
-      "reviewed_workflow_sha256": "a01a83dac92fc379738f1be1b71abfb5b6c8634a239c59f9c62ae7f7b2194f64"
+      "reviewed_workflow_sha256": "b33faaea2e74886e073142d99a5b171329c1086d39b103e5a59c577886192779"
     },
     "cursor-principle-sequence-verifiable-units": {
       "source_path": "pstack/skills/principle-sequence-verifiable-units/SKILL.md",
@@ -4621,7 +4621,7 @@
           "method": "deferred"
         }
       },
-      "reviewed_workflow_sha256": "cad9b97ab37fe8f3f8305ea780137a21d0c98104fdda9558dbedc80ca4c206bb"
+      "reviewed_workflow_sha256": "c415efe501062c22197f7c1ef69238fc4964e2f351af33124dac48d8bd1afa61"
     },
     "cursor-principle-subtract-before-you-add": {
       "source_path": "pstack/skills/principle-subtract-before-you-add/SKILL.md",
@@ -4725,7 +4725,7 @@
           "method": "deferred"
         }
       },
-      "reviewed_workflow_sha256": "cd4159104fed4b4511323b649bf82ae23fd0f3414c9e2d0c25947a4a0375a0e7"
+      "reviewed_workflow_sha256": "ecc80e9afe2dc4b52c437a956123cb11acbbc8cc2ce5e33bd04bcecbcb4d46f9"
     },
     "cursor-principle-type-system-discipline": {
       "source_path": "pstack/skills/principle-type-system-discipline/SKILL.md",
@@ -4777,7 +4777,7 @@
           "method": "deferred"
         }
       },
-      "reviewed_workflow_sha256": "ad2f633915f0871c1892f41f5df57f47fa8637d5b253b33b1cf05082f6f17a65"
+      "reviewed_workflow_sha256": "a5fc05b68254fcb3524ad81cc37ac2fb38fbc070b0274c397583182342ceb1d9"
     },
     "cursor-recall": {
       "source_path": "pstack/skills/recall/SKILL.md",
@@ -4914,7 +4914,7 @@
       "profiles": [
         "poteto-agent"
       ],
-      "reviewed_workflow_sha256": "0218ca35548c0107269680a52937cf5b01cc02b305a12b25e5633648980282ab"
+      "reviewed_workflow_sha256": "07fac85b660971172b623f34a864654d535916757007b2fd98e1987a346beddf"
     },
     "cursor-setup-pstack": {
       "source_path": "pstack/skills/setup-pstack/SKILL.md",
@@ -5030,7 +5030,7 @@
           "method": "deferred"
         }
       },
-      "reviewed_workflow_sha256": "381dd5d61f2c47faf67e68dbcc99e50d1f725afc8568256bb510dde926f4000b"
+      "reviewed_workflow_sha256": "615c980279d461298c7625811e5a9a8a899dbb22d39ad57728efa3fbaa12f876"
     },
     "cursor-show-me-your-work": {
       "source_path": "pstack/skills/show-me-your-work/SKILL.md",
@@ -5277,7 +5277,7 @@
           "method": "deferred"
         }
       },
-      "reviewed_workflow_sha256": "58fa53794026c696c2da0a107a530b4f1bc3a788b1c4a91f40adaa75f42e2a8e"
+      "reviewed_workflow_sha256": "77c9b3e6ac6e9f9f29bf343604169b01c42bc45483f7b17e333e50b0aeb79d8e"
     },
     "cursor-technical-writing": {
       "source_path": "pstack/skills/technical-writing/SKILL.md",
@@ -5457,7 +5457,7 @@
           "schedule": "deferred"
         }
       },
-      "reviewed_workflow_sha256": "e2152d3ee142a0ec280b74299911779c7934805774f76e20d7168b678d14afd4"
+      "reviewed_workflow_sha256": "1410049402dedcceace66c2988b2181e96b560de961bbd7ef9ada4888833743d"
     },
     "cursor-why": {
       "source_path": "pstack/skills/why/SKILL.md",
@@ -5530,7 +5530,7 @@
       "profiles": [
         "poteto-agent"
       ],
-      "reviewed_workflow_sha256": "d233fa1c05d5928a3c0e48adc1e97873b96c92b8353a1de02bf4842b0b65611b"
+      "reviewed_workflow_sha256": "d937f1e05a44d0be1d03ff25f421a768cd003ceb1e5b8703083272b075b13a1d"
     },
     "cursor-cancel-ralph": {
       "source_path": "ralph-loop/skills/cancel-ralph/SKILL.md",
@@ -6974,7 +6974,7 @@
     "comment-sicko": {
       "source_path": "pstack/agents/comment-sicko.md",
       "asset_path": "skills/core/model-capability-router/assets/agents/comment-sicko.toml",
-      "asset_sha256": "907499d1ce7be9dd8986a99148c37039b3bf96c8bca6dc260e86015eab652915",
+      "asset_sha256": "e32fb192894e2cf1d390d41a3421c0ade52fbfbdce16f3472f85afa6d95d4057",
       "native-codex": {
         "status": "preserved",
         "evidence": "retained",

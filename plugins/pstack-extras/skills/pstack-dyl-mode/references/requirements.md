@@ -4,7 +4,7 @@ Resolve each dependency by its exact exposed name or read its available SKILL.md
 
 | Workflow | Required capability |
 |---|---|
-| Shared Pstack | `pstack-poteto-mode`, its 22 playbooks, `pstack-principle-*` leaves, `pstack-bro`, `pstack-unslop` |
+| Shared Pstack | `pstack-poteto-mode`, its 23 playbooks, `pstack-principle-*` leaves, `pstack-bro`, `pstack-unslop` |
 | Controls and cleanup | `pstack-control-ui`, `pstack-control-cli`, `pstack-verify-this`, `pstack-deslop` |
 | Dylan delegates | Native `agent_type: "dyl-agent"`; source asset distributed through `model-capability-router`, separately installed and loaded by the host |
 | Deep review | `pstack-thermos` and its independent bug/security and code-quality roles; separately available native Bugbot reviewer |

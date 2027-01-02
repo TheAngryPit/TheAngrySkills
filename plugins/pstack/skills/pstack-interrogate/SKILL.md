@@ -27,3 +27,25 @@ Brief each bounded native reviewer: break this change, and prove every finding w
 Rerun each safe reproduction on the frozen candidate. Keep it only when the observed failure contradicts the intent. Distinguish base-existing failures and harness failures. Merge findings with the same root cause. Do not choose one adversary's list as a winner, graft code, or apply repairs; Arena Phases C–E do not run.
 
 Return the intent, actual reviewers and coverage gaps, verified findings with commands and outputs, and dropped-finding counts/reasons per reviewer. Say “no verified findings” when none survive. Missing execution or reviewer diversity must remain explicit; it is not proof the change is defect-free.
+
+
+### Intent
+> [The stated intent paragraph from Step 2]
+
+### Reviewers
+- Reviewer [label]: [model name], [N findings] (one bullet per reviewer)
+
+### Act On
+[Each: description, which models raised it, why it matters.]
+
+### Consider
+[Each: description, which models raised it, the tradeoff.]
+
+### Noted
+[Brief list.]
+
+### Dismissed
+[Each with a brief rationale.]
+
+### Agreement Map
+[Where models agreed and diverged, and what that pattern tells us.]

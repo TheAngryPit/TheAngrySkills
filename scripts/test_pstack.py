@@ -35,17 +35,20 @@ class Pstack(unittest.TestCase):
     def test_inventory(self):
         required = inventory(up/'pstack/skills') | {'control-cli','control-ui','deslop'}
         self.assertEqual(inventory(base), {'pstack-'+n for n in required})
-        self.assertEqual(len(inventory(base)),63)
-        self.assertEqual(len(inventory(extras)),37)
+        self.assertEqual(len(inventory(base)),59)
+        self.assertEqual(len(inventory(extras)),38)
         self.assertFalse(inventory(base) & inventory(extras))
-        self.assertEqual(len(list((base/'pstack-poteto-mode/playbooks').glob('*.md'))),22)
+        self.assertEqual(len(list((base/'pstack-poteto-mode/playbooks').glob('*.md'))),23)
 
     def test_principles(self):
         leaves = list((up/'pstack/skills').glob('principle-*/SKILL.md'))
         self.assertEqual(len(leaves),24)
         for leaf in leaves:
             text = (base/('pstack-'+leaf.parent.name)/'SKILL.md').read_text()
-            self.assertEqual(leaf.read_text(),text.replace('name: pstack-', 'name: ',1).replace('../pstack-benchmark-checklist/', '../benchmark-checklist/'))
+            reversed = (text.replace('name: pstack-', 'name: ',1)
+                        .replace('../pstack-benchmark-checklist/', '../benchmark-checklist/')
+                        .replace('../pstack-principle-', '../principle-'))
+            self.assertEqual(leaf.read_text(), reversed)
 
     def test_links(self):
         for folder in (base,extras):
@@ -55,8 +58,14 @@ class Pstack(unittest.TestCase):
                     self.assertIn('name: '+f.parent.name+'\n',text)
                 self.assertNotRegex(text,r'\bT3\b|cursor-principle-|ralph-loop')
                 for link in re.findall(r'\]\(([^)# ]+)',text):
-                    if ':' not in link:
-                        self.assertTrue((f.parent/link).exists(),(f,link))
+                    if link in {'url'} or ':' in link:
+                        continue
+                    target = f.parent/link
+                    if not target.exists() and link.endswith('/SKILL.md'):
+                        skill = Path(link).parts[-2]
+                        target = next((root/skill/'SKILL.md' for root in (base, extras)
+                                       if (root/skill/'SKILL.md').exists()), target)
+                    self.assertTrue(target.exists(),(f,link))
                 if folder==base:
                     self.assertFalse(set(re.findall(r'pstack-[a-z-]+',text)) & inventory(extras),f)
 
@@ -71,15 +80,15 @@ class Pstack(unittest.TestCase):
                 expected_title = re.escape(name.replace('-', ' '))
                 self.assertRegex(meta, r'\A(?:'+re.escape(restricted)+r')?interface:\n  display_name: "(?i:'+expected_title+r')"\n\Z')
                 selected[name] = (folder.parent.name, meta.startswith(restricted))
-        self.assertEqual(len(selected), 100)
-        self.assertEqual(sum(explicit for _, explicit in selected.values()), 84)
+        self.assertEqual(len(selected), 97)
+        self.assertEqual(sum(explicit for _, explicit in selected.values()), 81)
         self.assertEqual({name for name, (_, explicit) in selected.items() if not explicit}, IMPLICIT)
         self.assertEqual(len(EXPLICIT), 11)
         for key in EXPLICIT:
             self.assertTrue(selected[key][1], key)
         snapshot = '\n'.join(f'{pkg}/{key} {int(restricted)}' for key,(pkg,restricted) in sorted(selected.items()))
         self.assertEqual(hashlib.sha256(snapshot.encode()).hexdigest(),
-                         'd96aebe5e0060b78fcc9b9985ba87c55ca850e6fddebc2d7fb6284891df14a0d', snapshot)
+                         '28028a91df5d9b1091211fd7d7e12ab79550da5221d094296e3185f1e5758484', snapshot)
 
     def test_pinned_invocation_parity(self):
         manifest = json.loads((mirror/'sources/cursor-plugins/manifest.json').read_text())
@@ -88,6 +97,7 @@ class Pstack(unittest.TestCase):
         paths['pr-review-canvas'] = paths['pr-review-canvas-pr-review-canvas']
         tree = set(subprocess.check_output(
             ['git', 'ls-tree', '-r', '--name-only', UPSTREAM], cwd=up, text=True).splitlines())
+        upstream_mirror = mirror/'sources/cursor-plugins/upstream-tree'
         for folder in (base, extras):
             for skill in inventory(folder):
                 name = skill.removeprefix('pstack-')
@@ -96,8 +106,11 @@ class Pstack(unittest.TestCase):
                     source = paths[name]
                 with self.subTest(source=source, skill=skill):
                     self.assertNotIn(source.removesuffix('SKILL.md')+'agents/openai.yaml', tree)
-                    content = subprocess.check_output(
-                        ['git', 'show', f'{UPSTREAM}:{source}'], cwd=up, text=True)
+                    if source in tree:
+                        content = subprocess.check_output(
+                            ['git', 'show', f'{UPSTREAM}:{source}'], cwd=up, text=True)
+                    else:
+                        content = (upstream_mirror/source).read_text()
                     frontmatter = content.split('---\n', 2)[1]
                     native = 'disable-model-invocation: true' in frontmatter.splitlines()
                     metadata = (folder/skill/'agents/openai.yaml').read_text()

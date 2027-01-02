@@ -99,6 +99,30 @@ def merged_inventory(base: Path) -> dict[str, dict[str, str]]:
         raise ValueError("pstack family baseline differs from full-tree pin")
     files = {path: record.copy() for path, record in full["files"].items() if not path.startswith("pstack/")}
     files.update(ledger.get("files", {}))
+    family_paths = set(ledger.get("files", {}))
+    manifest = json.loads((base / "manifest.json").read_text())
+    tree = base / "upstream-tree"
+    for entry in manifest.get("skills", []):
+        if entry.get("family") != "pstack":
+            continue
+        skill_root = Path(entry["path"]).parent.as_posix()
+        if any(path == skill_root or path.startswith(skill_root + "/") for path in family_paths):
+            continue
+        if not (tree / entry["path"]).is_file():
+            continue
+        source_commit = entry.get("source_commit", ledger["source_commit"])
+        for relative, expected_sha in entry.get("files", {}).items():
+            rel_path = (Path(skill_root) / relative).as_posix()
+            if rel_path in files:
+                continue
+            source = tree / rel_path
+            if not source.is_file():
+                raise ValueError(f"forward pstack adapter file is missing: {rel_path}")
+            mode = "100755" if source.stat().st_mode & 0o111 else "100644"
+            observed = record(source, mode)
+            if observed["sha256"] != expected_sha:
+                raise ValueError(f"forward pstack adapter file drift: {rel_path}")
+            files[rel_path] = {**observed, "source_commit": source_commit}
     for path, value in reviewed_file_updates(base).items():
         files[path] = value
     return files
@@ -170,10 +194,14 @@ def verify(base: Path, upstream: Path | None = None) -> dict:
     tree = base / "upstream-tree" / "pstack"
     if tree.is_symlink():
         raise ValueError("pstack source directory is a symlink")
+    inventory = merged_inventory(base)
+    expected_pstack = {path for path in inventory if path.startswith("pstack/")}
     actual = {f"pstack/{p.relative_to(tree).as_posix()}": p for p in tree.rglob("*") if p.is_file() or p.is_symlink()}
-    if set(actual) != set(current):
+    if set(actual) != expected_pstack:
         raise ValueError("pstack family inventory drift")
-    for name, record_data in current.items():
+    for name, record_data in inventory.items():
+        if not name.startswith("pstack/"):
+            continue
         path = actual[name]
         if path.is_symlink():
             raise ValueError(f"unsupported pstack snapshot symlink: {name}")

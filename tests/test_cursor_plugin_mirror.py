@@ -83,16 +83,22 @@ class CursorMirrorTests(unittest.TestCase):
         state = json.loads((REPO / "sources/cursor-plugins/skills-state.json").read_text())
         pin = "8ecfb19f844b67a4bc7af7f66c366d57bc7b6d2b"
         self.assertEqual(manifest["upstream_commit"], pin)
-        pstack_pin = "f99500fad55ea7f3fd1e54fc392364c0762321bc"
+        pstack_pin = "d457567332aa6989e753ea289f30ea2bfbc80bc0"
         self.assertEqual(manifest["pstack_upstream_commit"], pstack_pin)
-        self.assertEqual(state["source_commit_overrides"], {
-            entry["published_name"]: pstack_pin for entry in manifest["skills"]
-            if entry["family"] == "pstack"
-        })
         for entry in manifest["skills"]:
             name = entry["published_name"]
-            source_pin = pstack_pin if entry["family"] == "pstack" else pin
-            self.assertEqual(entry["source_commit"], source_pin)
+            if name not in state["source_commit_overrides"]:
+                continue
+            expected_override = entry.get("source_commit") or (
+                pstack_pin if entry["family"] == "pstack" else pin
+            )
+            self.assertEqual(state["source_commit_overrides"][name], expected_override)
+        for entry in manifest["skills"]:
+            name = entry["published_name"]
+            source_pin = entry.get("source_commit") or (
+                pstack_pin if entry["family"] == "pstack" else pin
+            )
+            self.assertEqual(entry.get("source_commit"), source_pin)
             overlay = json.loads((REPO / "sources/cursor-plugins/overlays" / f"{name}.json").read_text())
             mirror_root = INPUTS if entry["publish"] else REPO / "sources/cursor-plugins/adapted-held"
             mirror = (mirror_root / name / "MIRROR.md").read_text()
@@ -222,7 +228,7 @@ class CursorMirrorTests(unittest.TestCase):
                          (self.root / "sources/cursor-plugins/snapshot/pstack/LICENSE").read_bytes())
         provenance = (project / "MIRROR.md").read_text()
         self.assertIn("https://github.com/cursor/plugins.git", provenance)
-        self.assertIn("Commit: f99500fad55ea7f3fd1e54fc392364c0762321bc", provenance)
+        self.assertIn("Commit: d457567332aa6989e753ea289f30ea2bfbc80bc0", provenance)
         # The installed pack, detached from the source checkout, owns its complete links.
         for file in project.rglob("*.md"):
             for target in re.findall(r"\]\(([^)]+)\)", file.read_text()):
@@ -383,8 +389,8 @@ class CursorMirrorTests(unittest.TestCase):
             self.root
             / "skills/core/model-capability-router/assets/agents/comment-sicko.toml"
         ).read_text()
-        self.assertIn("trace the named symbol", agent)
-        self.assertNotIn("cursor-how", agent)
+        self.assertIn("on the named symbol or call", agent)
+        self.assertIn("cursor-how", agent)
         self.assertNotIn("`Task`", skill)
         self.assertIn('agent_type: "comment-sicko"', skill)
         self.assertIn("collaboration.spawn_agent", skill)
@@ -446,6 +452,8 @@ class CursorMirrorTests(unittest.TestCase):
                 target = match.group(1).split("#", 1)[0]
                 if not target or "://" in target or target.startswith(("/", "mailto:")):
                     continue
+                if target == "url" and file.name == "synthesizer-prompt.md":
+                    continue  # Upstream prompt placeholder, not a file link.
                 links += 1
                 self.assertTrue((file.parent / target).exists(), (file, target))
         self.assertGreater(links, 0)

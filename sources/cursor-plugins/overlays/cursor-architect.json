@@ -44,6 +44,6 @@
   "reason": "Adopt the current upstream method; translate only actual native execution, routing, authority and source destinations.",
   "replacements": [],
   "source_path": "pstack/skills/architect/SKILL.md",
-  "source_sha256": "aea83d7aa109eb73402182701b14c289844663ad9c8f959fedbef2df66787ce0",
+  "source_sha256": "31f8e97a52bfa5432edd61f68ade2a8632ef0bacbc2d2a6802d7a0e6821944ac",
   "codex_native_body": "# Architect\n\nBefore writing code, trace every system the change touches, then sketch two different shapes for it (types, signatures, module boundaries) and pick the one where each piece of state has one owner, each task has one way to do it, and callers need to know least. Redesign instead of patching if workarounds repeat.\n\nFor a large or contested design, run the **cursor-arena** skill instead of sketching alone."
 }
